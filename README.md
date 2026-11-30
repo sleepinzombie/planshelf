@@ -31,6 +31,10 @@ Every route is rendered on request. Nothing is generated at build time or cached
 
 ## Conventions
 
+The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md). What is set up around the code
+(repository settings, CI, hosting, sign-in and tracking) is described in [docs/baseline.md](docs/baseline.md).
+
+
 - Branches are `<type>/<slug>` and commit subjects are `<type>: <summary>`, following
   [Conventional Commits](https://www.conventionalcommits.org) (`feat`, `fix`, `chore`, `docs`, `refactor`,
   `test`, `ci`).
