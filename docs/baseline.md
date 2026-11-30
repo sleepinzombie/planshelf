@@ -1,9 +1,9 @@
 # Foundation and security baseline
 
 The setup around the Planshelf code that cannot be seen by reading it: repository settings, CI and its secrets,
-rendering and caching choices, and tracking. It lists only what is in place now; planned work lives on the project
-board. A pull request that sets up or changes something outside the code (a repository setting, a secret, a hosting
-or GitHub App setting, an environment variable) updates this file in the same change.
+hosting, rendering and caching choices, and tracking. It lists only what is in place now; planned work lives on the
+project board. A pull request that sets up or changes something outside the code (a repository setting, a secret, a
+hosting or GitHub App setting, an environment variable) updates this file in the same change.
 
 ## Repository settings
 
@@ -38,6 +38,16 @@ actions pinned to full commit SHAs.
 
 Dependabot's pull requests can only read the Dependabot store, so both secrets live in both stores. If the
 repository Planshelf reads is renamed or moved, update all four values.
+
+## Hosting
+
+| Setting | State |
+| --- | --- |
+| Host | Vercel Hobby, project `planshelf`, deployed through the Vercel GitHub app, which has access to this repository only |
+| Production | Builds from `main` and is served at `planshelf.vercel.app`. No custom domain |
+| Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
+| Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
+| Environment variables | None yet. Production variables are scoped to Production only and marked Sensitive |
 
 ## Rendering and caching
 
