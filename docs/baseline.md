@@ -50,7 +50,40 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
-| Environment variables | None yet. Production variables are scoped to Production only and marked Sensitive |
+| Environment variables | The ones listed under "Environment variables" below, all marked Sensitive: one set scoped to Production only, and one scoped to Preview for the `main` branch only. None for Development. Other branches' preview deployments have no variables, so sign-in does not work there |
+
+## GitHub App
+
+| Setting | State |
+| --- | --- |
+| App | `Planshelf` (slug `planshelf`), owned by the repository owner's personal account |
+| Purpose | User sign-in only, through its user authorisation flow. Content is read with the signed-in user's own token, never an installation token |
+| Homepage URL | `https://planshelf.vercel.app` |
+| Callback URLs | `https://planshelf.vercel.app/auth/callback`, `https://planshelf-preview.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`, without wildcard matching |
+| User tokens | Expire, with a refresh token |
+| Request user authorisation during installation | Off |
+| Device flow | Off |
+| Setup URL | None |
+| Webhook | Inactive, with no events subscribed |
+| Permissions | Repository: Contents read-only and Metadata read-only. No organisation, account or enterprise permissions |
+| Where it can be installed | Only on the owner's account |
+| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else |
+| Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
+| Owner account | Two-factor authentication on |
+
+## Environment variables
+
+`.env.example` lists the names with no values. Locally they live in `.env.local`, which git ignores.
+
+| Variable | Holds |
+| --- | --- |
+| `GITHUB_APP_CLIENT_ID` | The GitHub App's client ID |
+| `GITHUB_APP_CLIENT_SECRET` | The GitHub App's client secret |
+| `SESSION_SECRET` | Key for the encrypted session cookie, at least 32 random characters. Production, Preview and each local copy have their own value |
+| `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Set to the owner's ID alone |
+| `PLANS_REPO_OWNER` | Owner of the repository Planshelf reads |
+| `PLANS_REPO_NAME` | Name of the repository Planshelf reads |
+| `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
 
 ## Rendering and caching
 
