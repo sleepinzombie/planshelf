@@ -3,7 +3,8 @@
 Planshelf is a private, sign-in only web viewer for a private GitHub repository of Markdown plans and docs. It reads
 that repository through the GitHub API with the signed-in user's own token and renders it like GitHub does. It is
 read-only for now. This file holds the rules every session follows; [docs/baseline.md](docs/baseline.md) describes
-the foundation already in place (repository settings, CI, hosting, sign-in, tracking) and what is still pending.
+the setup in place around the code (repository settings, CI and its secrets, rendering and caching, tracking).
+Planned work is on the project board.
 
 ## This repository is public
 
@@ -69,14 +70,14 @@ before using a Next.js API, because this version differs from older ones (see th
   Fill in `.github/pull_request_template.md`.
 - Every pull request targets `main`. Work that depends on an open pull request waits until it is merged; do not
   stack pull requests.
-- `main` requires a pull request with green `checks`, `leak-check` and `linked-issue` jobs (see the baseline for
-  whether protection is on yet).
+- Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
   `gh api user -q .login` before changing repository settings.
-- Keep [docs/baseline.md](docs/baseline.md) up to date when a setting, CI job, environment variable or hosting
-  detail changes.
+- When a pull request sets up or changes something outside the code (a repository setting, a CI secret, a hosting
+  or GitHub App setting, an environment variable), it updates [docs/baseline.md](docs/baseline.md) in the same
+  change. The file lists only what is in place, never plans.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
