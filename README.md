@@ -29,6 +29,19 @@ bun run build
 
 Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
 
+## Conventions
+
+- Branches are `<type>/<slug>` and commit subjects are `<type>: <summary>`, following
+  [Conventional Commits](https://www.conventionalcommits.org) (`feat`, `fix`, `chore`, `docs`, `refactor`,
+  `test`, `ci`).
+- Every file opens with a JSDoc block tagged `@file`, and every function has a JSDoc block. Exported helpers
+  include an `@example` when their use is not obvious. TypeScript files leave types to TypeScript; JavaScript
+  files declare them in JSDoc.
+- Functions are arrow functions bound with `const`. Next.js pages and layouts are written as
+  `const Page = () => ...` followed by `export default Page`.
+- ESLint enforces the last two points, so `bun run lint` fails when they are not followed.
+- Work is tracked as issues on the repository's GitHub project, and each pull request links the issue it closes.
+
 ## License
 
 [MIT](LICENSE)
