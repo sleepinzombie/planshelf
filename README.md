@@ -12,6 +12,23 @@ The repository it reads is configured through environment variables, never in th
 
 Early development.
 
+## Development
+
+Planshelf uses [Bun](https://bun.com) to install packages and run scripts. Next.js itself runs on Node 24.
+
+```sh
+bun install
+bun run dev        # http://localhost:3000
+bun run lint
+bun run typecheck
+bun run test
+bun run build
+```
+
+`bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.
+
+Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
+
 ## License
 
 [MIT](LICENSE)
