@@ -66,7 +66,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Setup URL | None |
 | Webhook | Inactive, with no events subscribed |
 | Permissions | Repository: Contents read-only and Metadata read-only. No organisation, account or enterprise permissions |
-| Where it can be installed | Only on the owner's account |
+| Where it can be installed | Only on the owner's account. Being private, the app can also be authorised only by the owner: GitHub answers any other account's authorisation request with a 404 before Planshelf is reached, so the allowlist is a second check |
 | Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else |
 | Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
 | Owner account | Two-factor authentication on |
