@@ -1,8 +1,19 @@
+/**
+ * @file Tests for the leak check. They use made-up owner and name values only; the real ones
+ * exist only in CI secrets.
+ */
+
 import { describe, expect, it } from "vitest";
 
-import { buildPattern, findLeakLines, run } from "./check-leaks.mjs";
+import {
+  buildPattern,
+  EXIT_CLEAN,
+  EXIT_LEAK,
+  EXIT_MISCONFIGURED,
+  findLeakLines,
+  run,
+} from "./check-leaks.mjs";
 
-// Made-up values. The real ones exist only in CI secrets.
 const pattern = buildPattern("example-owner", "secret.notes");
 
 describe("buildPattern", () => {
@@ -37,9 +48,9 @@ describe("findLeakLines", () => {
 
 describe("run", () => {
   it("fails closed when either variable is missing", () => {
-    expect(run({ PLANS_REPO_OWNER: "example-owner" })).toBe(2);
-    expect(run({ PLANS_REPO_NAME: "secret.notes" })).toBe(2);
-    expect(run({ PLANS_REPO_OWNER: " ", PLANS_REPO_NAME: "secret.notes" })).toBe(2);
+    expect(run({ PLANS_REPO_OWNER: "example-owner" })).toBe(EXIT_MISCONFIGURED);
+    expect(run({ PLANS_REPO_NAME: "secret.notes" })).toBe(EXIT_MISCONFIGURED);
+    expect(run({ PLANS_REPO_OWNER: " ", PLANS_REPO_NAME: "secret.notes" })).toBe(EXIT_MISCONFIGURED);
   });
 
   // `run` also scans the tracked files, including this one, so the pair used below is only ever
@@ -50,12 +61,12 @@ describe("run", () => {
   it("fails on a pull request title that mentions the pair", () => {
     expect(
       run({ PLANS_REPO_OWNER: owner, PLANS_REPO_NAME: name, PR_TITLE: `Reads ${owner}/${name}` }),
-    ).toBe(1);
+    ).toBe(EXIT_LEAK);
   });
 
   it("passes when nothing mentions the pair", () => {
     expect(
       run({ PLANS_REPO_OWNER: owner, PLANS_REPO_NAME: name, PR_TITLE: "feat: something else" }),
-    ).toBe(0);
+    ).toBe(EXIT_CLEAN);
   });
 });

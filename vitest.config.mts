@@ -1,3 +1,7 @@
+/**
+ * @file Vitest configuration. Tests run in Node, with the same `@/` import alias as the app.
+ */
+
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 

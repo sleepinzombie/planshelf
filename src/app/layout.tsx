@@ -1,3 +1,8 @@
+/**
+ * @file The root layout shared by every page: fonts, global styles and page metadata. It also
+ * makes every route render on request.
+ */
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -23,13 +28,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
-    </html>
-  );
-}
+/**
+ * Wraps every page in the document shell with the app's fonts applied.
+ * @param props - Layout props from Next.js.
+ * @param props.children - The page or nested layout to render.
+ * @returns The `html` and `body` elements around the page.
+ */
+const RootLayout = ({ children }: LayoutProps<"/">) => (
+  <html
+    lang="en"
+    className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+  >
+    <body className="min-h-full flex flex-col">{children}</body>
+  </html>
+);
+
+export default RootLayout;
