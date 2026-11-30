@@ -70,7 +70,8 @@ before using a Next.js API, because this version differs from older ones (see th
   Fill in `.github/pull_request_template.md`.
 - Every pull request targets `main`. Work that depends on an open pull request waits until it is merged; do not
   stack pull requests.
-- Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs.
+- Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by squashing, so the
+  pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with

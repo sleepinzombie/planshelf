@@ -10,6 +10,9 @@ or GitHub App setting, an environment variable) updates this file in the same ch
 | Setting | State |
 | --- | --- |
 | Visibility | Public |
+| Branch protection on `main` | Pull request required with 0 approvals; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required and up to date with `main`; conversations resolved; no force push or deletion; enforced for admins |
+| Merging | Squash only. The commit subject is the pull request title, so it follows Conventional Commits, and the body lists the branch's commit messages. Branches are deleted after merge |
+| CodeQL | Default setup for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule |
 | Secret scanning and push protection | On |
 | Dependabot alerts and security updates | On |
 | Dependabot version updates | On, weekly, for Bun packages and GitHub Actions (`.github/dependabot.yml`). Major updates of `typescript` (until typescript-eslint supports TypeScript 7) and `@types/node` (follows the Node major in `.nvmrc`) are ignored |
