@@ -1,0 +1,54 @@
+# Foundation and security baseline
+
+The setup around the Planshelf code that cannot be seen by reading it: repository settings, CI and its secrets,
+rendering and caching choices, and tracking. It lists only what is in place now; planned work lives on the project
+board. A pull request that sets up or changes something outside the code (a repository setting, a secret, a hosting
+or GitHub App setting, an environment variable) updates this file in the same change.
+
+## Repository settings
+
+| Setting | State |
+| --- | --- |
+| Visibility | Public |
+| Secret scanning and push protection | On |
+| Dependabot alerts and security updates | On |
+| Dependabot version updates | On, weekly, for Bun packages and GitHub Actions (`.github/dependabot.yml`) |
+| Secret scanning for non-provider patterns and validity checks | Not available: they need the paid GitHub Secret Protection |
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, with read-only permissions and
+actions pinned to full commit SHAs.
+
+| Job | What it does |
+| --- | --- |
+| `checks` | `bun install --frozen-lockfile`, then lint, typecheck, test and build |
+| `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
+| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot |
+
+### CI secrets
+
+| Secret | Stores | Used by |
+| --- | --- | --- |
+| `PLANS_REPO_OWNER` | Actions and Dependabot | `leak-check` |
+| `PLANS_REPO_NAME` | Actions and Dependabot | `leak-check` |
+
+Dependabot's pull requests can only read the Dependabot store, so both secrets live in both stores. If the
+repository Planshelf reads is renamed or moved, update all four values.
+
+## Rendering and caching
+
+- The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
+  every route `ƒ (Dynamic)`.
+- `cacheComponents` and `partialPrefetching` are off in `next.config.ts`. They prerender static shells, which
+  cannot carry a per-request Content Security Policy nonce.
+- `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
+- `poweredByHeader` is off.
+
+## Tracking
+
+- The GitHub project "Planshelf" on the owner's account, linked to this repository. Its built-in workflows move
+  items to Done when an issue is closed or a pull request is merged.
+- Three milestones: "Scaffold, sign-in and security baseline", "Read path" and "Finding and history".
+- Labels: the GitHub defaults plus `security`.
+- Each pull request closes one issue with `Closes #N` and targets `main`.

@@ -12,6 +12,44 @@ The repository it reads is configured through environment variables, never in th
 
 Early development.
 
+## Development
+
+Planshelf uses [Bun](https://bun.com) to install packages and run scripts. Next.js itself runs on Node 24.
+
+```sh
+bun install
+bun run dev        # http://localhost:3000
+bun run lint
+bun run typecheck
+bun run test
+bun run build
+```
+
+`bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.
+
+Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
+
+## Conventions
+
+The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md). What is set up around the code
+(repository settings, CI and its secrets, rendering and caching, tracking) is described in [docs/baseline.md](docs/baseline.md).
+
+
+- Branches are `<type>/<slug>` and commit subjects are `<type>: <summary>`, following
+  [Conventional Commits](https://www.conventionalcommits.org) (`feat`, `fix`, `chore`, `docs`, `refactor`,
+  `test`, `ci`).
+- Every file opens with a JSDoc block tagged `@file`, and every function has a JSDoc block. Exported helpers
+  include an `@example` when their use is not obvious. TypeScript files leave types to TypeScript; JavaScript
+  files declare them in JSDoc.
+- Functions are arrow functions bound with `const`. Next.js pages and layouts are written as
+  `const Page = () => ...` followed by `export default Page`.
+- ESLint enforces the last two points, so `bun run lint` fails when they are not followed.
+- Work is tracked as issues on the repository's GitHub project. Each pull request finishes one issue and says so
+  with a line such as `Closes #12`; CI fails without one. Merging into `main` closes the issue and moves it to Done
+  on the board.
+- Every pull request targets `main`. Work that builds on an open pull request waits until it is merged, so the
+  closing reference always takes effect.
+
 ## License
 
 [MIT](LICENSE)

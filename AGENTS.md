@@ -1,0 +1,90 @@
+# Planshelf: guide for agents
+
+Planshelf is a private, sign-in only web viewer for a private GitHub repository of Markdown plans and docs. It reads
+that repository through the GitHub API with the signed-in user's own token and renders it like GitHub does. It is
+read-only for now. This file holds the rules every session follows; [docs/baseline.md](docs/baseline.md) describes
+the setup in place around the code (repository settings, CI and its secrets, rendering and caching, tracking).
+Planned work is on the project board.
+
+## This repository is public
+
+- Never name, link or describe the repository Planshelf reads, in code, tests, fixtures, comments, commit messages,
+  issues or pull request text. Its owner and name exist only in the `PLANS_REPO_OWNER` and `PLANS_REPO_NAME`
+  environment variables. CI's `leak-check` job fails on any mention, and it can only check the owner and name, so
+  also keep its file names, folder layout and content out.
+- Tests and fixtures use made-up content that copies the real files' quirks, never real plans or docs.
+- Never commit secrets, tokens or `.env` values. `.env.example` lists variable names with no values.
+- Keep any one machine's setup out of the repository: no local paths, proxy products or registry mirrors.
+
+## Stack and commands
+
+Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint and Vitest. Bun installs packages and runs
+scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock` must never
+contain another registry's URL.
+
+```sh
+bun install
+bun run dev          # http://localhost:3000
+bun run lint         # ESLint, including the documentation and function-style rules
+bun run typecheck    # next typegen, then tsc
+bun run test         # Vitest, Node environment
+bun run build
+```
+
+Run all four checks before saying a change is done. Read the relevant guide in `node_modules/next/dist/docs/`
+before using a Next.js API, because this version differs from older ones (see the block at the end of this file).
+
+## Code conventions
+
+- Every file opens with a JSDoc block tagged `@file` saying what the file is for. Every function, exported or not,
+  has a JSDoc block with a description, `@param` and `@returns`; exported helpers get an `@example` when their use is
+  not obvious. TypeScript files leave types to TypeScript; JavaScript files declare them in JSDoc.
+- Functions are arrow functions bound with `const`. No `function` declarations or expressions. Pages and layouts
+  are `const Page = () => ...` followed by `export default Page`.
+- Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
+  top-level `await` where it fits.
+- ESLint enforces the first two points (`eslint-plugin-jsdoc`, `func-style`, `prefer-arrow-callback`).
+- Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
+  documents that live outside this repository.
+
+## Security and rendering rules
+
+- Every route renders on request: the root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
+  prefetching, ISR and static generation stay off for anything that shows content. Pages and API responses send
+  `Cache-Control: private, no-store`.
+- Content is fetched only with the signed-in user's token, never with an app installation token, so GitHub itself
+  checks access. Tokens live only in the encrypted session cookie; never send them to the browser or log them.
+- The request gate checks the session and the numeric user ID allowlist on every request, and pages and route
+  handlers check again on the server.
+- Treat all Markdown and HTML from the repository as untrusted: sanitise it, and keep the Content Security Policy
+  nonce-based.
+
+## Workflow
+
+- Work is tracked on the repository owner's GitHub project "Planshelf", grouped by milestone. Start from an issue;
+  create one first if none fits.
+- Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
+  `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
+  assistant attribution or co-author trailers.
+- One pull request finishes one issue and says so with `Closes #N`; the `linked-issue` CI job fails without it.
+  Fill in `.github/pull_request_template.md`.
+- Every pull request targets `main`. Work that depends on an open pull request waits until it is merged; do not
+  stack pull requests.
+- Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs.
+- Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
+  push only.
+- Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
+  `gh api user -q .login` before changing repository settings.
+- When a pull request sets up or changes something outside the code (a repository setting, a CI secret, a hosting
+  or GitHub App setting, an environment variable), it updates [docs/baseline.md](docs/baseline.md) in the same
+  change. The file lists only what is in place, never plans.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

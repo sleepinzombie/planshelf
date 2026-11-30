@@ -1,0 +1,4 @@
+[install]
+# Always resolve from the public npm registry, whatever the machine-level npm config says,
+# so the committed lock file never points at a private mirror.
+registry = "https://registry.npmjs.org/"
