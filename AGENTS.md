@@ -59,10 +59,35 @@ before using a Next.js API, because this version differs from older ones (see th
 - Treat all Markdown and HTML from the repository as untrusted: sanitise it, and keep the Content Security Policy
   nonce-based.
 
+## Tracking work
+
+Every session keeps the project board in step with what it is doing, without being asked. The board holds issues
+only; a pull request shows on its issue through its `Closes` line. Move an issue with:
+
+```sh
+bun run status <issue-number> <todo|in-progress|in-review|done>
+```
+
+The script adds the issue to the project when it is missing, and refuses to run unless `gh` is signed in as the
+project owner's account.
+
+| Status | When | Who sets it |
+| --- | --- | --- |
+| Todo | The issue is filed, with a milestone and a label | The session that files it: `bun run status <n> todo` |
+| In Progress | Work starts, before the first commit on the branch | The session starting the work |
+| In Review | The pull request is open and waiting for the owner | The session, right after opening the pull request |
+| Done | The merge closes the issue | The project's built-in workflow. Check it moved after a merge, and set it if not |
+
+- Only one issue per session is In Progress at a time, the one the current branch closes.
+- If the work stops before a pull request (abandoned, blocked or handed back), move the issue back to Todo and
+  comment on it with where things stand.
+- If review asks for changes, the issue stays In Review while they are made on the same branch.
+- An issue closed as not planned goes to Done with a comment saying why.
+
 ## Workflow
 
 - Work is tracked on the repository owner's GitHub project "Planshelf", grouped by milestone. Start from an issue;
-  create one first if none fits.
+  create one first if none fits. See "Tracking work" below for the statuses.
 - Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
   `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
   assistant attribution or co-author trailers.
