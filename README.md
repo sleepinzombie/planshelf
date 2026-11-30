@@ -49,8 +49,10 @@ The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
   with `bun run status <issue> <status>`. Each pull request finishes one issue and says so
   with a line such as `Closes #12`; CI fails without one. Merging into `main` closes the issue and moves it to Done
   on the board.
-- Every pull request targets `main`. Work that builds on an open pull request waits until it is merged, so the
-  closing reference always takes effect.
+- Every pull request for an issue targets `main`. Work that builds on an open pull request waits until it is merged,
+  so the closing reference always takes effect.
+- `main` deploys to a preview address behind Vercel sign-in, and `release` to production. A release is a pull
+  request from `main` to `release`, merged with a merge commit; [AGENTS.md](AGENTS.md) has the details.
 
 ## License
 
