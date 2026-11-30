@@ -96,10 +96,10 @@ project owner's account.
 - GitHub also closes an issue when a closing keyword (`close`, `fix`, `resolve` and their forms) followed by its
   number reaches `main` in a commit message. Only write one for the issue being closed. When describing the
   convention, use a placeholder such as `Closes #<number>`, never a real-looking number.
-- Every pull request targets `main`. Work that depends on an open pull request waits until it is merged; do not
-  stack pull requests.
-- Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by squashing, so the
-  pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
+- Every pull request targets `main`, except release pull requests (see "Releasing" below). Work that depends on an
+  open pull request waits until it is merged; do not stack pull requests.
+- Pull requests into `main` merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by
+  squashing, so the pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
@@ -107,6 +107,25 @@ project owner's account.
 - When a pull request sets up or changes something outside the code (a repository setting, a CI secret, a hosting
   or GitHub App setting, an environment variable), it updates [docs/baseline.md](docs/baseline.md) in the same
   change. The file lists only what is in place, never plans.
+
+## Releasing
+
+`main` is what is being worked on and `release` is what is live. Vercel deploys `main` to the preview address
+`planshelf-preview.vercel.app`, behind Vercel sign-in, and `release` to production at `planshelf.vercel.app`.
+Production changes only when `release` moves, and `release` moves only through a release pull request from `main`:
+
+```sh
+gh pr create --base release --head main --title "chore: release <yyyy-mm-dd>" --body "<the pull requests going out>"
+```
+
+- Release pull requests merge with a merge commit, never by squashing, so `release` keeps the commits of `main` and
+  the next release carries only what is new. Rulesets allow only merge commits into `release` and only squash
+  merges into `main`.
+- They finish no issue, so `linked-issue` skips them and the board does not change. `checks` and `leak-check`
+  still run and must pass. The description lists the pull requests going out, without closing keywords.
+- Never push to `release` or merge any other branch into it. A fix for production lands on `main` first and goes
+  out in the next release.
+- Opening and merging a release pull request needs the owner's go-ahead, like any other.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
