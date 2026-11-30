@@ -93,6 +93,9 @@ project owner's account.
   assistant attribution or co-author trailers.
 - One pull request finishes one issue and says so with `Closes #N`; the `linked-issue` CI job fails without it.
   Fill in `.github/pull_request_template.md`.
+- GitHub also closes an issue when a closing keyword (`close`, `fix`, `resolve` and their forms) followed by its
+  number reaches `main` in a commit message. Only write one for the issue being closed. When describing the
+  convention, use a placeholder such as `Closes #<number>`, never a real-looking number.
 - Every pull request targets `main`. Work that depends on an open pull request waits until it is merged; do not
   stack pull requests.
 - Pull requests merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by squashing, so the

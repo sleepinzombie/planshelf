@@ -16,7 +16,7 @@
 
 ## Linked issues
 
-<!-- The issue this pull request finishes, for example "Closes #12". CI fails without one. Mention any other related issue with "Relates to #13". -->
+<!-- The issue this pull request finishes, as "Closes #<number>". CI fails without one. Mention any other related issue with "Relates to #<number>". -->
 
 Closes #
 
