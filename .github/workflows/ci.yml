@@ -10,8 +10,12 @@ on:
 permissions:
   contents: read
 
+# A newer run cancels an older one only when both come from the same kind of event: a new
+# push replaces the checks of the previous push, and a new description edit replaces the
+# previous edit's. A description edit never cancels the run started by a push, so a push
+# followed quickly by an edit still finishes the push's checks.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action || github.event_name }}
   cancel-in-progress: true
 
 jobs:
