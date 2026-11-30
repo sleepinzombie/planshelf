@@ -3,7 +3,7 @@
 Planshelf is a private, sign-in only web viewer for a private GitHub repository of Markdown plans and docs. It reads
 that repository through the GitHub API with the signed-in user's own token and renders it like GitHub does. It is
 read-only for now. This file holds the rules every session follows; [docs/baseline.md](docs/baseline.md) describes
-the setup in place around the code (repository settings, CI and its secrets, rendering and caching, tracking).
+the setup in place around the code (repository settings, CI and its secrets, hosting, rendering and caching, tracking).
 Planned work is on the project board.
 
 ## This repository is public
