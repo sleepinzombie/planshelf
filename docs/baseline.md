@@ -11,7 +11,9 @@ hosting or GitHub App setting, an environment variable) updates this file in the
 | --- | --- |
 | Visibility | Public |
 | Branch protection on `main` | Pull request required with 0 approvals; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required and up to date with `main`; conversations resolved; no force push or deletion; enforced for admins |
-| Merging | Squash only. The commit subject is the pull request title, so it follows Conventional Commits, and the body lists the branch's commit messages. Branches are deleted after merge |
+| Ruleset `main: squash only` | Pull requests into `main` merge only by squashing; conversations resolved |
+| Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
+| Merging | Squash and merge commits are allowed, and the rulesets decide which applies where; rebase merging is off. A squash commit's subject is the pull request title, so it follows Conventional Commits, and its body lists the branch's commit messages. A merge commit's title is the pull request title and its body the pull request description. Branches are deleted after merge |
 | CodeQL | Default setup for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule |
 | Secret scanning and push protection | On |
 | Dependabot alerts and security updates | On |
@@ -20,14 +22,14 @@ hosting or GitHub App setting, an environment variable) updates this file in the
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`, with read-only permissions and
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` and `release`, with read-only permissions and
 actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
 | `checks` | `bun install --frozen-lockfile`, then lint, typecheck, test and build |
 | `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
-| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot |
+| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot and for release pull requests into `release` |
 
 ### CI secrets
 
@@ -44,7 +46,8 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Setting | State |
 | --- | --- |
 | Host | Vercel Hobby, project `planshelf`, deployed through the Vercel GitHub app, which has access to this repository only |
-| Production | Builds from `main` and is served at `planshelf.vercel.app`. No custom domain |
+| Production | Builds from `release` and is served at `planshelf.vercel.app`. No custom domain |
+| Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
 | Environment variables | None yet. Production variables are scoped to Production only and marked Sensitive |
@@ -66,4 +69,5 @@ repository Planshelf reads is renamed or moved, update all four values.
   issue is closed.
 - Three milestones: "Scaffold, sign-in and security baseline", "Read path" and "Finding and history".
 - Labels: the GitHub defaults plus `security`.
-- Each pull request closes one issue with `Closes #N` and targets `main`.
+- Each pull request closes one issue with `Closes #N` and targets `main`. Release pull requests, from `main` into
+  `release`, are the exception.

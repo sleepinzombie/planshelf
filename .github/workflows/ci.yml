@@ -5,7 +5,7 @@ on:
     # "edited" re-runs the leak check when a pull request's title or body changes.
     types: [opened, synchronize, reopened, edited]
   push:
-    branches: [main]
+    branches: [main, release]
 
 permissions:
   contents: read
@@ -79,9 +79,13 @@ jobs:
 
   linked-issue:
     name: linked-issue
-    # Only pull requests have a description. Dependabot's pull requests are not tied to an
-    # issue, so they skip the check, which still counts as passing when it is required.
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    # Only pull requests have a description. Dependabot's pull requests and release pull
+    # requests into `release` are not tied to an issue, so they skip the check, which still
+    # counts as passing when it is required.
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.event.pull_request.base.ref != 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
