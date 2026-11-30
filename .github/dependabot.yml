@@ -10,6 +10,15 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint, which the lint setup depends on, does not support TypeScript 7 yet.
+      # Remove this once it does.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # The Node type definitions follow the Node major in .nvmrc, not the latest release.
+      # Bump them by hand together with .nvmrc.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

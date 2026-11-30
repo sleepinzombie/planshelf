@@ -12,7 +12,7 @@ or GitHub App setting, an environment variable) updates this file in the same ch
 | Visibility | Public |
 | Secret scanning and push protection | On |
 | Dependabot alerts and security updates | On |
-| Dependabot version updates | On, weekly, for Bun packages and GitHub Actions (`.github/dependabot.yml`) |
+| Dependabot version updates | On, weekly, for Bun packages and GitHub Actions (`.github/dependabot.yml`). Major updates of `typescript` (until typescript-eslint supports TypeScript 7) and `@types/node` (follows the Node major in `.nvmrc`) are ignored |
 | Secret scanning for non-provider patterns and validity checks | Not available: they need the paid GitHub Secret Protection |
 
 ## CI
