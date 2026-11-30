@@ -50,8 +50,10 @@ repository Planshelf reads is renamed or moved, update all four values.
 
 ## Tracking
 
-- The GitHub project "Planshelf" on the owner's account, linked to this repository. Its built-in workflows move
-  items to Done when an issue is closed or a pull request is merged.
+- The GitHub project "Planshelf" on the owner's account, linked to this repository. It holds issues only.
+- Its Status field has four options: Todo, In Progress, In Review and Done. Sessions set them with
+  `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
+  issue is closed.
 - Three milestones: "Scaffold, sign-in and security baseline", "Read path" and "Finding and history".
 - Labels: the GitHub defaults plus `security`.
 - Each pull request closes one issue with `Closes #N` and targets `main`.

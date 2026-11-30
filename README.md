@@ -44,7 +44,8 @@ The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
 - Functions are arrow functions bound with `const`. Next.js pages and layouts are written as
   `const Page = () => ...` followed by `export default Page`.
 - ESLint enforces the last two points, so `bun run lint` fails when they are not followed.
-- Work is tracked as issues on the repository's GitHub project. Each pull request finishes one issue and says so
+- Work is tracked as issues on the repository's GitHub project, moved through Todo, In Progress, In Review and Done
+  with `bun run status <issue> <status>`. Each pull request finishes one issue and says so
   with a line such as `Closes #12`; CI fails without one. Merging into `main` closes the issue and moves it to Done
   on the board.
 - Every pull request targets `main`. Work that builds on an open pull request waits until it is merged, so the
