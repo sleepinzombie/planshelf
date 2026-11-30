@@ -27,6 +27,8 @@ bun run build
 
 `bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.
 
+Copy `.env.example` to `.env.local` and fill in the values; [docs/baseline.md](docs/baseline.md) describes each one.
+
 Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
 
 ## Conventions
