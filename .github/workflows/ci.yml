@@ -72,3 +72,20 @@ jobs:
             export LEAK_CHECK_RANGE="$PUSH_BEFORE_SHA..$PUSH_AFTER_SHA"
           fi
           node scripts/check-leaks.mjs
+
+  linked-issue:
+    name: linked-issue
+    # Only pull requests have a description. Dependabot's pull requests are not tied to an
+    # issue, so they skip the check, which still counts as passing when it is required.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the description closes an issue
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/check-linked-issue.mjs

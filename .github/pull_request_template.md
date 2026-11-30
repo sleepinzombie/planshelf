@@ -16,7 +16,7 @@
 
 ## Linked issues
 
-<!-- For example "Closes #12". Use "Relates to #12" when this does not finish the issue. -->
+<!-- The issue this pull request finishes, for example "Closes #12". CI fails without one. Mention any other related issue with "Relates to #13". -->
 
 Closes #
 
