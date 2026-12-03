@@ -3,6 +3,9 @@
  * app and never to another site.
  */
 
+/** The route that starts sign-in. */
+export const SIGN_IN_PATH = "/auth/login";
+
 /** Where to go after sign-in when `returnTo` is missing or unsafe. */
 export const DEFAULT_RETURN_TO = "/";
 

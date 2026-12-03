@@ -81,6 +81,17 @@ export const sessionTtlSeconds = (signedInAt: number, now: number = Date.now()):
 };
 
 /**
+ * Checks whether a signed-in session can no longer be used as it stands: it has reached the
+ * 7-day cap, or its access token has already expired.
+ * @param session - A complete signed-in session.
+ * @param now - The current time, in milliseconds since the epoch.
+ * @returns Whether the session has run out.
+ */
+export const hasSessionExpired = (session: SessionData, now: number = Date.now()): boolean =>
+  sessionTtlSeconds(session.signedInAt, now) === 0 ||
+  (session.accessTokenExpiresAt !== undefined && session.accessTokenExpiresAt <= now);
+
+/**
  * iron-session options for the session cookie.
  * @param config - The checked configuration.
  * @param ttl - The seal's lifetime in seconds. Must be above 0, since 0 means "never expires".

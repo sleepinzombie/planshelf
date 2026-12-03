@@ -1,6 +1,6 @@
 /**
  * @file The GitHub calls sign-in makes: building the authorisation URL, swapping the code for
- * tokens, reading the signed-in user, and revoking a token.
+ * tokens, refreshing them, reading the signed-in user, and revoking a token.
  *
  * Failures are logged with a fixed message and, at most, an HTTP status or GitHub's error code.
  * Tokens, codes and response bodies are never logged.
@@ -87,19 +87,19 @@ export const authorizeUrl = (
 };
 
 /**
- * Swaps the authorisation code for tokens, proving with the PKCE verifier that this server
- * started the flow.
- * @param config - The checked configuration.
- * @param code - The code GitHub sent to the callback.
- * @param codeVerifier - The verifier whose challenge went to GitHub.
+ * Asks GitHub's token endpoint for a new set of tokens. The code exchange and the refresh both
+ * go through here, and differ only in the grant they send.
+ * @param config - The checked configuration, whose client ID and secret authenticate the call.
+ * @param grant - The grant-specific fields, such as the code and verifier, or the refresh token.
+ * @param step - Names the call in the failure log.
  * @param now - The current time, in milliseconds since the epoch.
  * @returns The tokens, or null when GitHub refused or could not be reached.
  */
-export const exchangeCode = async (
+const requestTokens = async (
   config: AuthConfig,
-  code: string,
-  codeVerifier: string,
-  now: number = Date.now(),
+  grant: Record<string, string>,
+  step: string,
+  now: number,
 ): Promise<TokenSet | null> => {
   try {
     const response = await fetch(`${OAUTH_BASE}/access_token`, {
@@ -112,21 +112,19 @@ export const exchangeCode = async (
       body: JSON.stringify({
         client_id: config.clientId,
         client_secret: config.clientSecret,
-        code,
-        redirect_uri: callbackUrl(config),
-        code_verifier: codeVerifier,
+        ...grant,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      logFailure("token exchange", response.status);
+      logFailure(step, response.status);
       return null;
     }
-    // GitHub reports a refused code with a 200 status and an `error` field.
+    // GitHub reports a refused code or refresh token with a 200 status and an `error` field.
     const body = (await response.json()) as Record<string, unknown>;
     if (typeof body.access_token !== "string" || body.access_token === "") {
-      logFailure("token exchange", errorCode(body.error));
+      logFailure(step, errorCode(body.error));
       return null;
     }
     return {
@@ -136,10 +134,52 @@ export const exchangeCode = async (
       refreshTokenExpiresAt: expiresAt(body.refresh_token_expires_in, now),
     };
   } catch {
-    logFailure("token exchange");
+    logFailure(step);
     return null;
   }
 };
+
+/**
+ * Swaps the authorisation code for tokens, proving with the PKCE verifier that this server
+ * started the flow.
+ * @param config - The checked configuration.
+ * @param code - The code GitHub sent to the callback.
+ * @param codeVerifier - The verifier whose challenge went to GitHub.
+ * @param now - The current time, in milliseconds since the epoch.
+ * @returns The tokens, or null when GitHub refused or could not be reached.
+ */
+export const exchangeCode = (
+  config: AuthConfig,
+  code: string,
+  codeVerifier: string,
+  now: number = Date.now(),
+): Promise<TokenSet | null> =>
+  requestTokens(
+    config,
+    { code, redirect_uri: callbackUrl(config), code_verifier: codeVerifier },
+    "token exchange",
+    now,
+  );
+
+/**
+ * Swaps a refresh token for a new access token. GitHub refresh tokens are single use: the
+ * response carries a new refresh token, and the one sent here stops working.
+ * @param config - The checked configuration.
+ * @param refreshToken - The refresh token from the session.
+ * @param now - The current time, in milliseconds since the epoch.
+ * @returns The new tokens, or null when GitHub refused or could not be reached.
+ */
+export const refreshTokens = (
+  config: AuthConfig,
+  refreshToken: string,
+  now: number = Date.now(),
+): Promise<TokenSet | null> =>
+  requestTokens(
+    config,
+    { grant_type: "refresh_token", refresh_token: refreshToken },
+    "token refresh",
+    now,
+  );
 
 /**
  * Reads the user an access token belongs to.
