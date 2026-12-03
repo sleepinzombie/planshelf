@@ -27,7 +27,7 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then lint, typecheck, test and build |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build |
 | `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot and for release pull requests into `release` |
 

@@ -19,6 +19,8 @@ Planshelf uses [Bun](https://bun.com) to install packages and run scripts. Next.
 ```sh
 bun install
 bun run dev        # http://localhost:3000
+bun run format
+bun run format:check
 bun run lint
 bun run typecheck
 bun run test
