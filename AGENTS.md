@@ -100,6 +100,11 @@ project owner's account.
   open pull request waits until it is merged; do not stack pull requests.
 - Pull requests into `main` merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by
   squashing, so the pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
+- Never commit without the repository owner's explicit go-ahead. Leave finished work uncommitted until it is given.
+- When committing, split the work into several focused commits so the history stays clean, for example one for
+  each step that can stand on its own. Each commit passes the four checks by itself. The squash merge into `main`
+  lists the branch's commits in its body, so the split stays visible there.
+- Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
