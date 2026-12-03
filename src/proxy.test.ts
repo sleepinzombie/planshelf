@@ -195,30 +195,79 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("which paths go through the gate", () => {
+describe("which paths go through the proxy", () => {
   it.each([
     "/",
     "/plans/some-plan",
     "/api/anything",
     "/auth",
+    "/auth/login",
+    "/auth/callback?code=x",
+    "/auth/signed-out",
     "/authors",
     "/favicon.ico.html",
     "/robots.txt/x",
     "/_next/data/build/index.json",
-  ])("gates %s", (url) => {
+  ])("runs it for %s", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);
   });
 
   it.each([
-    "/auth/login",
-    "/auth/callback?code=x",
-    "/auth/signed-out",
     "/_next/static/chunks/app.js",
     "/_next/image?url=%2Fx.png&w=64&q=75",
     "/favicon.ico",
     "/robots.txt",
   ])("leaves %s alone", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(false);
+  });
+});
+
+describe("sign-in under /auth/", () => {
+  it("is let through without a session, and without reading the configuration", async () => {
+    vi.stubEnv("SESSION_SECRET", "");
+    const response = await gate("/auth/login");
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stops at the gate when the path only starts like it", async () => {
+    expect((await gate("/authors")).status).toBe(303);
+    expect((await gate("/auth")).status).toBe(303);
+  });
+});
+
+describe("the Content Security Policy", () => {
+  /**
+   * Pulls the nonce out of a response's policy.
+   * @param response - A response from the proxy.
+   * @returns The nonce.
+   */
+  const nonceFrom = (response: Response) =>
+    /'nonce-([^']+)'/.exec(response.headers.get("content-security-policy") ?? "")?.[1];
+
+  it("goes on every kind of response, with a new nonce each time", async () => {
+    const sealed = await seal(session());
+    const responses = [
+      await gate("/"),
+      await gate("/api/anything"),
+      await gate("/auth/signed-out"),
+      await gate("/plans", sealed),
+      await gate("/", await seal(session({ userId: OTHER_ID }))),
+    ];
+
+    expect(responses.map((response) => response.status)).toEqual([303, 401, 200, 200, 403]);
+    const nonces = responses.map(nonceFrom);
+    expect(nonces.every((nonce) => nonce && nonce.length >= 22)).toBe(true);
+    expect(new Set(nonces).size).toBe(responses.length);
+  });
+
+  it("is handed to the page on the request, so Next.js can put the nonce on its scripts", async () => {
+    const response = await gate("/plans", await seal(session()));
+
+    expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(
+      response.headers.get("content-security-policy"),
+    );
   });
 });
 

@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:leaks": "node scripts/check-leaks.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "status": "node scripts/set-status.mjs"
   },
   "dependencies": {

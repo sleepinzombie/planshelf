@@ -45,6 +45,20 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
 
+      # Starts the built app with made-up settings, so nothing here is a secret, and requests
+      # every route without a session. The server stops when the job ends.
+      - name: Smoke test
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          GITHUB_APP_CLIENT_ID: ci-client-id
+          GITHUB_APP_CLIENT_SECRET: ci-client-secret
+          SESSION_SECRET: ci-session-secret-with-at-least-32-characters
+          ALLOWED_GITHUB_USER_IDS: "1"
+          APP_ORIGIN: http://localhost:3000
+        run: |
+          bun run start &
+          bun run smoke http://localhost:3000 --wait 60
+
   leak-check:
     name: leak-check
     runs-on: ubuntu-latest

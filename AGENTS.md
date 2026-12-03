@@ -31,6 +31,7 @@ bun run lint         # ESLint, including the documentation and function-style ru
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
+bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
 ```
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
