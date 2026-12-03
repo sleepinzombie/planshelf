@@ -50,6 +50,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
+| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first |
 | Environment variables | The ones listed under "Environment variables" below, all marked Sensitive: one set scoped to Production only, and one scoped to Preview for the `main` branch only. None for Development. Other branches' preview deployments have no variables, so sign-in does not work there |
 
 ## GitHub App
