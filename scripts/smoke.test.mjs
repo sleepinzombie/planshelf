@@ -1,0 +1,118 @@
+/**
+ * @file Tests for the smoke script's checks, run against made-up responses. The requests
+ * themselves are exercised by running the script against a real server.
+ */
+
+import { describe, expect, it } from "vitest";
+
+import { ROUTES, checkRoute, nonceOf, parseArgs, runSmoke } from "./smoke.mjs";
+
+const POLICY =
+  "default-src 'self'; script-src 'self' 'nonce-abc=' 'strict-dynamic'; object-src 'none'; " +
+  "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+/**
+ * Headers a correct response carries.
+ * @returns {Headers} A fresh headers object.
+ */
+const goodHeaders = () =>
+  new Headers({
+    "strict-transport-security": "max-age=63072000; includeSubDomains",
+    "referrer-policy": "no-referrer",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "x-robots-tag": "noindex, nofollow",
+    "cache-control": "private, no-store",
+    "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "content-security-policy": POLICY,
+  });
+
+const api = ROUTES.find((route) => route.name === "API");
+const signedOut = ROUTES.find((route) => route.name === "signed-out page");
+
+describe("checkRoute", () => {
+  it("accepts a correct response", () => {
+    const response = new Response("Sign in", { status: 401, headers: goodHeaders() });
+
+    expect(checkRoute(api, response, "Sign in")).toEqual([]);
+  });
+
+  it("reports a wrong status, a missing header and a weakened one", () => {
+    const headers = goodHeaders();
+    headers.delete("x-frame-options");
+    headers.set("cache-control", "public, max-age=60");
+    headers.set("content-security-policy", POLICY.replace("object-src 'none'; ", ""));
+    const problems = checkRoute(api, new Response("", { status: 200, headers }), "");
+
+    expect(problems).toEqual([
+      "status is 200, expected 401",
+      "x-frame-options is missing",
+      'cache-control is "public, max-age=60"',
+      "content-security-policy lacks object-src 'none'",
+    ]);
+  });
+
+  it("refuses page content where an anonymous visitor should get none", () => {
+    const response = new Response("<html></html>", { status: 401, headers: goodHeaders() });
+
+    expect(checkRoute(api, response, "<html></html>")).toEqual(["body contains HTML"]);
+  });
+
+  it("wants a page to carry the nonce its policy names", () => {
+    const html = '<main>Sign in with GitHub</main><script nonce="other="></script>';
+    const response = new Response(html, { status: 200, headers: goodHeaders() });
+
+    expect(checkRoute(signedOut, response, html)).toEqual([
+      "the page does not use the policy's nonce",
+    ]);
+  });
+});
+
+describe("runSmoke", () => {
+  it("reports a nonce that two responses share, and a server that cannot be reached", async () => {
+    /**
+     * Answers every request with the same server error and the same nonce.
+     * @returns {Promise<Response>} The response.
+     */
+    const served = async () => new Response("", { status: 500, headers: goodHeaders() });
+    const failures = await runSmoke("http://localhost:1", served);
+    const reused = failures.filter((failure) =>
+      failure.problems.some((problem) => problem.startsWith("reuses the nonce")),
+    );
+
+    expect(reused.length).toBeGreaterThan(0);
+
+    /**
+     * Fails the way a server that is down does.
+     * @returns {Promise<Response>} Never resolves.
+     */
+    const unreachable = async () => {
+      throw new Error("connection refused");
+    };
+    const down = await runSmoke("http://localhost:1", unreachable);
+    expect(down).toHaveLength(ROUTES.length);
+    expect(down[0].problems).toEqual(["request failed: connection refused"]);
+  });
+});
+
+describe("parseArgs and nonceOf", () => {
+  it("reads the origin and the wait, and refuses anything else", () => {
+    expect(parseArgs(["http://localhost:3000"])).toEqual({
+      baseUrl: "http://localhost:3000",
+      wait: 0,
+    });
+    expect(parseArgs(["https://example.com", "--wait", "30"]).wait).toBe(30);
+    for (const args of [
+      [],
+      ["example.com"],
+      ["https://example.com", "--wait"],
+      ["https://a.b/c"],
+    ]) {
+      expect(() => parseArgs(args)).toThrow(/Usage: node scripts\/smoke.mjs/);
+    }
+    expect(nonceOf("script-src 'nonce-xyz=='")).toBe("xyz==");
+    expect(nonceOf("default-src 'self'")).toBeUndefined();
+  });
+});

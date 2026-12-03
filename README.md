@@ -25,6 +25,7 @@ bun run lint
 bun run typecheck
 bun run test
 bun run build
+bun run smoke <origin>  # checks every route on a running server, such as http://localhost:3000
 ```
 
 `bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.

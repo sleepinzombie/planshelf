@@ -27,7 +27,7 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/smoke.mjs` against it |
 | `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot and for release pull requests into `release` |
 
@@ -94,6 +94,17 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- `next.config.ts` sends the same headers on every route, static files included: HSTS for two years with
+  subdomains and no preload, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, a `Permissions-Policy` that switches off every feature the app does not use,
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, and
+  `X-Robots-Tag: noindex, nofollow`. `Cache-Control: private, no-store` goes on everything except
+  `/_next/static` and `/_next/image`, which stay cacheable.
+- `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
+  nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
+  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
+  and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
 
 ## Tracking
 
