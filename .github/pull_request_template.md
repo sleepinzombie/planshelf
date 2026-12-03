@@ -23,7 +23,7 @@ Closes #
 ## Checklist
 
 - [ ] The branch is named `<type>/<slug>` and every commit subject is `<type>: <summary>` (Conventional Commits).
-- [ ] `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` pass locally.
+- [ ] `bun run format:check`, `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` pass locally.
 - [ ] Every new or changed file opens with a `@file` block, and every function has a JSDoc block, with an `@example` where usage is not obvious.
 - [ ] Functions are arrow functions bound with `const`.
 - [ ] Nothing here (code, tests, fixtures, commit messages or this description) names or links the repository Planshelf reads, or includes its content.

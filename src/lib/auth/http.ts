@@ -13,7 +13,11 @@ export const NO_STORE = "private, no-store";
  * @param headers - Headers already holding any cookies to set.
  * @returns The response.
  */
-export const textResponse = (status: number, message: string, headers = new Headers()): Response => {
+export const textResponse = (
+  status: number,
+  message: string,
+  headers = new Headers(),
+): Response => {
   headers.set("Content-Type", "text/plain; charset=utf-8");
   headers.set("Cache-Control", NO_STORE);
   return new Response(message, { status, headers });

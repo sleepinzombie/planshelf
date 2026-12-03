@@ -18,21 +18,27 @@ Planned work is on the project board.
 
 ## Stack and commands
 
-Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint and Vitest. Bun installs packages and runs
-scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock` must never
+Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint, Prettier and Vitest. Bun installs packages and
+runs scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock` must never
 contain another registry's URL.
 
 ```sh
 bun install
 bun run dev          # http://localhost:3000
+bun run format       # Prettier, rewrites files
+bun run format:check # Prettier, fails on unformatted files
 bun run lint         # ESLint, including the documentation and function-style rules
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
 ```
 
-Run all four checks before saying a change is done. Read the relevant guide in `node_modules/next/dist/docs/`
-before using a Next.js API, because this version differs from older ones (see the block at the end of this file).
+Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
+saying a change is done. Prettier decides how code is laid out (`.prettierrc.json`), and ESLint leaves formatting
+to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay as written.
+
+Read the relevant guide in `node_modules/next/dist/docs/` before using a Next.js API, because this version
+differs from older ones (see the block at the end of this file).
 
 ## Code conventions
 
@@ -102,7 +108,7 @@ project owner's account.
   squashing, so the pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
 - Never commit without the repository owner's explicit go-ahead. Leave finished work uncommitted until it is given.
 - When committing, split the work into several focused commits so the history stays clean, for example one for
-  each step that can stand on its own. Each commit passes the four checks by itself. The squash merge into `main`
+  each step that can stand on its own. Each commit passes the five checks by itself. The squash merge into `main`
   lists the branch's commits in its body, so the split stays visible there.
 - Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one

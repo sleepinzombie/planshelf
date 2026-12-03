@@ -88,12 +88,14 @@ describe("parseAppOrigin", () => {
     expect(parseAppOrigin(raw)).toBe(expected);
   });
 
-  it.each(["example.com", "http://example.com", "https://example.com/app", "https://example.com?x=1"])(
-    "refuses %j",
-    (raw) => {
-      expect(() => parseAppOrigin(raw)).toThrow(/APP_ORIGIN/);
-    },
-  );
+  it.each([
+    "example.com",
+    "http://example.com",
+    "https://example.com/app",
+    "https://example.com?x=1",
+  ])("refuses %j", (raw) => {
+    expect(() => parseAppOrigin(raw)).toThrow(/APP_ORIGIN/);
+  });
 });
 
 describe("getAuthConfig", () => {
@@ -130,7 +132,9 @@ describe("sessionTtlSeconds", () => {
 
   it("returns 0 once the cap is reached", () => {
     expect(sessionTtlSeconds(signedInAt, signedInAt + MAX_SESSION_AGE_SECONDS * 1000)).toBe(0);
-    expect(sessionTtlSeconds(signedInAt, signedInAt + (MAX_SESSION_AGE_SECONDS - 30) * 1000)).toBe(0);
+    expect(sessionTtlSeconds(signedInAt, signedInAt + (MAX_SESSION_AGE_SECONDS - 30) * 1000)).toBe(
+      0,
+    );
   });
 });
 

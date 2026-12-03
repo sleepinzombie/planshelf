@@ -17,12 +17,7 @@ import { cache } from "react";
 
 import { getAuthConfig } from "./config";
 import { SIGN_IN_PATH } from "./return-to";
-import {
-  hasSessionExpired,
-  isSignedInSession,
-  sessionOptions,
-  type SessionData,
-} from "./session";
+import { hasSessionExpired, isSignedInSession, sessionOptions, type SessionData } from "./session";
 
 /** The signed-in user, as pages may see them. It never includes a token. */
 export type Viewer = {

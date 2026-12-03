@@ -91,17 +91,14 @@ export const buildPattern = (owner, name) => {
  * findLeakLines("first\nexample-owner/secret.notes", pattern); // [2]
  */
 export const findLeakLines = (text, pattern) =>
-  text
-    .split(/\r?\n/)
-    .flatMap((line, index) => (pattern.test(line) ? [index + 1] : []));
+  text.split(/\r?\n/).flatMap((line, index) => (pattern.test(line) ? [index + 1] : []));
 
 /**
  * Runs git with the given arguments and returns its standard output.
  * @param {string[]} args - Arguments passed to git, without a shell.
  * @returns {string} The command's standard output.
  */
-const git = (args) =>
-  execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const git = (args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 /**
  * Scans every file tracked by git in the current working tree.

@@ -50,7 +50,9 @@ describe("run", () => {
   it("fails closed when either variable is missing", () => {
     expect(run({ PLANS_REPO_OWNER: "example-owner" })).toBe(EXIT_MISCONFIGURED);
     expect(run({ PLANS_REPO_NAME: "secret.notes" })).toBe(EXIT_MISCONFIGURED);
-    expect(run({ PLANS_REPO_OWNER: " ", PLANS_REPO_NAME: "secret.notes" })).toBe(EXIT_MISCONFIGURED);
+    expect(run({ PLANS_REPO_OWNER: " ", PLANS_REPO_NAME: "secret.notes" })).toBe(
+      EXIT_MISCONFIGURED,
+    );
   });
 
   // `run` also scans the tracked files, including this one, so the pair used below is only ever
