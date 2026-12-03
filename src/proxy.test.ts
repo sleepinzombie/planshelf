@@ -363,3 +363,36 @@ describe("the request gate", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-store");
   });
 });
+
+describe("requireUser()", () => {
+  /**
+   * Loads `requireUser` afresh, so React's `cache` cannot carry a result between tests.
+   * @returns The helper.
+   */
+  const loadRequireUser = async () => {
+    vi.resetModules();
+    return (await import("@/lib/auth/viewer")).requireUser;
+  };
+
+  it("returns the signed-in user without any token", async () => {
+    cookieStore.sessionCookie = await seal(session());
+    const user = await (await loadRequireUser())();
+
+    expect(user).toEqual({ id: ALLOWED_ID, login: "allowed-user" });
+  });
+
+  it.each<[string, () => Promise<string | undefined>]>([
+    ["no session", async () => undefined],
+    ["a user outside the allowlist", () => seal(session({ userId: OTHER_ID }))],
+    ["an expired access token", () => seal(session({ accessTokenExpiresAt: Date.now() - 1 }))],
+    [
+      "a session past the 7-day cap",
+      () => seal(session({ signedInAt: Date.now() - MAX_SESSION_AGE_SECONDS * 1000 - 1000 })),
+    ],
+  ])("redirects to sign-in for %s", async (_, makeCookie) => {
+    cookieStore.sessionCookie = await makeCookie();
+    const requireUser = await loadRequireUser();
+
+    await expect(requireUser()).rejects.toThrow("redirect:/auth/login");
+  });
+});
