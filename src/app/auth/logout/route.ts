@@ -11,11 +11,7 @@ import { getIronSession, webCookies } from "iron-session";
 
 import { getAuthConfig } from "@/lib/auth/config";
 import { revokeToken } from "@/lib/auth/github";
-import {
-  isSameOriginRequest,
-  redirectResponse,
-  textResponse,
-} from "@/lib/auth/http";
+import { isSameOriginRequest, redirectResponse, textResponse } from "@/lib/auth/http";
 import { sessionOptions, type SessionData } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";

@@ -48,7 +48,11 @@ export const GET = async (request: Request): Promise<Response> => {
     return textResponse(400, `Sign-in was cancelled. ${RETRY}`, headers);
   }
   if (!expectedState || !verifier || !code || !statesMatch(expectedState, params.get("state"))) {
-    return textResponse(400, `Sign-in failed: the request could not be verified. ${RETRY}`, headers);
+    return textResponse(
+      400,
+      `Sign-in failed: the request could not be verified. ${RETRY}`,
+      headers,
+    );
   }
 
   const tokens = await exchangeCode(config, code, verifier);
@@ -59,7 +63,11 @@ export const GET = async (request: Request): Promise<Response> => {
   const user = await fetchUser(tokens.accessToken);
   if (!user) {
     await revokeToken(config, tokens.accessToken);
-    return textResponse(502, `Sign-in failed: GitHub did not return the account. ${RETRY}`, headers);
+    return textResponse(
+      502,
+      `Sign-in failed: GitHub did not return the account. ${RETRY}`,
+      headers,
+    );
   }
 
   const session = await getIronSession<SessionData>(cookies, sessionOptions(config));
