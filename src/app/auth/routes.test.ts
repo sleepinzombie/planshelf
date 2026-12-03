@@ -341,13 +341,13 @@ describe("POST /auth/logout", () => {
       }),
     );
 
-  it("revokes the token, clears the session and goes home", async () => {
+  it("revokes the token, clears the session and lands on the signed-out page", async () => {
     const { jar } = await signIn();
     fetchMock.mockClear();
     const response = await signOut(jar, { origin: ORIGIN });
 
     expect(response.status).toBe(303);
-    expect(response.headers.get("location")).toBe(`${ORIGIN}/`);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/auth/signed-out`);
     expect(nextCookies(response, jar).has(SESSION_COOKIE)).toBe(false);
     expect(revokedTokens()).toEqual([tokenNumber(1)]);
   });
