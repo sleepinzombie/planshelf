@@ -12,7 +12,7 @@ hosting or GitHub App setting, an environment variable) updates this file in the
 | Visibility | Public |
 | Branch protection on `main` | Pull request required with 0 approvals; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required and up to date with `main`; conversations resolved; no force push or deletion; enforced for admins |
 | Ruleset `main: squash only` | Pull requests into `main` merge only by squashing; conversations resolved |
-| Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
+| Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check`, `linked-issue` and `release-version` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
 | Merging | Squash and merge commits are allowed, and the rulesets decide which applies where; rebase merging is off. A squash commit's subject is the pull request title, so it follows Conventional Commits, and its body lists the branch's commit messages. A merge commit's title is the pull request title and its body the pull request description. Branches are deleted after merge |
 | CodeQL | Default setup for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule |
 | Secret scanning and push protection | On |
