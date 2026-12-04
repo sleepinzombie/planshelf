@@ -49,8 +49,21 @@ describe("checkRoute", () => {
     expect(problems).toEqual([
       "status is 200, expected 401",
       "x-frame-options is missing",
-      'cache-control is "public, max-age=60"',
+      'cache-control lacks private: "public, max-age=60"',
+      'cache-control lacks no-store: "public, max-age=60"',
       "content-security-policy lacks object-src 'none'",
+    ]);
+  });
+
+  it("accepts the stricter Cache-Control that Next.js sets on a page, and refuses a weaker one", () => {
+    const strict = goodHeaders();
+    strict.set("cache-control", "private, no-cache, no-store, max-age=0, must-revalidate");
+    const weak = goodHeaders();
+    weak.set("cache-control", "private, max-age=60");
+
+    expect(checkRoute(api, new Response("", { status: 401, headers: strict }), "")).toEqual([]);
+    expect(checkRoute(api, new Response("", { status: 401, headers: weak }), "")).toEqual([
+      'cache-control lacks no-store: "private, max-age=60"',
     ]);
   });
 
