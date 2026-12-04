@@ -102,6 +102,11 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
+  memory of one server instance, keyed by blob SHA and bounded in size. Nothing is written to disk, to a data
+  store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
+  the branch head changed, with a conditional request that uses no rate limit when nothing has, and that request
+  also makes GitHub check the user's access.
 - `next.config.ts` sends the same headers on every route, static files included: HSTS for two years with
   subdomains and no preload, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, a `Permissions-Policy` that switches off every feature the app does not use,
