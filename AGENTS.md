@@ -32,6 +32,7 @@ bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
 bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run bump         # set the version for the next release; see docs/releasing.md
 ```
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
@@ -124,20 +125,34 @@ project owner's account.
 
 `main` is what is being worked on and `release` is what is live. Vercel deploys `main` to the preview address
 `planshelf-preview.vercel.app`, behind Vercel sign-in, and `release` to production at `planshelf.vercel.app`.
-Production changes only when `release` moves, and `release` moves only through a release pull request from `main`:
+Production changes only when `release` moves, and `release` moves only through a release pull request from `main`.
+[docs/releasing.md](docs/releasing.md) is the full guide, with examples; these are the rules.
+
+- The version is in `package.json` and follows semantic versioning (`major.minor.patch`). A release is the tag
+  `v<version>` and a GitHub Release with generated notes, both created by `.github/workflows/release.yml` when
+  `release` moves. Never create tags or releases by hand.
+- Nothing is pushed to `release`, so the version is raised on `main` first. On a branch named
+  `chore/release-v<version>`, run `bun run bump` (it suggests the level from the Conventional Commits since the last
+  release; `bun run bump minor` or `bun run bump 1.0.0` override it) and open a pull request into `main` titled
+  `chore: release v<version>`. It finishes no issue, so it has no `Closes` line, and `linked-issue` is skipped for
+  branches that start with `chore/release-v`.
+- Then open the release pull request. Its title is `chore: release v<version>` and its description lists the pull
+  requests going out, without closing keywords:
 
 ```sh
-gh pr create --base release --head main --title "chore: release <yyyy-mm-dd>" --body "<the pull requests going out>"
+gh pr create --base release --head main --title "chore: release v<version>" --body "<the pull requests going out>"
 ```
 
 - Release pull requests merge with a merge commit, never by squashing, so `release` keeps the commits of `main` and
   the next release carries only what is new. Rulesets allow only merge commits into `release` and only squash
   merges into `main`.
-- They finish no issue, so `linked-issue` skips them and the board does not change. `checks` and `leak-check`
-  still run and must pass. The description lists the pull requests going out, without closing keywords.
+- They finish no issue, so `linked-issue` skips them and the board does not change. `checks`, `leak-check` and
+  `release-version` must pass. `release-version` fails when the version is not a new, higher one, so a release that
+  forgot its bump is stopped before production moves.
 - Never push to `release` or merge any other branch into it. A fix for production lands on `main` first and goes
   out in the next release.
-- Opening and merging a release pull request needs the owner's go-ahead, like any other.
+- Opening and merging a bump or release pull request needs the owner's go-ahead, like any other. After a release,
+  check that the workflow succeeded and the release is listed, then run `bun run smoke https://planshelf.vercel.app`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
