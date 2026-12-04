@@ -37,8 +37,14 @@ const EXACT_HEADERS = {
   "cross-origin-opener-policy": "same-origin",
   "cross-origin-resource-policy": "same-origin",
   "x-robots-tag": "noindex, nofollow",
-  "cache-control": "private, no-store",
 };
+
+/**
+ * Directives the Cache-Control header must contain. Next.js may add stricter ones of its own
+ * on a page, and Vercel serves that header instead of the configured one, so the check looks
+ * for these two, not for an exact value.
+ */
+const CACHE_DIRECTIVES = ["private", "no-store"];
 
 /** Features the Permissions-Policy must switch off. */
 const DISABLED_FEATURES = ["camera=()", "microphone=()", "geolocation=()", "payment=()"];
@@ -162,6 +168,14 @@ export const checkRoute = (route, response, body) => {
     const actual = response.headers.get(name);
     if (actual !== expected) {
       problems.push(`${name} is ${actual === null ? "missing" : `"${actual}"`}`);
+    }
+  }
+  const cacheControl = (response.headers.get("cache-control") ?? "")
+    .split(",")
+    .map((directive) => directive.trim().toLowerCase());
+  for (const directive of CACHE_DIRECTIVES) {
+    if (!cacheControl.includes(directive)) {
+      problems.push(`cache-control lacks ${directive}: "${response.headers.get("cache-control")}"`);
     }
   }
   const permissions = response.headers.get("permissions-policy") ?? "";
