@@ -47,8 +47,7 @@ export const stripHtmlComments = (text) => text.replace(/<!--[\s\S]*?(?:-->|$)/g
  * hasClosingReference("Relates to #12"); // false
  * hasClosingReference("<!-- Closes #12 -->\nCloses #"); // false
  */
-export const hasClosingReference = (body) =>
-  closingReference.test(stripHtmlComments(body ?? ""));
+export const hasClosingReference = (body) => closingReference.test(stripHtmlComments(body ?? ""));
 
 /**
  * Runs the check against `PR_BODY` and explains a failure.

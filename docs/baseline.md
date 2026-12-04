@@ -12,7 +12,7 @@ hosting or GitHub App setting, an environment variable) updates this file in the
 | Visibility | Public |
 | Branch protection on `main` | Pull request required with 0 approvals; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required and up to date with `main`; conversations resolved; no force push or deletion; enforced for admins |
 | Ruleset `main: squash only` | Pull requests into `main` merge only by squashing; conversations resolved |
-| Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check` and `linked-issue` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
+| Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check`, `linked-issue` and `release-version` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
 | Merging | Squash and merge commits are allowed, and the rulesets decide which applies where; rebase merging is off. A squash commit's subject is the pull request title, so it follows Conventional Commits, and its body lists the branch's commit messages. A merge commit's title is the pull request title and its body the pull request description. Branches are deleted after merge |
 | CodeQL | Default setup for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule |
 | Secret scanning and push protection | On |
@@ -27,9 +27,17 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then lint, typecheck, test and build |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/smoke.mjs` against it |
 | `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
-| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot and for release pull requests into `release` |
+| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
+| `release-version` | `scripts/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+
+`.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
+one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
+commit. It tags the commit `v<version>` and publishes a GitHub Release with generated notes. It stops without doing
+anything if a release already covers the commit, and fails if the version is not `major.minor.patch` or its tag
+already exists. The repository's default workflow token stays read-only, and the rulesets have no tag rules.
+[releasing.md](releasing.md) explains the whole process.
 
 ### CI secrets
 
@@ -50,7 +58,41 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
-| Environment variables | None yet. Production variables are scoped to Production only and marked Sensitive |
+| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first |
+| Environment variables | The ones listed under "Environment variables" below, all marked Sensitive: one set scoped to Production only, and one scoped to Preview for the `main` branch only. None for Development. Other branches' preview deployments have no variables, so sign-in does not work there |
+
+## GitHub App
+
+| Setting | State |
+| --- | --- |
+| App | `Planshelf` (slug `planshelf`), owned by the repository owner's personal account |
+| Purpose | User sign-in only, through its user authorisation flow. Content is read with the signed-in user's own token, never an installation token |
+| Homepage URL | `https://planshelf.vercel.app` |
+| Callback URLs | `https://planshelf.vercel.app/auth/callback`, `https://planshelf-preview.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`, without wildcard matching |
+| User tokens | Expire, with a refresh token |
+| Request user authorisation during installation | Off |
+| Device flow | Off |
+| Setup URL | None |
+| Webhook | Inactive, with no events subscribed |
+| Permissions | Repository: Contents read-only and Metadata read-only. No organisation, account or enterprise permissions |
+| Where it can be installed | Only on the owner's account. Being private, the app can also be authorised only by the owner: GitHub answers any other account's authorisation request with a 404 before Planshelf is reached, so the allowlist is a second check |
+| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else |
+| Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
+| Owner account | Two-factor authentication on |
+
+## Environment variables
+
+`.env.example` lists the names with no values. Locally they live in `.env.local`, which git ignores.
+
+| Variable | Holds |
+| --- | --- |
+| `GITHUB_APP_CLIENT_ID` | The GitHub App's client ID |
+| `GITHUB_APP_CLIENT_SECRET` | The GitHub App's client secret |
+| `SESSION_SECRET` | Key for the encrypted session cookie, at least 32 random characters. Production, Preview and each local copy have their own value |
+| `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Set to the owner's ID alone |
+| `PLANS_REPO_OWNER` | Owner of the repository Planshelf reads |
+| `PLANS_REPO_NAME` | Name of the repository Planshelf reads |
+| `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
 
 ## Rendering and caching
 
@@ -60,6 +102,17 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- `next.config.ts` sends the same headers on every route, static files included: HSTS for two years with
+  subdomains and no preload, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, a `Permissions-Policy` that switches off every feature the app does not use,
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, and
+  `X-Robots-Tag: noindex, nofollow`. `Cache-Control: private, no-store` goes on everything except
+  `/_next/static` and `/_next/image`, which stay cacheable.
+- `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
+  nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
+  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
+  and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
 
 ## Tracking
 

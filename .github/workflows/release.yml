@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    branches: [release]
+
+# Nothing by default. The one job below asks for the single permission it needs.
+permissions: {}
+
+# Releases are published one at a time and never cancelled halfway, so two quick pushes cannot
+# race for the same tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Creating a tag and a release both need write access to the repository's contents.
+      contents: write
+    steps:
+      # No checkout and no third-party actions: the GitHub CLI that every runner has is enough.
+      # Everything it reads comes from GitHub's own context values and from package.json at the
+      # release commit, never from a pull request's title or description, so nothing a
+      # contributor writes can reach the shell.
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          # A re-run for a commit that already has a release does nothing.
+          existing=$(gh api "repos/$GH_REPO/releases" --paginate --jq '.[] | select(.target_commitish == env.SHA) | .tag_name')
+          if [ -n "$existing" ]; then
+            echo "Release $existing already covers $SHA."
+            exit 0
+          fi
+
+          # The version is the one in package.json at the release commit.
+          version=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/$GH_REPO/contents/package.json?ref=$SHA" --jq .version)
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::package.json holds \"$version\", which is not a major.minor.patch version."
+            exit 1
+          fi
+          tag="v$version"
+
+          # A tag that already exists means the release was opened without a version bump.
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+            echo "::error::$tag already exists, so this commit has the same version as an earlier release. Bump the version on main and release again."
+            exit 1
+          fi
+
+          # The notes list the pull requests merged since the previous release.
+          gh release create "$tag" \
+            --target "$SHA" \
+            --title "$tag" \
+            --generate-notes \
+            --latest

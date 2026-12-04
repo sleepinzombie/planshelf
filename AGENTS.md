@@ -18,21 +18,29 @@ Planned work is on the project board.
 
 ## Stack and commands
 
-Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint and Vitest. Bun installs packages and runs
-scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock` must never
+Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint, Prettier and Vitest. Bun installs packages and
+runs scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock` must never
 contain another registry's URL.
 
 ```sh
 bun install
 bun run dev          # http://localhost:3000
+bun run format       # Prettier, rewrites files
+bun run format:check # Prettier, fails on unformatted files
 bun run lint         # ESLint, including the documentation and function-style rules
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
+bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run bump         # set the version for the next release; see docs/releasing.md
 ```
 
-Run all four checks before saying a change is done. Read the relevant guide in `node_modules/next/dist/docs/`
-before using a Next.js API, because this version differs from older ones (see the block at the end of this file).
+Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
+saying a change is done. Prettier decides how code is laid out (`.prettierrc.json`), and ESLint leaves formatting
+to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay as written.
+
+Read the relevant guide in `node_modules/next/dist/docs/` before using a Next.js API, because this version
+differs from older ones (see the block at the end of this file).
 
 ## Code conventions
 
@@ -100,6 +108,11 @@ project owner's account.
   open pull request waits until it is merged; do not stack pull requests.
 - Pull requests into `main` merge only with green `checks`, `leak-check` and `linked-issue` jobs, and only by
   squashing, so the pull request title must be a Conventional Commits subject: it becomes the commit on `main`.
+- Never commit without the repository owner's explicit go-ahead. Leave finished work uncommitted until it is given.
+- When committing, split the work into several focused commits so the history stays clean, for example one for
+  each step that can stand on its own. Each commit passes the five checks by itself. The squash merge into `main`
+  lists the branch's commits in its body, so the split stays visible there.
+- Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
@@ -112,20 +125,34 @@ project owner's account.
 
 `main` is what is being worked on and `release` is what is live. Vercel deploys `main` to the preview address
 `planshelf-preview.vercel.app`, behind Vercel sign-in, and `release` to production at `planshelf.vercel.app`.
-Production changes only when `release` moves, and `release` moves only through a release pull request from `main`:
+Production changes only when `release` moves, and `release` moves only through a release pull request from `main`.
+[docs/releasing.md](docs/releasing.md) is the full guide, with examples; these are the rules.
+
+- The version is in `package.json` and follows semantic versioning (`major.minor.patch`). A release is the tag
+  `v<version>` and a GitHub Release with generated notes, both created by `.github/workflows/release.yml` when
+  `release` moves. Never create tags or releases by hand.
+- Nothing is pushed to `release`, so the version is raised on `main` first. On a branch named
+  `chore/release-v<version>`, run `bun run bump` (it suggests the level from the Conventional Commits since the last
+  release; `bun run bump minor` or `bun run bump 1.0.0` override it) and open a pull request into `main` titled
+  `chore: release v<version>`. It finishes no issue, so it has no `Closes` line, and `linked-issue` is skipped for
+  branches that start with `chore/release-v`.
+- Then open the release pull request. Its title is `chore: release v<version>` and its description lists the pull
+  requests going out, without closing keywords:
 
 ```sh
-gh pr create --base release --head main --title "chore: release <yyyy-mm-dd>" --body "<the pull requests going out>"
+gh pr create --base release --head main --title "chore: release v<version>" --body "<the pull requests going out>"
 ```
 
 - Release pull requests merge with a merge commit, never by squashing, so `release` keeps the commits of `main` and
   the next release carries only what is new. Rulesets allow only merge commits into `release` and only squash
   merges into `main`.
-- They finish no issue, so `linked-issue` skips them and the board does not change. `checks` and `leak-check`
-  still run and must pass. The description lists the pull requests going out, without closing keywords.
+- They finish no issue, so `linked-issue` skips them and the board does not change. `checks`, `leak-check` and
+  `release-version` must pass. `release-version` fails when the version is not a new, higher one, so a release that
+  forgot its bump is stopped before production moves.
 - Never push to `release` or merge any other branch into it. A fix for production lands on `main` first and goes
   out in the next release.
-- Opening and merging a release pull request needs the owner's go-ahead, like any other.
+- Opening and merging a bump or release pull request needs the owner's go-ahead, like any other. After a release,
+  check that the workflow succeeded and the release is listed, then run `bun run smoke https://planshelf.vercel.app`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

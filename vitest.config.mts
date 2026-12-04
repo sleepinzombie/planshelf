@@ -15,10 +15,7 @@ export default defineConfig({
       "@": path.join(dirname, "src"),
       // `server-only` is not a real dependency. Next aliases it at build time to an empty
       // module for server code, so point at that same stub to let tests import server modules.
-      "server-only": path.join(
-        dirname,
-        "node_modules/next/dist/compiled/server-only/empty.js",
-      ),
+      "server-only": path.join(dirname, "node_modules/next/dist/compiled/server-only/empty.js"),
     },
   },
   test: {

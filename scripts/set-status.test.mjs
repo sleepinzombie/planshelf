@@ -17,10 +17,15 @@ describe("parseArgs", () => {
     expect(parseArgs(args)).toEqual(expected);
   });
 
-  it.each([[[]], [["abc", "todo"]], [["0", "todo"]], [["1.5", "todo"]], [["12"]], [["12", "In Progress"]], [["12", "toString"]]])(
-    "rejects %j with the usage line",
-    (args) => {
-      expect(() => parseArgs(args)).toThrow(/Usage: bun run status/);
-    },
-  );
+  it.each([
+    [[]],
+    [["abc", "todo"]],
+    [["0", "todo"]],
+    [["1.5", "todo"]],
+    [["12"]],
+    [["12", "In Progress"]],
+    [["12", "toString"]],
+  ])("rejects %j with the usage line", (args) => {
+    expect(() => parseArgs(args)).toThrow(/Usage: bun run status/);
+  });
 });

@@ -1,12 +1,14 @@
 /**
  * @file ESLint flat config: Next.js rules, TypeScript rules, documentation rules and the
- * function style used across the codebase.
+ * function style used across the codebase. Prettier owns formatting, so the last entry turns
+ * off every ESLint rule that would disagree with it.
  */
 
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import jsdoc from "eslint-plugin-jsdoc";
+import prettier from "eslint-config-prettier/flat";
 
 // Every function-like construct must carry a JSDoc block, whether it is exported or not.
 // Inline callbacks (an arrow passed straight to `map` or `it`) are left alone, because the
@@ -82,6 +84,8 @@ const eslintConfig = defineConfig([
     files: ["**/*.{ts,tsx,mts,js,mjs,cjs}"],
     rules: functionStyle,
   },
+  // Last, so it overrides any formatting rule enabled above.
+  prettier,
 ]);
 
 export default eslintConfig;

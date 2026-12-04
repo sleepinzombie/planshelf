@@ -19,13 +19,21 @@ Planshelf uses [Bun](https://bun.com) to install packages and run scripts. Next.
 ```sh
 bun install
 bun run dev        # http://localhost:3000
+bun run format
+bun run format:check
 bun run lint
 bun run typecheck
 bun run test
 bun run build
+bun run smoke <origin>  # checks every route on a running server, such as http://localhost:3000
+bun run bump            # sets the version for the next release
 ```
 
 `bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.
+
+Copy `.env.example` to `.env.local` and fill in the values; [docs/baseline.md](docs/baseline.md) describes each one.
+
+How versions and releases work is in [docs/releasing.md](docs/releasing.md).
 
 Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
 
