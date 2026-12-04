@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { chooseVersion } from "./bump.mjs";
+import { checkVersion } from "./check-version.mjs";
 import {
   compareVersions,
   latestVersion,
@@ -112,6 +113,23 @@ describe("chooseVersion", () => {
     expect(() => chooseVersion("1.0.0", state)).toThrow(/not higher than the latest release/);
     expect(() => chooseVersion("0.9.0", state)).toThrow(/not higher/);
     expect(() => chooseVersion("bigger", state)).toThrow(/Usage: bun run bump/);
+  });
+});
+
+describe("checkVersion", () => {
+  it("accepts a new, higher version, and the first release", () => {
+    expect(checkVersion("1.0.1", ["v1.0.0"])).toBeNull();
+    expect(checkVersion("1.0.0", [])).toBeNull();
+    expect(checkVersion("1.0.0", ["nightly"])).toBeNull();
+  });
+
+  it("refuses a version that is already released, with a way forward", () => {
+    expect(checkVersion("1.0.0", ["v1.0.0"])).toMatch(/v1\.0\.0 is already released.*bun run bump/);
+  });
+
+  it("refuses a version below the latest release, and one that is not a version", () => {
+    expect(checkVersion("1.0.5", ["v1.0.0", "v1.2.0"])).toMatch(/lower than the latest release/);
+    expect(checkVersion("1.0", [])).toMatch(/not a major\.minor\.patch version/);
   });
 });
 

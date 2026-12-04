@@ -101,6 +101,7 @@ jobs:
       github.event_name == 'pull_request'
       && github.event.pull_request.user.login != 'dependabot[bot]'
       && github.event.pull_request.base.ref != 'release'
+      && !startsWith(github.event.pull_request.head.ref, 'chore/release-v')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -112,3 +113,20 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/check-linked-issue.mjs
+
+  # Stops a release pull request whose version cannot be released: not a plain version, already
+  # tagged, or lower than the latest release. Runs only for pull requests into release.
+  release-version:
+    name: release-version
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history, so every release tag is there to compare with.
+          fetch-depth: 0
+
+      - name: Check the version can be released
+        run: node scripts/check-version.mjs
