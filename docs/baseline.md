@@ -29,7 +29,15 @@ actions pinned to full commit SHAs.
 | --- | --- |
 | `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/smoke.mjs` against it |
 | `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
-| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot and for release pull requests into `release` |
+| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
+| `release-version` | `scripts/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+
+`.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
+one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
+commit. It tags the commit `v<version>` and publishes a GitHub Release with generated notes. It stops without doing
+anything if a release already covers the commit, and fails if the version is not `major.minor.patch` or its tag
+already exists. The repository's default workflow token stays read-only, and the rulesets have no tag rules.
+[releasing.md](releasing.md) explains the whole process.
 
 ### CI secrets
 
