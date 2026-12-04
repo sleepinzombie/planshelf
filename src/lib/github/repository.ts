@@ -1,0 +1,35 @@
+/**
+ * @file The one reader pages and route handlers use. It is created the first time it is needed,
+ * from the environment, and then lives as long as the server instance does, so its cache is
+ * shared by every request that instance handles.
+ */
+
+import "server-only";
+
+import { requireAccessToken } from "@/lib/auth/viewer";
+
+import { createReader, type Reader, type Snapshot } from "./client";
+import { getRepoConfig } from "./config";
+
+let reader: Reader | undefined;
+
+/**
+ * Returns the server instance's reader, creating it on first use.
+ * @returns The reader.
+ */
+export const getReader = (): Reader => {
+  reader ??= createReader({ repo: getRepoConfig() });
+  return reader;
+};
+
+/**
+ * Opens a snapshot of the repository as the signed-in user. Without a usable session it
+ * redirects to sign-in, like {@link requireAccessToken}.
+ * @returns The snapshot.
+ * @throws {GitHubError} When GitHub refuses, cannot be reached, or answers something unusable.
+ * @example
+ * const snapshot = await openSnapshot();
+ * const plans = snapshot.entries.filter((entry) => entry.path.endsWith(".md"));
+ */
+export const openSnapshot = async (): Promise<Snapshot> =>
+  getReader().openSnapshot(await requireAccessToken());

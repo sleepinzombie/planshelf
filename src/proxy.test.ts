@@ -430,6 +430,19 @@ describe("requireUser()", () => {
     expect(user).toEqual({ id: ALLOWED_ID, login: "allowed-user" });
   });
 
+  it("hands the access token to server code, and redirects like requireUser without a session", async () => {
+    vi.resetModules();
+    const { requireAccessToken } = await import("@/lib/auth/viewer");
+
+    cookieStore.sessionCookie = await seal(session());
+    expect(await requireAccessToken()).toBe("ghu_madeUpAccessToken");
+
+    vi.resetModules();
+    const fresh = (await import("@/lib/auth/viewer")).requireAccessToken;
+    cookieStore.sessionCookie = await seal(session({ userId: OTHER_ID }));
+    await expect(fresh()).rejects.toThrow("redirect:/auth/login");
+  });
+
   it.each<[string, () => Promise<string | undefined>]>([
     ["no session", async () => undefined],
     ["a user outside the allowlist", () => seal(session({ userId: OTHER_ID }))],
