@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createReader } from "@/lib/github/client";
 
 import { listEntries, locateEntry, readEntry } from "./entries";
-import { parseFlowList, parseFrontMatter } from "./front-matter";
+import { parseFlowList, parseFrontMatter, stripFrontMatter } from "./front-matter";
 import { findDrift, parseIndexRows } from "./index-file";
 
 describe("parseFrontMatter", () => {
@@ -119,6 +119,20 @@ describe("parseFlowList", () => {
     ["", []],
   ])("reads %j as %j", (value, expected) => {
     expect(parseFlowList(value)).toEqual(expected);
+  });
+});
+
+describe("stripFrontMatter", () => {
+  it.each([
+    ["---\ntitle: Example\n---\n# Body", "# Body"],
+    ["---\ntitle: Example\n---   \n\n# Body", "\n# Body"],
+    ["---\ntitle: Example\n---", ""],
+    ["---\n---\n# Body", "---\n---\n# Body"],
+    ["# No front matter\n", "# No front matter\n"],
+    ["---\ntitle: never closes\n# Body", "---\ntitle: never closes\n# Body"],
+    ["", ""],
+  ])("turns %j into %j", (input, expected) => {
+    expect(stripFrontMatter(input)).toBe(expected);
   });
 });
 

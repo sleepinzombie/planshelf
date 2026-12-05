@@ -63,3 +63,25 @@ export const parseFlowList = (value: string): string[] => {
     .map((item) => item.trim().replace(/^['"]+|['"]+$/g, ""))
     .filter((item) => item !== "");
 };
+
+/**
+ * Removes the front matter from the top of a file, leaving the text to show.
+ *
+ * The block ends where {@link parseFrontMatter} says it does, and the rest of the line that
+ * closes it is dropped too. A file with no block is returned as it is.
+ * @param text - The whole file.
+ * @returns The text after the front matter.
+ * @example
+ * stripFrontMatter("---\ntitle: Example\n---\n# Body"); // "# Body"
+ */
+export const stripFrontMatter = (text: string): string => {
+  if (!text.startsWith("---\n")) {
+    return text;
+  }
+  const end = text.indexOf("\n---", 4);
+  if (end === -1) {
+    return text;
+  }
+  const lineEnd = text.indexOf("\n", end + 4);
+  return lineEnd === -1 ? "" : text.slice(lineEnd + 1);
+};
