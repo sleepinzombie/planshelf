@@ -27,6 +27,16 @@ import { StatusBadge } from "./status-badge";
 const html = (element: ReactElement): string => renderToStaticMarkup(element);
 
 /**
+ * Escapes text so it matches itself, and nothing else, inside a regular expression. Backslashes
+ * are escaped too, so no character in the text can change what the expression means.
+ * @param text - The text to match.
+ * @returns The text with every character that has a meaning in a regular expression escaped.
+ * @example
+ * escapeRegExp("a.b?c\\d"); // "a\\.b\\?c\\\\d"
+ */
+const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+
+/**
  * Checks that some HTML has a link to an address with some text, whatever order its attributes
  * are printed in.
  * @param out - The HTML.
@@ -35,7 +45,7 @@ const html = (element: ReactElement): string => renderToStaticMarkup(element);
  * @returns Whether the link is there.
  */
 const hasLink = (out: string, href: string, text: string): boolean =>
-  new RegExp(`<a [^>]*href="${href.replace(/[?.]/g, "\\$&")}"[^>]*>${text}</a>`).test(out);
+  new RegExp(`<a [^>]*href="${escapeRegExp(href)}"[^>]*>${escapeRegExp(text)}</a>`).test(out);
 
 /**
  * Builds an entry from a path and some front matter fields.
@@ -207,7 +217,7 @@ describe("EntryList", () => {
       createElement(EntryList, { entries: [hostile], filters: parseFilters({ status: "all" }) }),
     );
 
-    expect(out).not.toMatch(/<img|<script|<b>/);
+    expect(out).not.toMatch(/<(img|script|b)\b/i);
     expect(out).toContain(
       "&lt;img src=x onerror=alert(1)&gt;&lt;script&gt;alert(1)&lt;/script&gt;",
     );
