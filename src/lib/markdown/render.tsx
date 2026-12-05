@@ -15,22 +15,35 @@ import { stripFrontMatter } from "@/lib/plans/front-matter";
 
 import "./markdown.css";
 import { markdownToHast } from "./processor";
+import { headingsOf, type Heading } from "./toc";
+
+/** A document turned into elements, with its headings. */
+export type RenderedMarkdown = {
+  /** The document, wrapped in the element the Markdown styles apply to. */
+  content: ReactElement;
+  /** The document's headings, in order. Empty when the text could not be processed. */
+  headings: Heading[];
+};
 
 /**
- * Turns Markdown into React elements.
+ * Turns Markdown into React elements, and finds the headings in the same pass.
  * @param body - The Markdown text, without front matter.
- * @returns The elements, or null when the text cannot be processed.
+ * @returns The elements and headings, or null when the text cannot be processed.
  */
-const toElements = (body: string): ReactNode => {
+const convert = (body: string): { elements: ReactNode; headings: Heading[] } | null => {
   try {
-    return toJsxRuntime(markdownToHast(body), {
-      Fragment,
-      jsx,
-      jsxs,
-      // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
-      // Content Security Policy does not allow.
-      tableCellAlignToStyle: false,
-    });
+    const tree = markdownToHast(body);
+    return {
+      elements: toJsxRuntime(tree, {
+        Fragment,
+        jsx,
+        jsxs,
+        // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
+        // Content Security Policy does not allow.
+        tableCellAlignToStyle: false,
+      }),
+      headings: headingsOf(tree),
+    };
   } catch {
     // The log says nothing about the file.
     console.error("Markdown: a file could not be rendered, so it is shown as plain text.");
@@ -39,25 +52,38 @@ const toElements = (body: string): ReactNode => {
 };
 
 /**
- * Renders a Markdown file. When it cannot be processed, the text is shown as it is, which React
- * escapes.
+ * Renders a Markdown file, and lists its headings. When it cannot be processed, the text is shown
+ * as it is, which React escapes.
+ * @param source - The whole file, front matter included.
+ * @returns The rendered file and its headings.
+ * @example
+ * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
+ */
+export const renderMarkdown = (source: string): RenderedMarkdown => {
+  const body = stripFrontMatter(source);
+  const converted = convert(body);
+  return {
+    headings: converted?.headings ?? [],
+    content: (
+      <div className="markdown-body">
+        {converted?.elements ?? (
+          <>
+            <p>This file could not be rendered. Its text is shown as it is.</p>
+            <pre>{body}</pre>
+          </>
+        )}
+      </div>
+    ),
+  };
+};
+
+/**
+ * Renders a Markdown file.
  * @param props - The component's props.
  * @param props.source - The whole file, front matter included.
  * @returns The rendered Markdown.
  * @example
  * <Markdown source={await snapshot.readText(entry)} />
  */
-export const Markdown = ({ source }: { source: string }): ReactElement => {
-  const body = stripFrontMatter(source);
-  const elements = toElements(body);
-  return (
-    <div className="markdown-body">
-      {elements ?? (
-        <>
-          <p>This file could not be rendered. Its text is shown as it is.</p>
-          <pre>{body}</pre>
-        </>
-      )}
-    </div>
-  );
-};
+export const Markdown = ({ source }: { source: string }): ReactElement =>
+  renderMarkdown(source).content;
