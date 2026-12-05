@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({ loadRepository: vi.fn() }));
 
 vi.mock("./load", () => ({ loadRepository: mocks.loadRepository }));
 
-import { loadDocument } from "./document";
+import { loadDocument, repoContextFor } from "./document";
 
 describe("parseViewPath", () => {
   it.each([
@@ -126,6 +126,35 @@ describe("loadDocument", () => {
       ["plans/alpha/a.md", "Plan A"],
       ["docs/alpha/b.md", "Doc B"],
     ]);
+  });
+
+  it("lists every file of the repository, not only the entries, for the links and images in a document", async () => {
+    repository();
+    const result = await loadDocument("plans/alpha/a.md");
+
+    expect(result.status === "ok" && [...result.files].sort()).toEqual([
+      "README.md",
+      "docs/alpha/b.md",
+      "plans/alpha/a.md",
+      "templates/plan.md",
+    ]);
+  });
+
+  it("builds the context a document is rendered in, with GitHub addresses at the commit that was read", async () => {
+    repository();
+    const result = await loadDocument("plans/alpha/a.md");
+    if (result.status !== "ok") {
+      throw new Error("The document did not load.");
+    }
+    const context = repoContextFor(result, { owner: "example-owner", name: "example-plans" });
+
+    expect(context.documentPath).toBe("plans/alpha/a.md");
+    expect([...context.entries].sort()).toEqual(["docs/alpha/b.md", "plans/alpha/a.md"]);
+    expect(context.files.has("templates/plan.md")).toBe(true);
+    expect(context.entries.has("templates/plan.md")).toBe(false);
+    expect(context.githubUrl("templates/plan.md")).toBe(
+      `https://github.com/example-owner/example-plans/blob/${"c".repeat(40)}/templates/plan.md`,
+    );
   });
 
   it("loads the README, which has no entry", async () => {

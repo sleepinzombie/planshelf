@@ -6,7 +6,7 @@
 import { DocumentView } from "@/components/document-view";
 import { RepositoryError } from "@/components/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
-import { loadDocument } from "@/lib/plans/document";
+import { loadDocument, repoContextFor } from "@/lib/plans/document";
 import { README_PATH, githubFileUrl } from "@/lib/plans/routes";
 
 /**
@@ -26,13 +26,15 @@ const Conventions = async () => {
       </section>
     );
   }
+  const repo = getRepoConfig();
   return (
     <DocumentView
       title="Conventions"
       entry={null}
       text={result.text}
       titles={result.titles}
-      githubUrl={githubFileUrl(getRepoConfig(), result.sha, result.path)}
+      githubUrl={githubFileUrl(repo, result.sha, result.path)}
+      context={repoContextFor(result, repo)}
     />
   );
 };

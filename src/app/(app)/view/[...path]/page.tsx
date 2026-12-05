@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { DocumentView } from "@/components/document-view";
 import { RepositoryError } from "@/components/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
-import { loadDocument } from "@/lib/plans/document";
+import { loadDocument, repoContextFor } from "@/lib/plans/document";
 import { githubFileUrl, parseViewPath } from "@/lib/plans/routes";
 
 /**
@@ -31,13 +31,15 @@ const View = async ({ params }: PageProps<"/view/[...path]">) => {
   if (result.status === "error") {
     return <RepositoryError kind={result.kind} />;
   }
+  const repo = getRepoConfig();
   return (
     <DocumentView
       title={result.entry?.title ?? path}
       entry={result.entry}
       text={result.text}
       titles={result.titles}
-      githubUrl={githubFileUrl(getRepoConfig(), result.sha, result.path)}
+      githubUrl={githubFileUrl(repo, result.sha, result.path)}
+      context={repoContextFor(result, repo)}
     />
   );
 };
