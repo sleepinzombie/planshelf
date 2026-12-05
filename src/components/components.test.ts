@@ -1,0 +1,279 @@
+/**
+ * @file Tests for the dashboard, the list and the small components around them, rendered with
+ * made-up entries. They check what a person sees and where every link goes, and that text from a
+ * file, such as a title, is shown as text and never as markup.
+ */
+
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import type { GitHubErrorKind } from "@/lib/github/client";
+import type { Catalog } from "@/lib/plans/catalog";
+import { readEntry, type Entry } from "@/lib/plans/entries";
+import { parseFilters } from "@/lib/plans/filters";
+
+import { Dashboard } from "./dashboard";
+import { EntryList } from "./entry-list";
+import { Nav } from "./nav";
+import { RepositoryError } from "./repository-error";
+import { StatusBadge } from "./status-badge";
+
+/**
+ * Renders an element to HTML text.
+ * @param element - The element.
+ * @returns The HTML.
+ */
+const html = (element: ReactElement): string => renderToStaticMarkup(element);
+
+/**
+ * Checks that some HTML has a link to an address with some text, whatever order its attributes
+ * are printed in.
+ * @param out - The HTML.
+ * @param href - The address, as it is written in the HTML.
+ * @param text - The link's text.
+ * @returns Whether the link is there.
+ */
+const hasLink = (out: string, href: string, text: string): boolean =>
+  new RegExp(`<a [^>]*href="${href.replace(/[?.]/g, "\\$&")}"[^>]*>${text}</a>`).test(out);
+
+/**
+ * Builds an entry from a path and some front matter fields.
+ * @param path - The entry's path.
+ * @param fields - Front matter lines.
+ * @returns The entry.
+ */
+const entry = (path: string, ...fields: string[]): Entry =>
+  readEntry(path, `---\n${fields.join("\n")}\n---\n`)!;
+
+const entries = [
+  entry(
+    "plans/alpha/2026-01-01-a.md",
+    "title: Plan A: the first",
+    "status: active",
+    "created: 2026-01-01",
+  ),
+  entry("plans/alpha/2026-01-02-b.md", "title: Plan B", "status: done", "created: 2026-01-02"),
+  entry(
+    "docs/alpha/notes.md",
+    "title: Notes",
+    "status: current",
+    "kind: reference",
+    "updated: 2026-01-09",
+  ),
+  entry("plans/beta/2026-01-03-c.md", "title: Plan C", "status: draft", "created: 2026-01-03"),
+  entry("plans/beta/2026-01-04-odd.md", "title: Odd one", "status: current", "created: 2026-01-04"),
+];
+
+const catalog: Catalog = {
+  sha: "0123456789abcdef0123456789abcdef01234567",
+  entries,
+  drift: [
+    {
+      kind: "missing-row",
+      path: "docs/alpha/notes.md",
+      message: "docs/alpha/notes.md has no row in INDEX.md",
+    },
+  ],
+  hasIndex: true,
+};
+
+describe("Dashboard", () => {
+  const out = html(createElement(Dashboard, { catalog }));
+
+  it("says how much was read, and at which commit", () => {
+    expect(out).toContain("5 entries in 2 projects");
+    expect(out).toContain("<code>0123456</code>");
+  });
+
+  it("counts each project by status, with a link to exactly those entries", () => {
+    expect(hasLink(out, "/entries?project=alpha&amp;status=active", "1")).toBe(true);
+    expect(hasLink(out, "/entries?project=alpha&amp;status=current", "1")).toBe(true);
+    expect(hasLink(out, "/entries?project=beta&amp;status=draft", "1")).toBe(true);
+    // The total and the entries with a status that does not fit include finished and retired ones.
+    expect(hasLink(out, "/entries?project=alpha&amp;status=all", "3")).toBe(true);
+    expect(hasLink(out, "/entries?project=beta&amp;status=all", "2")).toBe(true);
+    expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
+  });
+
+  it("shows a dash, not a link, where a project has nothing in a status", () => {
+    expect(out).not.toContain("status=archived");
+    expect(out).toContain('aria-label="none"');
+  });
+
+  it("lists what needs attention", () => {
+    expect(out).toContain("docs/alpha/notes.md has no row in INDEX.md");
+    expect(out).toContain(
+      "plans/beta/2026-01-04-odd.md has the status &#x27;current&#x27;, which is not a status a plan can have",
+    );
+  });
+
+  it("says so when everything is in order, and when there is nothing at all", () => {
+    const quiet = html(
+      createElement(Dashboard, {
+        catalog: { ...catalog, entries: entries.slice(0, 1), drift: [] },
+      }),
+    );
+    const empty = html(
+      createElement(Dashboard, { catalog: { ...catalog, entries: [], drift: [] } }),
+    );
+
+    expect(quiet).toContain("1 entry in 1 project");
+    expect(quiet).toContain("Every entry has a known status, and INDEX.md agrees with the files.");
+    expect(empty).toContain("No plans or docs were found in the repository.");
+  });
+});
+
+describe("EntryList", () => {
+  /**
+   * Renders the list with filters given as a query string.
+   * @param query - The query parameters.
+   * @returns The HTML.
+   */
+  const list = (query: Record<string, string> = {}) =>
+    html(createElement(EntryList, { entries, filters: parseFilters(query) }));
+
+  it("shows the entries worth reading, and says how many finished ones are hidden", () => {
+    const out = list();
+
+    expect(out).toContain("Showing 4 of 5 entries (1 finished or retired hidden).");
+    expect(out).toContain("Plan A: the first");
+    expect(out).not.toContain("Plan B");
+  });
+
+  it("says nothing about hidden entries when none are, or when the filters already ask for them", () => {
+    const nothingHidden = html(
+      createElement(EntryList, { entries: entries.slice(0, 1), filters: parseFilters({}) }),
+    );
+
+    expect(nothingHidden).toContain("Showing 1 of 1 entry.");
+    expect(list({ project: "beta" })).toContain("Showing 2 of 5 entries.");
+    expect(list({ status: "done" })).not.toContain("hidden");
+  });
+
+  it("shows every entry for the status all, without that note", () => {
+    const out = list({ status: "all" });
+
+    expect(out).toContain("Showing 5 of 5 entries.");
+    expect(out).toContain("Plan B");
+    expect(out).not.toContain("hidden");
+  });
+
+  it("shows a type, kind, status and date for each entry, with the path under its title", () => {
+    const out = list({ status: "all" });
+
+    expect(out).toContain('<div class="text-xs text-zinc-500">docs/alpha/notes.md</div>');
+    expect(out).toContain("doc, reference");
+    expect(out).toContain("2026-01-09");
+    expect(out).toContain(">current</span>");
+  });
+
+  it("keeps the filters in the form, so applying one does not lose the others", () => {
+    const out = list({ project: "alpha", type: "plan", status: "done", kind: "reference" });
+
+    expect(out).toMatch(
+      /<form [^>]*action="\/entries"[^>]*method="get"|<form [^>]*method="get"[^>]*action="\/entries"/,
+    );
+    expect(out).toMatch(/<option value="alpha" selected="">alpha<\/option>/);
+    expect(out).toMatch(/<option value="plan" selected="">Plans<\/option>/);
+    expect(out).toMatch(/<option value="done" selected="">done<\/option>/);
+    expect(out).toMatch(/<option value="reference" selected="">reference<\/option>/);
+    expect(out).toContain('href="/entries"');
+  });
+
+  it("offers a status a file uses by mistake, so the file can be found", () => {
+    const out = html(
+      createElement(EntryList, {
+        entries: [...entries, entry("docs/alpha/x.md", "status: wip")],
+        filters: parseFilters({ status: "wip" }),
+      }),
+    );
+
+    expect(out).toMatch(/<option value="wip" selected="">wip<\/option>/);
+    expect(out).toContain("Showing 1 of 6 entries.");
+  });
+
+  it("says when nothing matches", () => {
+    expect(list({ project: "nowhere" })).toContain("Nothing matches these filters.");
+  });
+
+  it("shows text from a file as text, never as markup", () => {
+    const hostile = entry(
+      "plans/alpha/2026-01-05-x.md",
+      "title: <img src=x onerror=alert(1)><script>alert(1)</script>",
+      "status: <b>active</b>",
+    );
+    const out = html(
+      createElement(EntryList, { entries: [hostile], filters: parseFilters({ status: "all" }) }),
+    );
+
+    expect(out).not.toMatch(/<img|<script|<b>/);
+    expect(out).toContain(
+      "&lt;img src=x onerror=alert(1)&gt;&lt;script&gt;alert(1)&lt;/script&gt;",
+    );
+    expect(out).toContain("&lt;b&gt;active&lt;/b&gt;");
+  });
+});
+
+describe("StatusBadge", () => {
+  it("shows a known status in its own colour, and anything else in red", () => {
+    expect(html(createElement(StatusBadge, { status: "active", known: true }))).toContain(
+      "bg-green-100",
+    );
+    expect(html(createElement(StatusBadge, { status: "active", known: false }))).toContain(
+      "bg-red-100",
+    );
+    expect(html(createElement(StatusBadge, { status: "wip", known: true }))).toContain(
+      "bg-red-100",
+    );
+    expect(html(createElement(StatusBadge, { status: "", known: false }))).toContain("no status");
+  });
+});
+
+describe("RepositoryError", () => {
+  it.each<[GitHubErrorKind, string]>([
+    ["unauthorized", "GitHub no longer accepts your sign-in"],
+    ["forbidden", "GitHub does not allow this request"],
+    ["not-found", "The repository could not be found"],
+    ["rate-limited", "GitHub&#x27;s rate limit is used up"],
+    ["unavailable", "GitHub could not be reached"],
+    ["invalid", "GitHub&#x27;s answer could not be used"],
+  ])("explains %s, and shows nothing but the explanation", (kind, title) => {
+    const out = html(createElement(RepositoryError, { kind }));
+
+    expect(out).toContain(title);
+    expect(out).toContain('role="alert"');
+    expect(out).not.toMatch(/example-|ghu_|plans\//);
+  });
+
+  it("offers to sign in again only when that can help", () => {
+    expect(html(createElement(RepositoryError, { kind: "unauthorized" }))).toContain(
+      'href="/auth/login"',
+    );
+    for (const kind of [
+      "forbidden",
+      "not-found",
+      "rate-limited",
+      "unavailable",
+      "invalid",
+    ] as const) {
+      expect(html(createElement(RepositoryError, { kind }))).not.toContain("/auth/login");
+    }
+  });
+});
+
+describe("Nav", () => {
+  it("links the pages, shows who is signed in and signs out with a POST form", () => {
+    const out = html(createElement(Nav, { login: "example-user" }));
+
+    expect(out).toContain('href="/entries"');
+    expect(out).toContain("example-user");
+    expect(out).toMatch(
+      /<form [^>]*action="\/auth\/logout"[^>]*method="post"|<form [^>]*method="post"[^>]*action="\/auth\/logout"/,
+    );
+  });
+
+  it("shows a login as text, never as markup", () => {
+    expect(html(createElement(Nav, { login: "<script>x</script>" }))).not.toContain("<script>");
+  });
+});
