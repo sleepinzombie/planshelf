@@ -185,6 +185,7 @@ describe("readEntry and listEntries", () => {
       created: "2026-01-02",
       updated: "2026-01-05",
       repos: ["example/one", "example/two"],
+      supersedes: "",
       related: [],
     });
   });
@@ -213,6 +214,7 @@ describe("readEntry and listEntries", () => {
       created: "",
       updated: "",
       repos: [],
+      supersedes: "",
       related: [],
     });
     expect(readEntry("docs/example-project/a.b.md", "")?.title).toBe("a.b");

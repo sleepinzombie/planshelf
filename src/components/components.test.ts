@@ -14,6 +14,7 @@ import { readEntry, type Entry } from "@/lib/plans/entries";
 import { parseFilters } from "@/lib/plans/filters";
 
 import { Dashboard } from "./dashboard";
+import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
 import { Nav } from "./nav";
 import { RepositoryError } from "./repository-error";
@@ -169,6 +170,17 @@ describe("EntryList", () => {
     expect(out).not.toContain("hidden");
   });
 
+  it("links each title to its page, with the path encoded", () => {
+    const out = html(
+      createElement(EntryList, {
+        entries: [entry("docs/alpha/a b#c.md", "title: Odd name", "status: current")],
+        filters: parseFilters({}),
+      }),
+    );
+
+    expect(hasLink(out, "/view/docs/alpha/a%20b%23c.md", "Odd name")).toBe(true);
+  });
+
   it("shows a type, kind, status and date for each entry, with the path under its title", () => {
     const out = list({ status: "all" });
 
@@ -277,6 +289,7 @@ describe("Nav", () => {
     const out = html(createElement(Nav, { login: "example-user" }));
 
     expect(out).toContain('href="/entries"');
+    expect(out).toContain('href="/conventions"');
     expect(out).toContain("example-user");
     expect(out).toMatch(
       /<form [^>]*action="\/auth\/logout"[^>]*method="post"|<form [^>]*method="post"[^>]*action="\/auth\/logout"/,
@@ -285,5 +298,118 @@ describe("Nav", () => {
 
   it("shows a login as text, never as markup", () => {
     expect(html(createElement(Nav, { login: "<script>x</script>" }))).not.toContain("<script>");
+  });
+});
+
+describe("DocumentView", () => {
+  const doc = entry(
+    "plans/alpha/2026-01-02-b.md",
+    "title: Plan B: the second",
+    "status: active",
+    "created: 2026-01-02",
+    "updated: 2026-01-05",
+    "repos: [example/one, example/two]",
+    "supersedes: plans/alpha/2026-01-01-a.md",
+    "related: [docs/alpha/notes.md, plans/alpha/moved-away.md]",
+  );
+  const titles = new Map([
+    ["plans/alpha/2026-01-01-a.md", "Plan A: the first"],
+    ["docs/alpha/notes.md", "Notes"],
+    ["plans/alpha/2026-01-02-b.md", "Plan B: the second"],
+  ]);
+  const text =
+    "---\ntitle: x\n---\n# Plan B\n\nIntro.\n\n## Context\n\n### Detail\n\n#### Deeper\n\n##### Deepest\n";
+  const githubUrl = "https://github.com/example-owner/example-plans/blob/abc/plans/alpha/b.md";
+
+  /**
+   * Renders a document with the pieces above, changing some of them.
+   * @param overrides - What to change.
+   * @returns The HTML.
+   */
+  const view = (overrides: Partial<Parameters<typeof DocumentView>[0]> = {}) =>
+    html(
+      createElement(DocumentView, {
+        title: doc.title,
+        entry: doc,
+        text,
+        titles,
+        githubUrl,
+        ...overrides,
+      }),
+    );
+
+  it("shows the title, the status, the dates, the repos and where the file is on GitHub", () => {
+    const out = view();
+
+    expect(out).toContain("<h1");
+    expect(out).toContain("Plan B: the second");
+    expect(out).toContain(">active</span>");
+    expect(out).toContain("2026-01-02");
+    expect(out).toContain("2026-01-05");
+    expect(out).toContain("example/one, example/two");
+    expect(hasLink(out, githubUrl, "View on GitHub")).toBe(true);
+    expect(out).toContain('rel="noopener noreferrer nofollow"');
+  });
+
+  it("links what it replaces and what it relates to when the repository has them, and shows text when not", () => {
+    const out = view();
+
+    expect(hasLink(out, "/view/plans/alpha/2026-01-01-a.md", "Plan A: the first")).toBe(true);
+    expect(hasLink(out, "/view/docs/alpha/notes.md", "Notes")).toBe(true);
+    expect(out).toContain("<span>plans/alpha/moved-away.md</span>");
+    expect(out).not.toContain("/view/plans/alpha/moved-away.md");
+  });
+
+  it("builds a table of contents from the headings, without the title and the deepest levels", () => {
+    const out = view();
+
+    expect(out).toContain('aria-label="On this page"');
+    expect(hasLink(out, "#user-content-context", "Context")).toBe(true);
+    expect(hasLink(out, "#user-content-detail", "Detail")).toBe(true);
+    expect(hasLink(out, "#user-content-deeper", "Deeper")).toBe(true);
+    expect(out).not.toContain("Deepest</a>");
+    expect(out).not.toMatch(/<a [^>]*href="#user-content-plan-b"/);
+  });
+
+  it("shows no table of contents for a document with no headings to jump to", () => {
+    expect(view({ text: "Just text." })).not.toContain("On this page");
+  });
+
+  it("shows the Conventions page without a header of fields", () => {
+    const out = view({ title: "Conventions", entry: null, text: "# Readme\n\n## Layout\n" });
+
+    expect(out).toContain("Conventions");
+    expect(out).not.toContain("Started");
+    expect(out).not.toContain(">active<");
+    expect(out).toContain("View on GitHub");
+  });
+
+  it("shows a status the entry's type cannot have in red", () => {
+    const odd = entry("plans/alpha/x.md", "title: Odd", "status: current");
+
+    expect(view({ entry: odd })).toContain("bg-red-100");
+  });
+
+  it("shows text from the front matter as text, never as markup", () => {
+    const hostile = entry(
+      "plans/alpha/h.md",
+      "title: <img src=x onerror=alert(1)>",
+      "status: <b>active</b>",
+      "repos: [<script>alert(1)</script>]",
+      "supersedes: <SCRIPT>alert(2)</SCRIPT>",
+      "related: [<b>x</b>]",
+    );
+    const out = view({ title: hostile.title, entry: hostile });
+
+    expect(out).not.toMatch(/<(img|script|b)\b/i);
+    expect(out).toContain("&lt;SCRIPT&gt;alert(2)&lt;/SCRIPT&gt;");
+  });
+
+  it("renders the body through the Markdown pipeline, so a script in it does nothing", () => {
+    const out = view({
+      text: "# T\n\n<script>alert(1)</script><img src=x onerror=alert(1)>\n\n## A\n",
+    });
+
+    expect(out).not.toMatch(/<script|onerror/i);
   });
 });
