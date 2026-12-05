@@ -102,6 +102,12 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
+  GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
+  anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
+  `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
+  are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
+  suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size. Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether

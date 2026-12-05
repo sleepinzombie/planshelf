@@ -1,0 +1,247 @@
+/*
+ * Styles for rendered Markdown, close to how GitHub shows it. They are scoped to .markdown-body
+ * and served as a stylesheet from the app's own origin, because the Content Security Policy
+ * does not allow inline styles. Colours follow the page's light or dark scheme.
+ */
+
+.markdown-body {
+  --md-border: #d1d9e0;
+  --md-muted: #59636e;
+  --md-code-bg: #818b981f;
+  --md-quote: #59636e;
+  --md-note: #0969da;
+  --md-tip: #1a7f37;
+  --md-important: #8250df;
+  --md-warning: #9a6700;
+  --md-caution: #cf222e;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .markdown-body {
+    --md-border: #3d444d;
+    --md-muted: #9198a1;
+    --md-code-bg: #656c7633;
+    --md-quote: #9198a1;
+    --md-note: #4493f8;
+    --md-tip: #3fb950;
+    --md-important: #ab7df8;
+    --md-warning: #d29922;
+    --md-caution: #f85149;
+  }
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body :is(p, ul, ol, dl, table, blockquote, pre, details, hr) {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.markdown-body h1 {
+  font-size: 2rem;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--md-border);
+}
+
+.markdown-body h2 {
+  font-size: 1.5rem;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--md-border);
+}
+
+.markdown-body h3 {
+  font-size: 1.25rem;
+}
+
+.markdown-body h4 {
+  font-size: 1rem;
+}
+
+.markdown-body :is(h5, h6) {
+  font-size: 0.875rem;
+}
+
+.markdown-body h6 {
+  color: var(--md-muted);
+}
+
+.markdown-body a {
+  color: var(--md-note);
+  text-decoration: none;
+}
+
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body :is(ul, ol) {
+  padding-left: 2em;
+}
+
+.markdown-body ul {
+  list-style: disc;
+}
+
+.markdown-body ol {
+  list-style: decimal;
+}
+
+.markdown-body li + li {
+  margin-top: 0.25em;
+}
+
+.markdown-body :is(ul, ol) :is(ul, ol) {
+  margin-top: 0.25em;
+  margin-bottom: 0;
+}
+
+.markdown-body .contains-task-list,
+.markdown-body .task-list-item {
+  list-style: none;
+}
+
+.markdown-body .contains-task-list {
+  padding-left: 0;
+}
+
+.markdown-body .task-list-item input {
+  margin: 0 0.4em 0.25em -1.4em;
+  vertical-align: middle;
+}
+
+.markdown-body blockquote {
+  padding: 0 1em;
+  color: var(--md-quote);
+  border-left: 0.25em solid var(--md-border);
+}
+
+.markdown-body :is(code, kbd, samp, tt) {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 85%;
+}
+
+.markdown-body :not(pre) > code {
+  padding: 0.2em 0.4em;
+  background: var(--md-code-bg);
+  border-radius: 6px;
+}
+
+.markdown-body pre {
+  padding: 1rem;
+  overflow: auto;
+  line-height: 1.45;
+  background: var(--md-code-bg);
+  border-radius: 6px;
+}
+
+.markdown-body pre code {
+  padding: 0;
+  background: none;
+  font-size: 85%;
+}
+
+.markdown-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+.markdown-body :is(th, td) {
+  padding: 6px 13px;
+  border: 1px solid var(--md-border);
+}
+
+.markdown-body th {
+  font-weight: 600;
+}
+
+.markdown-body tr:nth-child(2n) {
+  background: var(--md-code-bg);
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body hr {
+  height: 0.25em;
+  padding: 0;
+  margin: 1.5rem 0;
+  background: var(--md-border);
+  border: 0;
+}
+
+.markdown-body summary {
+  cursor: pointer;
+}
+
+.markdown-body details > summary {
+  margin-bottom: 0.5rem;
+}
+
+.markdown-body .footnotes {
+  font-size: 0.875rem;
+  color: var(--md-muted);
+  border-top: 1px solid var(--md-border);
+  margin-top: 2rem;
+}
+
+.markdown-body :target {
+  scroll-margin-top: 1rem;
+}
+
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  border-left: 0.25em solid var(--md-alert, var(--md-border));
+}
+
+.markdown-alert > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-alert-title {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  color: var(--md-alert, inherit);
+}
+
+.markdown-alert-note {
+  --md-alert: var(--md-note);
+}
+
+.markdown-alert-tip {
+  --md-alert: var(--md-tip);
+}
+
+.markdown-alert-important {
+  --md-alert: var(--md-important);
+}
+
+.markdown-alert-warning {
+  --md-alert: var(--md-warning);
+}
+
+.markdown-alert-caution {
+  --md-alert: var(--md-caution);
+}
