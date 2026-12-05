@@ -90,6 +90,14 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "list page with filters",
+    path: "/entries?project=example&status=all",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fentries%3Fproject%3Dexample%26status%3Dall$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
   {
     name: "cookie that does not unseal",
