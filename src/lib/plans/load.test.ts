@@ -37,7 +37,7 @@ describe("loadRepository", () => {
     mocks.openSnapshot.mockResolvedValue(snapshot);
     mocks.loadCatalog.mockResolvedValue(catalog);
 
-    expect(await loadRepository()).toEqual({ status: "ok", catalog });
+    expect(await loadRepository()).toEqual({ status: "ok", catalog, snapshot });
     expect(mocks.loadCatalog).toHaveBeenCalledWith(snapshot);
   });
 

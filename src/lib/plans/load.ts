@@ -11,14 +11,15 @@ import "server-only";
 
 import { cache } from "react";
 
-import { isGitHubError, type GitHubErrorKind } from "@/lib/github/client";
+import { isGitHubError, type GitHubErrorKind, type Snapshot } from "@/lib/github/client";
 import { openSnapshot } from "@/lib/github/repository";
 
 import { loadCatalog, type Catalog } from "./catalog";
 
 /** What loading the repository came to. */
 export type RepositoryResult =
-  { status: "ok"; catalog: Catalog } | { status: "error"; kind: GitHubErrorKind };
+  | { status: "ok"; catalog: Catalog; snapshot: Snapshot }
+  | { status: "error"; kind: GitHubErrorKind };
 
 /**
  * Reads the repository as the signed-in user. Wrapped in React's `cache`, so everything that
@@ -30,7 +31,8 @@ export type RepositoryResult =
  */
 export const loadRepository = cache(async (): Promise<RepositoryResult> => {
   try {
-    return { status: "ok", catalog: await loadCatalog(await openSnapshot()) };
+    const snapshot = await openSnapshot();
+    return { status: "ok", catalog: await loadCatalog(snapshot), snapshot };
   } catch (error) {
     if (isGitHubError(error)) {
       return { status: "error", kind: error.kind };

@@ -33,6 +33,8 @@ export type Entry = {
   updated: string;
   /** The repositories it touches, as `owner/name`. */
   repos: string[];
+  /** The path of the entry this one replaces, as written. Empty when it replaces none. */
+  supersedes: string;
   /** The paths of related entries. */
   related: string[];
 };
@@ -95,6 +97,7 @@ export const readEntry = (path: string, text: string): Entry | null => {
     created: fields.created ?? "",
     updated: fields.updated ?? "",
     repos: parseFlowList(fields.repos ?? ""),
+    supersedes: fields.supersedes ?? "",
     related: parseFlowList(fields.related ?? ""),
   };
 };
