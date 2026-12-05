@@ -6,6 +6,8 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { CONVENTIONS_HREF } from "@/lib/plans/routes";
+
 /**
  * Renders the navigation bar.
  * @param props - The component's props.
@@ -26,6 +28,9 @@ export const Nav = ({ login }: { login: string }): ReactElement => (
       </Link>
       <Link prefetch={false} href="/entries" className="hover:underline">
         List
+      </Link>
+      <Link prefetch={false} href={CONVENTIONS_HREF} className="hover:underline">
+        Conventions
       </Link>
       <span className="ml-auto text-zinc-600 dark:text-zinc-400">{login}</span>
       <form method="post" action="/auth/logout">

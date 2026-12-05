@@ -14,6 +14,7 @@ import {
   type Filters,
 } from "@/lib/plans/filters";
 import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, type Entry } from "@/lib/plans/entries";
+import { viewHref } from "@/lib/plans/routes";
 
 import { StatusBadge } from "./status-badge";
 
@@ -172,7 +173,13 @@ export const EntryList = ({
               {shown.map((entry) => (
                 <tr key={entry.path} className="border-b border-zinc-200 dark:border-zinc-800">
                   <td className="px-3 py-2">
-                    <div className="font-medium">{entry.title}</div>
+                    <Link
+                      prefetch={false}
+                      href={viewHref(entry.path)}
+                      className="font-medium underline-offset-2 hover:underline"
+                    >
+                      {entry.title}
+                    </Link>
                     <div className="text-xs text-zinc-500">{entry.path}</div>
                   </td>
                   <td className="px-3 py-2">{entry.project}</td>
