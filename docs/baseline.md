@@ -108,8 +108,18 @@ repository Planshelf reads is renamed or moved, update all four values.
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
   suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
+- Links and images in a document are pointed at the right place after sanitising, from the repository's own file
+  list and never copied from the file. A relative link to a plan or doc becomes a page of the app, one to the
+  README becomes the Conventions page, one to any other file of the repository goes to GitHub at the commit that
+  was read, and one to anything else goes nowhere. A relative image is served through `/api/files/<path>`, which
+  needs a session, reads with the user's token and serves only pictures (png, jpg, gif, webp, avif, svg), typed by
+  extension and checked against the repository's listing, never fetched by the path in the request. Those images
+  carry their own policy, `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox`, so a
+  script in an SVG that is opened on its own does not run. Static shields.io badges are drawn by the app from the
+  text and colour in their addresses, with the colour taken from a fixed palette because an inline style would be
+  blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
-  memory of one server instance, keyed by blob SHA and bounded in size. Nothing is written to disk, to a data
+  memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
   the branch head changed, with a conditional request that uses no rate limit when nothing has, and that request
   also makes GitHub check the user's access.
@@ -122,6 +132,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+  Requests under `/api/files/` get the image policy above instead, with no nonce.
 - `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
   and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
 

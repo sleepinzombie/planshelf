@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import type { GitHubErrorKind } from "@/lib/github/client";
+import { NO_REPO } from "@/lib/markdown/context";
 import type { Catalog } from "@/lib/plans/catalog";
 import { readEntry, type Entry } from "@/lib/plans/entries";
 import { parseFilters } from "@/lib/plans/filters";
@@ -301,6 +302,14 @@ describe("Nav", () => {
   });
 });
 
+/**
+ * Where a file is on GitHub in the made-up repository.
+ * @param path - The file's path.
+ * @returns The address.
+ */
+const repoGithubUrl = (path: string): string =>
+  `https://github.com/example-owner/example-plans/blob/abc/${path}`;
+
 describe("DocumentView", () => {
   const doc = entry(
     "plans/alpha/2026-01-02-b.md",
@@ -334,6 +343,7 @@ describe("DocumentView", () => {
         text,
         titles,
         githubUrl,
+        context: NO_REPO,
         ...overrides,
       }),
     );
@@ -403,6 +413,27 @@ describe("DocumentView", () => {
 
     expect(out).not.toMatch(/<(img|script|b)\b/i);
     expect(out).toContain("&lt;SCRIPT&gt;alert(2)&lt;/SCRIPT&gt;");
+  });
+
+  it("points the links, images and badges in the body at the repository around the document", () => {
+    const context = {
+      documentPath: "plans/alpha/2026-01-02-b.md",
+      files: new Set(["plans/alpha/2026-01-01-a.md", "plans/alpha/pic.png", "templates/plan.md"]),
+      entries: new Set(["plans/alpha/2026-01-01-a.md"]),
+      githubUrl: repoGithubUrl,
+    };
+    const out = view({
+      context,
+      text: "# T\n\n[a](2026-01-01-a.md) [t](../../templates/plan.md)\n\n![p](pic.png) ![b](https://img.shields.io/badge/state-open-brightgreen)\n",
+    });
+
+    expect(hasLink(out, "/view/plans/alpha/2026-01-01-a.md", "a")).toBe(true);
+    expect(out).toContain(
+      'href="https://github.com/example-owner/example-plans/blob/abc/templates/plan.md"',
+    );
+    expect(out).toContain('src="/api/files/plans/alpha/pic.png"');
+    expect(out).toContain("markdown-badge-colour-brightgreen");
+    expect(out).not.toContain("img.shields.io");
   });
 
   it("renders the body through the Markdown pipeline, so a script in it does nothing", () => {

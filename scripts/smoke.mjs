@@ -67,7 +67,9 @@ const CSP_DIRECTIVES = [
  * @property {RegExp} [location] - What the `Location` header must match, for a redirect.
  * @property {"none" | "text" | "html"} body - `none` or `text` means the body holds no HTML.
  * @property {string} [bodyIncludes] - Text the body must contain.
- * @property {boolean} csp - Whether the response must carry a Content Security Policy.
+ * @property {boolean} csp - Whether the response must carry the Content Security Policy of a page.
+ * @property {string} [policy] - A different policy, written out in full, that the response must carry
+ * instead, such as the one the images from the repository get.
  * @property {Record<string, string>} [headers] - Request headers to send.
  * @property {boolean} [clearsSession] - Whether the response must clear the session cookie.
  */
@@ -115,6 +117,14 @@ export const ROUTES = [
     csp: true,
   },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
+  {
+    name: "image of the repository",
+    path: "/api/files/assets/banner.svg",
+    status: 401,
+    body: "text",
+    csp: false,
+    policy: "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
+  },
   {
     name: "cookie that does not unseal",
     path: "/",
@@ -226,6 +236,9 @@ export const checkRoute = (route, response, body) => {
         problems.push("the page does not use the policy's nonce");
       }
     }
+  }
+  if (route.policy !== undefined && policy !== route.policy) {
+    problems.push(`content-security-policy is ${policy === null ? "missing" : `"${policy}"`}`);
   }
   if (route.clearsSession) {
     const cleared = response.headers

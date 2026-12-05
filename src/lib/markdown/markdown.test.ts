@@ -7,7 +7,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { Markdown } from "./render";
+import type { RepoContext } from "./context";
+import { Markdown, renderMarkdown } from "./render";
 
 /**
  * Renders Markdown to HTML text.
@@ -15,6 +16,37 @@ import { Markdown } from "./render";
  * @returns The HTML.
  */
 const html = (source: string): string => renderToStaticMarkup(createElement(Markdown, { source }));
+
+/**
+ * Where a file is on GitHub in the made-up repository.
+ * @param path - The file's path.
+ * @returns The address.
+ */
+const githubUrl = (path: string): string =>
+  `https://github.com/example-owner/example-plans/blob/abc/${path}`;
+
+/**
+ * A repository for a document to be rendered in. The document is `plans/p/doc.md`.
+ * @param parts - What the repository holds.
+ * @param parts.files - The path of every file.
+ * @param parts.entries - The path of every plan and doc, which have pages of their own.
+ * @returns The context.
+ */
+const repo = (parts: { files?: string[]; entries?: string[] } = {}): RepoContext => ({
+  documentPath: "plans/p/doc.md",
+  files: new Set([...(parts.files ?? []), ...(parts.entries ?? [])]),
+  entries: new Set(parts.entries ?? []),
+  githubUrl,
+});
+
+/**
+ * Renders Markdown in a repository to HTML text.
+ * @param source - The Markdown.
+ * @param context - The repository the document is in.
+ * @returns The HTML.
+ */
+const htmlIn = (source: string, context: RepoContext): string =>
+  renderToStaticMarkup(renderMarkdown(source, context).content);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -165,25 +197,29 @@ describe("anchors", () => {
 describe("links and images", () => {
   it("opens links to other sites in a new tab that cannot reach back", () => {
     const out = html(
-      "[a](https://example.com) [b](http://example.com) [c](mailto:a@example.com) [d](#top) [e](./x.md)",
+      "[a](https://example.com) [b](http://example.com) [c](mailto:a@example.com) [d](#top)",
     );
 
     expect(out.match(/target="_blank" rel="noopener noreferrer nofollow"/g)).toHaveLength(2);
     expect(out).toContain('<a href="mailto:a@example.com">c</a>');
-    expect(out).toContain('<a href="./x.md">e</a>');
   });
 
-  it("loads images lazily, so React adds no preload hint to the page head", () => {
-    const out = html("![alt](https://example.com/a.png)\n\n<img src='./b.png' width='20'>");
+  it("loads the images it keeps lazily, so React adds no preload hint to the page head", () => {
+    const out = htmlIn(
+      "![alt](./a.png)\n\n<img src='./b.png' width='20'>",
+      repo({ files: ["plans/p/a.png", "plans/p/b.png"] }),
+    );
 
     expect(out).not.toContain("<link");
     expect(out.match(/loading="lazy" decoding="async"/g)).toHaveLength(2);
     expect(out).toContain('width="20"');
+    expect(out).toContain('src="/api/files/plans/p/a.png"');
   });
 
   it("removes picture and source, whose srcset is a list of URLs nobody checks", () => {
-    const out = html(
+    const out = htmlIn(
       '<picture><source srcset="https://example.com/a.png"><img src="./b.png"></picture>',
+      repo({ files: ["plans/p/b.png"] }),
     );
 
     expect(out).not.toMatch(/picture|source|srcset/i);

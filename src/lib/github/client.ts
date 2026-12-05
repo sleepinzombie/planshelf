@@ -21,6 +21,7 @@ import "server-only";
 
 import { API_BASE, API_VERSION, USER_AGENT } from "./api";
 import type { RepoConfig } from "./config";
+import { createFlights, createSizedCache } from "./lru";
 
 /** Why a call to GitHub failed, in terms a page can act on. */
 export type GitHubErrorKind =
@@ -88,6 +89,13 @@ export type Snapshot = {
    * @returns The file's content, decoded as UTF-8.
    */
   readonly readText: (entry: TreeEntry) => Promise<string>;
+  /**
+   * Reads one file's bytes, from the cache when it has been read before. Meant for files that are
+   * not text, such as images, which would be damaged by being read as text.
+   * @param entry - A file from {@link Snapshot.entries}.
+   * @returns The file's bytes.
+   */
+  readonly readBytes: (entry: TreeEntry) => Promise<Uint8Array>;
 };
 
 /** Reads snapshots of the repository. */
@@ -109,12 +117,18 @@ export type ReaderOptions = {
   fetchImpl?: typeof fetch;
   /** The most text kept in memory, counted in bytes. Defaults to 32 MiB. */
   maxCacheBytes?: number;
-  /** The largest file that is read, in bytes. Defaults to 1 MiB. */
+  /** The largest text file that is read, in bytes. Defaults to 1 MiB. */
   maxBlobBytes?: number;
+  /** The most file bytes kept in memory, such as images. Defaults to 16 MiB. */
+  maxByteCacheBytes?: number;
+  /** The largest file that is read as bytes, in bytes. Defaults to 5 MiB. */
+  maxFileBytes?: number;
 };
 
 const DEFAULT_MAX_CACHE_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_BLOB_BYTES = 1024 * 1024;
+const DEFAULT_MAX_BYTE_CACHE_BYTES = 16 * 1024 * 1024;
+const DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024;
 // Only the newest few trees are worth keeping: the head moves forward and older ones are not asked for.
 const MAX_TREES = 3;
 const TIMEOUT_MS = 10_000;
@@ -122,6 +136,35 @@ const TIMEOUT_MS = 10_000;
 const OBJECT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 // Regular files only. Symbolic links (120000) and submodules (160000) are not content.
 const REGULAR_FILE_MODES = new Set(["100644", "100755"]);
+
+/**
+ * Reads a response as text.
+ * @param response - The response.
+ * @returns Its body as text.
+ */
+const decodeText = (response: Response): Promise<string> => response.text();
+
+/**
+ * Measures text in bytes, as it would be stored.
+ * @param text - The text.
+ * @returns Its size in UTF-8 bytes.
+ */
+const sizeOfText = (text: string): number => Buffer.byteLength(text);
+
+/**
+ * Reads a response as bytes.
+ * @param response - The response.
+ * @returns Its body as bytes.
+ */
+const decodeBytes = async (response: Response): Promise<Uint8Array> =>
+  new Uint8Array(await response.arrayBuffer());
+
+/**
+ * Measures bytes.
+ * @param data - The bytes.
+ * @returns Their number.
+ */
+const sizeOfBytes = (data: Uint8Array): number => data.byteLength;
 
 /**
  * Logs a failed GitHub call without anything secret in it.
@@ -181,15 +224,17 @@ export const createReader = (options: ReaderOptions): Reader => {
   const fetchImpl = options.fetchImpl ?? fetch;
   const maxCacheBytes = options.maxCacheBytes ?? DEFAULT_MAX_CACHE_BYTES;
   const maxBlobBytes = options.maxBlobBytes ?? DEFAULT_MAX_BLOB_BYTES;
+  const maxByteCacheBytes = options.maxByteCacheBytes ?? DEFAULT_MAX_BYTE_CACHE_BYTES;
+  const maxFileBytes = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
   const repoPath = `/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}`;
 
   let head: { etag: string; sha: string } | null = null;
   const trees = new Map<string, TreeEntry[]>();
   const pendingTrees = new Map<string, Promise<TreeEntry[]>>();
-  // A Map keeps insertion order, so the first key is always the least recently used one.
-  const blobs = new Map<string, string>();
-  const pendingBlobs = new Map<string, Promise<string>>();
-  let blobBytes = 0;
+  const texts = createSizedCache<string>(maxCacheBytes, sizeOfText);
+  const textFlights = createFlights<string>();
+  const bytes = createSizedCache<Uint8Array>(maxByteCacheBytes, sizeOfBytes);
+  const byteFlights = createFlights<Uint8Array>();
 
   /**
    * Sends one request to the GitHub API.
@@ -328,87 +373,58 @@ export const createReader = (options: ReaderOptions): Reader => {
   };
 
   /**
-   * Remembers a file's text, dropping the least recently used files when memory is full.
-   * @param sha - The blob's SHA.
-   * @param text - The file's content.
-   */
-  const remember = (sha: string, text: string): void => {
-    const bytes = Buffer.byteLength(text);
-    if (bytes > maxCacheBytes) {
-      return;
-    }
-    const previous = blobs.get(sha);
-    if (previous !== undefined) {
-      blobBytes -= Buffer.byteLength(previous);
-    }
-    blobs.set(sha, text);
-    blobBytes += bytes;
-    for (const [oldest, oldText] of blobs) {
-      if (blobBytes <= maxCacheBytes) {
-        break;
-      }
-      blobs.delete(oldest);
-      blobBytes -= Buffer.byteLength(oldText);
-    }
-  };
-
-  /**
-   * Reads a file from GitHub.
-   * @param token - The signed-in user's access token.
-   * @param sha - The blob's SHA.
-   * @returns The file's text.
-   */
-  const fetchBlob = async (token: string, sha: string): Promise<string> => {
-    const step = "reading a file";
-    const response = await call(
-      token,
-      `${repoPath}/git/blobs/${sha}`,
-      "application/vnd.github.raw+json",
-      step,
-    );
-    if (!response.ok) {
-      throw errorFor(response, step);
-    }
-    const text = await response.text();
-    if (Buffer.byteLength(text) > maxBlobBytes) {
-      throw invalid(step, "A file is larger than Planshelf reads.");
-    }
-    return text;
-  };
-
-  /**
-   * Gets a file's text from the cache, or from GitHub once even when several requests ask for
-   * it at the same moment.
+   * Gets a file from the cache, or from GitHub once even when several requests ask for it at the
+   * same moment. Files are named by their blob SHA, so what is cached under one never goes stale.
    * @param token - The signed-in user's access token.
    * @param entry - The file to read.
-   * @returns The file's text.
+   * @param kind - How the file is read, which decides the cache, the size limit and the decoding.
+   * @param kind.cache - Where files read this way are remembered.
+   * @param kind.flights - The reads of this kind that are under way.
+   * @param kind.limit - The largest file that is read this way, in bytes.
+   * @param kind.decode - Turns GitHub's answer into the value to keep.
+   * @param kind.sizeOf - Measures a value, to check it against the limit.
+   * @returns The file's content.
    */
-  const loadBlob = async (token: string, entry: TreeEntry): Promise<string> => {
+  const loadFile = async <T>(
+    token: string,
+    entry: TreeEntry,
+    kind: {
+      cache: ReturnType<typeof createSizedCache<T>>;
+      flights: ReturnType<typeof createFlights<T>>;
+      limit: number;
+      decode: (response: Response) => Promise<T>;
+      sizeOf: (value: T) => number;
+    },
+  ): Promise<T> => {
+    const step = "reading a file";
     if (!OBJECT_SHA.test(entry.sha)) {
-      throw invalid("reading a file", "A file entry has no valid SHA.");
+      throw invalid(step, "A file entry has no valid SHA.");
     }
-    if (entry.size > maxBlobBytes) {
-      throw invalid("reading a file", "A file is larger than Planshelf reads.");
+    if (entry.size > kind.limit) {
+      throw invalid(step, "A file is larger than Planshelf reads.");
     }
-    const cached = blobs.get(entry.sha);
+    const cached = kind.cache.get(entry.sha);
     if (cached !== undefined) {
-      // Reading a file makes it the most recently used one.
-      blobs.delete(entry.sha);
-      blobs.set(entry.sha, cached);
       return cached;
     }
-    const pending = pendingBlobs.get(entry.sha);
-    if (pending) {
-      return pending;
-    }
-    const request = fetchBlob(token, entry.sha)
-      .then((text) => {
-        remember(entry.sha, text);
-        return text;
-      })
-      .finally(() => pendingBlobs.delete(entry.sha));
-    pendingBlobs.set(entry.sha, request);
-    return request;
+    return kind.flights.run(entry.sha, async () => {
+      const response = await call(
+        token,
+        `${repoPath}/git/blobs/${entry.sha}`,
+        "application/vnd.github.raw+json",
+        step,
+      );
+      if (!response.ok) {
+        throw errorFor(response, step);
+      }
+      const value = await kind.decode(response);
+      // The tree's size is only a first check, so what actually arrived is checked too.
+      if (kind.sizeOf(value) > kind.limit) {
+        throw invalid(step, "A file is larger than Planshelf reads.");
+      }
+      kind.cache.set(entry.sha, value);
+      return value;
+    });
   };
 
   /**
@@ -420,12 +436,32 @@ export const createReader = (options: ReaderOptions): Reader => {
     const sha = await headSha(token);
     const entries = await loadTree(token, sha);
     /**
-     * Reads one file of this snapshot with the same token that opened it.
+     * Reads one file of this snapshot as text, with the same token that opened it.
      * @param entry - A file from the snapshot.
      * @returns The file's text.
      */
-    const readText = (entry: TreeEntry): Promise<string> => loadBlob(token, entry);
-    return { sha, entries, readText };
+    const readText = (entry: TreeEntry): Promise<string> =>
+      loadFile(token, entry, {
+        cache: texts,
+        flights: textFlights,
+        limit: maxBlobBytes,
+        decode: decodeText,
+        sizeOf: sizeOfText,
+      });
+    /**
+     * Reads one file of this snapshot as bytes, with the same token that opened it.
+     * @param entry - A file from the snapshot.
+     * @returns The file's bytes.
+     */
+    const readBytes = (entry: TreeEntry): Promise<Uint8Array> =>
+      loadFile(token, entry, {
+        cache: bytes,
+        flights: byteFlights,
+        limit: maxFileBytes,
+        decode: decodeBytes,
+        sizeOf: sizeOfBytes,
+      });
+    return { sha, entries, readText, readBytes };
   };
 
   return { openSnapshot };

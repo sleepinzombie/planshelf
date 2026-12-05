@@ -83,6 +83,27 @@ describe("checkRoute", () => {
   });
 });
 
+describe("an image route with a policy of its own", () => {
+  const image = ROUTES.find((route) => route.name === "image of the repository");
+  const sandbox = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox";
+
+  it("accepts the exact policy, and refuses the page policy or none", () => {
+    const good = goodHeaders();
+    good.set("content-security-policy", sandbox);
+    const page = goodHeaders();
+    const none = goodHeaders();
+    none.delete("content-security-policy");
+
+    expect(checkRoute(image, new Response("", { status: 401, headers: good }), "")).toEqual([]);
+    expect(checkRoute(image, new Response("", { status: 401, headers: page }), "")[0]).toMatch(
+      /^content-security-policy is "default-src 'self'/,
+    );
+    expect(checkRoute(image, new Response("", { status: 401, headers: none }), "")).toEqual([
+      "content-security-policy is missing",
+    ]);
+  });
+});
+
 describe("runSmoke", () => {
   it("reports a nonce that two responses share, and a server that cannot be reached", async () => {
     /**

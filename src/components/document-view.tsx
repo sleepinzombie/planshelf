@@ -7,6 +7,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/lib/markdown/render";
 import type { Heading } from "@/lib/markdown/toc";
 import type { Entry } from "@/lib/plans/entries";
@@ -85,9 +86,11 @@ const TableOfContents = ({ headings }: { headings: readonly Heading[] }): ReactE
  * @param props.text - The whole file, front matter included.
  * @param props.titles - The title of every entry, by path.
  * @param props.githubUrl - Where the file is on GitHub.
+ * @param props.context - The repository the document is in, which its links and images are
+ * pointed at.
  * @returns The document.
  * @example
- * <DocumentView title={entry.title} entry={entry} text={text} titles={titles} githubUrl={url} />
+ * <DocumentView title={t} entry={entry} text={text} titles={titles} githubUrl={url} context={c} />
  */
 export const DocumentView = ({
   title,
@@ -95,14 +98,16 @@ export const DocumentView = ({
   text,
   titles,
   githubUrl,
+  context,
 }: {
   title: string;
   entry: Entry | null;
   text: string;
   titles: ReadonlyMap<string, string>;
   githubUrl: string;
+  context: RepoContext;
 }): ReactElement => {
-  const { content, headings } = renderMarkdown(text);
+  const { content, headings } = renderMarkdown(text, context);
   return (
     <article className="flex flex-col gap-8">
       <header className="flex flex-col gap-3 border-b border-zinc-200 pb-6 dark:border-zinc-800">
