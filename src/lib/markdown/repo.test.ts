@@ -373,7 +373,7 @@ describe("badges in a document", () => {
       "![x](https://img.shields.io/badge/%3Cscript%3Ealert(1)%3C%2Fscript%3E-%3Cb%3Ex%3C%2Fb%3E-red)",
     );
 
-    expect(out).not.toMatch(/<script|<b>/);
+    expect(out).not.toMatch(/<script|<b>/i);
     expect(out).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 
