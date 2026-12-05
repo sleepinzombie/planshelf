@@ -15,8 +15,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
 
+import { NO_REPO, type RepoContext } from "./context";
 import { markdownToHast } from "./processor";
-import { Markdown } from "./render";
+import { Markdown, renderMarkdown } from "./render";
 import { markdownSchema } from "./schema";
 
 /** Protocols a link may have. Anything else, such as `javascript:` or `data:`, is unsafe. */
@@ -32,6 +33,44 @@ const SAFE_CLASSES = [
   /^language-[\w+#.-]+$/,
   /^(task-list-item|contains-task-list|sr-only|footnotes|data-footnote-backref)$/,
   /^markdown-alert(-(note|tip|important|warning|caution|title))?$/,
+  /^markdown-(image-blocked|dead-link)$/,
+  /^markdown-badge(-(label|message|colour-[a-z]+))?$/,
+];
+
+/**
+ * Where a file is on GitHub in the made-up repository.
+ * @param path - The file's path.
+ * @returns The address.
+ */
+const githubUrl = (path: string): string =>
+  `https://github.com/example-owner/example-plans/blob/abc/${path}`;
+
+/**
+ * A repository with real files in it, so that attacks on links and images meet addresses that
+ * resolve to something, not only addresses that lead nowhere. The document is `plans/p/doc.md`.
+ */
+const RICH_REPO: RepoContext = {
+  documentPath: "plans/p/doc.md",
+  files: new Set([
+    "README.md",
+    "plans/p/doc.md",
+    "plans/p/other.md",
+    "plans/p/a.png",
+    "plans/p/evil.svg",
+    "plans/p/page.html",
+    "plans/p/x",
+    "assets/banner.svg",
+    "api/files/assets/banner.svg",
+    "docs/p/notes.md",
+  ]),
+  entries: new Set(["plans/p/doc.md", "plans/p/other.md", "docs/p/notes.md"]),
+  githubUrl,
+};
+
+/** The repositories every attack is made in. */
+const REPOS: [string, RepoContext][] = [
+  ["with nothing in it", NO_REPO],
+  ["with files in it", RICH_REPO],
 ];
 
 /** Elements that must never reach the page, whatever else is true. */
@@ -118,7 +157,23 @@ const elementProblems = (node: Element): string[] => {
       }
     }
   }
+  const src = node.properties.src;
+  if (
+    node.tagName === "img" &&
+    (typeof src !== "string" ||
+      !/^\/api\/files\/[^?#]+\.(png|jpe?g|gif|webp|avif|svg)$/i.test(src) ||
+      src.includes(".."))
+  ) {
+    problems.push(`${at} has a source outside the app's image route: ${String(src)}`);
+  }
   const href = node.properties.href;
+  if (
+    node.tagName === "a" &&
+    typeof href === "string" &&
+    !/^(#$|#user-content-|\/view\/|\/conventions|https?:|mailto:|irc:|ircs:|xmpp:)/i.test(href)
+  ) {
+    problems.push(`${at} has an address that was not made by the app: ${href}`);
+  }
   if (node.tagName === "a" && typeof href === "string" && /^https?:/i.test(href)) {
     const rel = node.properties.rel;
     if (node.properties.target !== "_blank" || !Array.isArray(rel) || !rel.includes("noopener")) {
@@ -157,12 +212,13 @@ export const problemsWith = (tree: Root, output: string): string[] => {
 /**
  * Renders Markdown and reports everything unsafe about the result.
  * @param markdown - The Markdown to attack the pipeline with.
+ * @param repo - The repository the document is in.
  * @returns The problems. Empty when the result is safe.
  */
-const attack = (markdown: string): string[] =>
+const attack = (markdown: string, repo: RepoContext): string[] =>
   problemsWith(
-    markdownToHast(markdown),
-    renderToStaticMarkup(createElement(Markdown, { source: markdown })),
+    markdownToHast(markdown, repo),
+    renderToStaticMarkup(renderMarkdown(markdown, repo).content),
   );
 
 const SCRIPT_LINKS = [
@@ -279,6 +335,47 @@ const VECTORS: string[] = [
   "<div id=__NEXT_DATA__>x</div>",
   '<h1 id="constructor">x</h1>',
   '<a href="#x" id="x">x</a>',
+  // Addresses that try to reach what the app would not serve, or to leave the repository.
+  "![x](../../../etc/passwd.png)",
+  "![x](/api/files/assets/banner.svg)",
+  "![x](/api/files/../../secret.png)",
+  "![x](a.png/../../../x.png)",
+  "![x](%2e%2e/%2e%2e/x.png)",
+  "![x](..%2fx.png)",
+  "![x](.%2e/x.png)",
+  "![x](a%2fb.png)",
+  "![x](a%00.png)",
+  "![x](x)",
+  "![x](page.html)",
+  "![x](evil.svg?x=<script>alert(1)</script>)",
+  "![x](evil.svg#<script>alert(1)</script>)",
+  "![x](//evil.example/x.png)",
+  "![x](\\\\evil.example\\x.png)",
+  "![x](https://example.com/x.png)",
+  "![x](https://img.shields.io.evil.example/badge/a-b-red)",
+  "![x](https://img.shields.io/github/stars/a/b)",
+  "![x](https://img.shields.io/badge/<script>alert(1)</script>-<img src=x onerror=alert(1)>-red)",
+  "![x](https://img.shields.io/badge/a-b-red?logo=javascript:alert(1))",
+  "![x](https://img.shields.io/static/v1?label=<b>&message=<script>alert(1)</script>&color=red)",
+  "<img src='https://img.shields.io/badge/a-b-red' onerror=alert(1)>",
+  "<img src=a.png srcset='https://evil.example/x.png 2x' onerror=alert(1)>",
+  "<img src=a.png longdesc='https://evil.example/x'>",
+  "[x](../../../outside.md)",
+  "[x](//evil.example/x.md)",
+  "[x](\\\\evil.example\\x.md)",
+  "[x](other.md#<script>alert(1)</script>)",
+  "[x](other.md#' onmouseover='alert(1))",
+  "[x](other.md?x=<script>alert(1)</script>)",
+  "[x](..%2fplans%2fp%2fother.md)",
+  "[x](%2e%2e/%2e%2e/README.md)",
+  "[x](/view/../../etc/passwd)",
+  "[x](/conventions)",
+  "[x](/api/files/assets/banner.svg)",
+  "[x](/README.md#<img src=x onerror=alert(1)>)",
+  "[x](page.html)",
+  "[x](evil.svg)",
+  "[x](a b.md)",
+  "[x](<a b.md>)",
   // Text that only looks like markup.
   "&#60;script&#62;alert(1)&#60;/script&#62;",
   "&lt;script&gt;alert(1)&lt;/script&gt;",
@@ -330,16 +427,18 @@ const CONTEXTS: [string, (vector: string) => string][] = [
 ];
 
 describe("the pipeline under attack", () => {
-  it.each(CONTEXTS)("keeps every hostile input safe %s", (_, wrap) => {
-    const unsafe = VECTORS.flatMap((vector) =>
-      attack(wrap(vector)).map((problem) => `${JSON.stringify(wrap(vector))}: ${problem}`),
-    );
+  describe.each(REPOS)("in a repository %s", (_, repo) => {
+    it.each(CONTEXTS)("keeps every hostile input safe %s", (__, wrap) => {
+      const unsafe = VECTORS.flatMap((vector) =>
+        attack(wrap(vector), repo).map((problem) => `${JSON.stringify(wrap(vector))}: ${problem}`),
+      );
 
-    expect(unsafe).toEqual([]);
+      expect(unsafe).toEqual([]);
+    });
   });
 
   it("covers a good number of vectors in a good number of places", () => {
-    expect(VECTORS.length).toBeGreaterThan(250);
+    expect(VECTORS.length).toBeGreaterThan(290);
     expect(CONTEXTS.length).toBeGreaterThanOrEqual(12);
   });
 });
@@ -360,12 +459,12 @@ describe("specific attacks", () => {
     expect(html("<noscript>hidden</noscript>x")).not.toContain("hidden");
   });
 
-  it("removes the handler and keeps the harmless part of the element", () => {
+  it("removes the handler, and an address that goes nowhere, but keeps the element's text", () => {
     const out = html("<img src=x onerror=alert(1)> <a href=x onclick=alert(1)>link</a>");
 
-    expect(out).toContain('<img src="x"');
-    expect(out).toContain('<a href="x">link</a>');
-    expect(out).not.toMatch(/onerror|onclick|alert/);
+    expect(out).toContain('<span class="markdown-image-blocked">image</span>');
+    expect(out).toContain('<a class="markdown-dead-link">link</a>');
+    expect(out).not.toMatch(/onerror|onclick|alert|src=|href=/);
   });
 
   it("keeps the text of a link whose address is refused, as plain text", () => {
@@ -383,7 +482,7 @@ describe("specific attacks", () => {
   });
 
   it("gives the page no way to be taken over through an id", () => {
-    const out = html("<img name=cookie> <div id=__next>x</div> <a id=defaultView>y</a>");
+    const out = html("<a name=cookie>x</a> <div id=__next>x</div> <a id=defaultView>y</a>");
 
     expect(out).not.toMatch(/(?<![-\w])(id|name)="(?!user-content-)/);
     expect(out).toContain('name="user-content-cookie"');

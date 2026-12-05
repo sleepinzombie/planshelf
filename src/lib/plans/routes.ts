@@ -72,3 +72,74 @@ export const githubFileUrl = (
   path: string,
 ): string =>
   `https://github.com/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.name)}/blob/${encodeURIComponent(sha)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/** Where the authenticated route that serves the repository's images is. */
+export const FILES_PREFIX = "/api/files/";
+
+/**
+ * The kinds of file the images route serves, by extension, with the type each one is sent as.
+ * The type comes from this list and never from the file, so a file cannot choose how a browser
+ * treats it. Only pictures are here: nothing that is a page, a script or a style.
+ */
+export const IMAGE_TYPES: Readonly<Record<string, string>> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  avif: "image/avif",
+  svg: "image/svg+xml",
+};
+
+/**
+ * Tells what type of image a path is, from its extension.
+ * @param path - A file's path.
+ * @returns The type it is served as, or null when it is not an image the app serves.
+ * @example
+ * imageTypeOf("assets/Banner.SVG"); // "image/svg+xml"
+ * imageTypeOf("notes.html"); // null
+ */
+export const imageTypeOf = (path: string): string | null => {
+  const dot = path.lastIndexOf(".");
+  const extension = dot === -1 ? "" : path.slice(dot + 1).toLowerCase();
+  return Object.hasOwn(IMAGE_TYPES, extension) ? (IMAGE_TYPES[extension] ?? null) : null;
+};
+
+/**
+ * Builds the address that serves an image of the repository.
+ * @param path - The image's path from the repository root.
+ * @returns The address, with each part of the path encoded on its own.
+ * @example
+ * filesHref("assets/a b.png"); // "/api/files/assets/a%20b.png"
+ */
+export const filesHref = (path: string): string =>
+  `${FILES_PREFIX}${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/**
+ * Whether a part of a path could be anything other than one plain name.
+ * @param part - One part of a path.
+ * @returns Whether it is empty, a dot name, too long, or holds a slash or control character.
+ */
+const unsafePart = (part: string): boolean =>
+  part === "" || part === "." || part === ".." || /[/\\\p{Cc}]/u.test(part) || part.length > 255;
+
+/**
+ * Turns the parts of an image address into the path of a file, if they could be one.
+ *
+ * Any depth is accepted, since an image can sit anywhere in the repository, but every part must
+ * be one plain name and the file must be an image the app serves. The path is then only compared
+ * with the files the repository lists, and never sent to GitHub.
+ * @param segments - The parts of the path after the route's prefix, already decoded.
+ * @returns The path, or null when it cannot be an image's.
+ * @example
+ * parseFilePath(["assets", "a.png"]); // "assets/a.png"
+ * parseFilePath(["assets", "..", "a.png"]); // null
+ * parseFilePath(["notes.html"]); // null
+ */
+export const parseFilePath = (segments: readonly string[]): string | null => {
+  if (segments.length === 0 || segments.length > 20 || segments.some(unsafePart)) {
+    return null;
+  }
+  const path = segments.join("/");
+  return path.length <= 1024 && imageTypeOf(path) !== null ? path : null;
+};

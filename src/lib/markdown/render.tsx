@@ -13,6 +13,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 
 import { stripFrontMatter } from "@/lib/plans/front-matter";
 
+import type { RepoContext } from "./context";
 import "./markdown.css";
 import { markdownToHast } from "./processor";
 import { headingsOf, type Heading } from "./toc";
@@ -28,11 +29,15 @@ export type RenderedMarkdown = {
 /**
  * Turns Markdown into React elements, and finds the headings in the same pass.
  * @param body - The Markdown text, without front matter.
+ * @param context - The repository the document is in.
  * @returns The elements and headings, or null when the text cannot be processed.
  */
-const convert = (body: string): { elements: ReactNode; headings: Heading[] } | null => {
+const convert = (
+  body: string,
+  context: RepoContext | undefined,
+): { elements: ReactNode; headings: Heading[] } | null => {
   try {
-    const tree = markdownToHast(body);
+    const tree = markdownToHast(body, context);
     return {
       elements: toJsxRuntime(tree, {
         Fragment,
@@ -55,13 +60,15 @@ const convert = (body: string): { elements: ReactNode; headings: Heading[] } | n
  * Renders a Markdown file, and lists its headings. When it cannot be processed, the text is shown
  * as it is, which React escapes.
  * @param source - The whole file, front matter included.
+ * @param context - The repository the document is in. Without one, no relative link or image
+ * points anywhere.
  * @returns The rendered file and its headings.
  * @example
  * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
  */
-export const renderMarkdown = (source: string): RenderedMarkdown => {
+export const renderMarkdown = (source: string, context?: RepoContext): RenderedMarkdown => {
   const body = stripFrontMatter(source);
-  const converted = convert(body);
+  const converted = convert(body, context);
   return {
     headings: converted?.headings ?? [],
     content: (

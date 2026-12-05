@@ -245,3 +245,92 @@
 .markdown-alert-caution {
   --md-alert: var(--md-caution);
 }
+
+/* Badges are drawn by the app from the text and colour in a badge's address. */
+.markdown-badge {
+  display: inline-flex;
+  margin: 0 0.15em;
+  overflow: hidden;
+  font-family:
+    Verdana,
+    Geneva,
+    DejaVu Sans,
+    sans-serif;
+  font-size: 11px;
+  line-height: 20px;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-radius: 3px;
+}
+
+.markdown-badge-label,
+.markdown-badge-message {
+  padding: 0 6px;
+  color: #fff;
+}
+
+.markdown-badge-label {
+  background: #555;
+}
+
+.markdown-badge-colour-brightgreen {
+  background: #44cc11;
+  color: #010101;
+}
+
+.markdown-badge-colour-green {
+  background: #97ca00;
+  color: #010101;
+}
+
+.markdown-badge-colour-yellowgreen {
+  background: #a4a61d;
+}
+
+.markdown-badge-colour-yellow {
+  background: #dfb317;
+  color: #010101;
+}
+
+.markdown-badge-colour-orange {
+  background: #fe7d37;
+}
+
+.markdown-badge-colour-red {
+  background: #e05d44;
+}
+
+.markdown-badge-colour-blue {
+  background: #007ec6;
+}
+
+.markdown-badge-colour-purple {
+  background: #8250df;
+}
+
+.markdown-badge-colour-lightgrey {
+  background: #9f9f9f;
+}
+
+.markdown-badge-colour-gray {
+  background: #555;
+}
+
+.markdown-badge-colour-black {
+  background: #1f2328;
+}
+
+/* An image that is not shown is replaced by its alt text, and a link that goes nowhere by its text. */
+.markdown-image-blocked {
+  padding: 0 0.3em;
+  color: var(--md-muted);
+  font-style: italic;
+  border: 1px dashed var(--md-border);
+  border-radius: 4px;
+}
+
+.markdown-body a.markdown-dead-link {
+  color: var(--md-muted);
+  text-decoration: underline dotted;
+  cursor: not-allowed;
+}
