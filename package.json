@@ -18,7 +18,8 @@
     "check:leaks": "node scripts/check-leaks.mjs",
     "smoke": "node scripts/smoke.mjs",
     "bump": "node scripts/bump.mjs",
-    "status": "node scripts/set-status.mjs"
+    "status": "node scripts/set-status.mjs",
+    "highlight:css": "bun scripts/generate-highlight-css.ts"
   },
   "dependencies": {
     "github-slugger": "2.0.0",
@@ -32,6 +33,7 @@
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
+    "shiki": "4.6.0",
     "unified": "11.0.5",
     "unist-util-visit": "5.2.0"
   },

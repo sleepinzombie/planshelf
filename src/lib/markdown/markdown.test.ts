@@ -108,10 +108,17 @@ describe("GitHub flavoured Markdown", () => {
     expect(out).toContain("<p>Hidden <em>text</em>.</p>");
   });
 
-  it("marks the language of a code block for the highlighter to use", () => {
+  it("marks the language of a code block and colours it", () => {
     const out = html("```ts\nconst a = 1;\n```\n");
 
-    expect(out).toContain('<pre><code class="language-ts">const a = 1;\n</code></pre>');
+    expect(out).toContain('<pre><code class="language-ts"><span class="hl ');
+    expect(out).toContain(">const</span>");
+  });
+
+  it("keeps the language of a code block it cannot colour", () => {
+    const out = html("```nosuchlanguage\nconst a = 1;\n```\n");
+
+    expect(out).toContain('<pre><code class="language-nosuchlanguage">const a = 1;\n</code></pre>');
   });
 });
 
