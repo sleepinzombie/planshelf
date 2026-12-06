@@ -4,10 +4,13 @@
 
 import { readFileSync } from "node:fs";
 
+import type { Nodes } from "hast";
 import { renderToStaticMarkup } from "react-dom/server";
+import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
 
 import { highlightCss } from "./highlight-css";
+import { markdownToHast } from "./processor";
 import { renderMarkdown } from "./render";
 
 /**
@@ -18,18 +21,31 @@ import { renderMarkdown } from "./render";
 const html = (markdown: string): string => renderToStaticMarkup(renderMarkdown(markdown).content);
 
 /**
- * Reads the text out of rendered HTML.
- * @param out - HTML made of spans and text only.
- * @returns The text, with the entities for the characters React escapes turned back.
+ * Joins the text of a node and everything below it.
+ * @param node - A node of the tree.
+ * @returns Its text.
  */
-const textOf = (out: string): string =>
-  out
-    .replace(/<[^>]*>/g, "")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+const joinText = (node: Nodes): string =>
+  node.type === "text"
+    ? node.value
+    : "children" in node
+      ? node.children.map((child) => joinText(child)).join("")
+      : "";
+
+/**
+ * Reads the text of a code block from the tree, so the check does not depend on how HTML escapes.
+ * @param markdown - The Markdown text.
+ * @returns The text inside the first `code` element.
+ */
+const codeText = (markdown: string): string => {
+  let found = "";
+  visit(markdownToHast(markdown), "element", (node) => {
+    if (node.tagName === "code" && !found) {
+      found = joinText(node);
+    }
+  });
+  return found;
+};
 
 describe("a fenced code block with a known language", () => {
   const out = html("```ts\nconst answer: number = 42; // done\n```");
@@ -39,7 +55,7 @@ describe("a fenced code block with a known language", () => {
   });
 
   it("keeps its text exactly, with the final newline", () => {
-    expect(textOf(out.match(/<code[^>]*>([\s\S]*)<\/code>/)?.[1] ?? "")).toBe(
+    expect(codeText("```ts\nconst answer: number = 42; // done\n```")).toBe(
       "const answer: number = 42; // done\n",
     );
   });
@@ -58,7 +74,9 @@ describe("a fenced code block with a known language", () => {
 
     expect(attack).not.toContain("<script");
     expect(attack).toContain("&lt;");
-    expect(textOf(attack)).toContain('<script>alert("x")</script>');
+    expect(codeText('```html\n<script>alert("x")</script>\n```')).toBe(
+      '<script>alert("x")</script>\n',
+    );
   });
 });
 
