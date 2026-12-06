@@ -128,6 +128,13 @@ export const Dashboard = ({ catalog }: { catalog: Catalog }): ReactElement => {
             ))}
           </ul>
         )}
+        {attention.length > 0 && (
+          <p className="mt-2 text-sm">
+            <Link prefetch={false} href="/drift" className="underline underline-offset-2">
+              See them grouped, with how to fix each
+            </Link>
+          </p>
+        )}
       </section>
     </div>
   );

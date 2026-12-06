@@ -124,6 +124,14 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "drift page",
+    path: "/drift",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fdrift$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
   {
     name: "image of the repository",
