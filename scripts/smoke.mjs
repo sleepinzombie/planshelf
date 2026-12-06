@@ -116,6 +116,14 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "search page",
+    path: "/search?q=example",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fsearch%3Fq%3Dexample$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
   {
     name: "image of the repository",

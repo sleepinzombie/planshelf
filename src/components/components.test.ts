@@ -297,6 +297,13 @@ describe("Nav", () => {
     );
   });
 
+  it("has a search form that sends the query to the search page", () => {
+    const out = html(createElement(Nav, { login: "example-user" }));
+
+    expect(out).toMatch(/<form [^>]*action="\/search"/);
+    expect(out).toContain('name="q"');
+  });
+
   it("shows a login as text, never as markup", () => {
     expect(html(createElement(Nav, { login: "<script>x</script>" }))).not.toContain("<script>");
   });
