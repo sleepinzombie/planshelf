@@ -33,6 +33,9 @@ export const Nav = ({ login }: { login: string }): ReactElement => (
       <Link prefetch={false} href={CONVENTIONS_HREF} className="hover:underline">
         Conventions
       </Link>
+      <Link prefetch={false} href="/drift" className="hover:underline">
+        Drift
+      </Link>
       <form method="get" action="/search" role="search" className="ml-auto">
         <input
           type="search"
