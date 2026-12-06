@@ -37,7 +37,7 @@ let last: Catalog | undefined;
  * @param files - The files to read.
  * @returns Each file's path and text.
  */
-const readAll = async (
+export const readAll = async (
   snapshot: Snapshot,
   files: readonly TreeEntry[],
 ): Promise<{ path: string; text: string }[]> => {
