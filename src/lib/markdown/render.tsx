@@ -14,6 +14,7 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { stripFrontMatter } from "@/lib/plans/front-matter";
 
 import type { RepoContext } from "./context";
+import "./highlight.css";
 import "./markdown.css";
 import { markdownToHast } from "./processor";
 import { headingsOf, type Heading } from "./toc";

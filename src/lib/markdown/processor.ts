@@ -18,6 +18,7 @@ import { unified } from "unified";
 
 import { rehypeAlerts } from "./alerts";
 import { rehypeAnchors } from "./anchors";
+import { rehypeCodeHighlight } from "./code-highlight";
 import { NO_REPO, type RepoContext } from "./context";
 import { rehypeImageDefaults } from "./images";
 import { rehypeExternalLinks } from "./links";
@@ -41,6 +42,7 @@ const createProcessor = (context: RepoContext) =>
     .use(rehypeSanitize, markdownSchema)
     .use(rehypeAlerts)
     .use(rehypeAnchors)
+    .use(rehypeCodeHighlight)
     .use(rehypeRepoLinks, context)
     .use(rehypeRepoImages, context)
     .use(rehypeExternalLinks)

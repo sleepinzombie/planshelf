@@ -118,6 +118,12 @@ repository Planshelf reads is renamed or moved, update all four values.
   script in an SVG that is opened on its own does not run. Static shields.io badges are drawn by the app from the
   text and colour in their addresses, with the colour taken from a fixed palette because an inline style would be
   blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
+- Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
+  list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
+  text of the block is unchanged. The classes are defined in `src/lib/markdown/highlight.css`, generated from the
+  two themes with `bun run highlight:css`, served from the app's own origin, and checked by a test so it cannot go
+  out of date. The page's colour scheme picks light or dark. An unknown language, a block over 50,000 characters or
+  a grammar that runs over its time limit is shown plain.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether

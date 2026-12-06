@@ -35,6 +35,7 @@ const SAFE_CLASSES = [
   /^markdown-alert(-(note|tip|important|warning|caution|title))?$/,
   /^markdown-(image-blocked|dead-link)$/,
   /^markdown-badge(-(label|message|colour-[a-z]+))?$/,
+  /^hl(-[ldiub](-[0-9a-f]{3,8})?)?$/,
 ];
 
 /**
@@ -324,6 +325,9 @@ const VECTORS: string[] = [
   '<div style="background:url(javascript:alert(1))">x</div>',
   '<div style="position:fixed;inset:0;z-index:99999">overlay</div>',
   '<div class="fixed inset-0 z-50 bg-white">overlay</div>',
+  "```ts\n<img src=x onerror=alert(1)>\n```",
+  "```html\n<script>alert(1)</script>\n```",
+  '```sh\n<span class="hl hl-l-005cc5" style="position:fixed">x</span>\n```',
   '<a class="markdown-alert markdown-alert-note" href="#">x</a>',
   "<p align=center style=color:red>x</p>",
   // Ids and names that would replace properties of the page.
