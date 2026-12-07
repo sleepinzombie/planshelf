@@ -222,6 +222,34 @@ describe("which paths go through the proxy", () => {
   });
 });
 
+describe("images from the repository", () => {
+  it("get a policy of their own, with no nonce and no scripts, on every kind of response", async () => {
+    const sealed = await seal(session());
+    const responses = [
+      await gate("/api/files/assets/a.svg"),
+      await gate("/api/files/assets/a.svg", sealed),
+      await gate("/api/files/assets/a.svg", await seal(session({ userId: OTHER_ID }))),
+    ];
+
+    expect(responses.map((response) => response.status)).toEqual([401, 200, 403]);
+    for (const response of responses) {
+      const policy = response.headers.get("content-security-policy") ?? "";
+      expect(policy).toBe(
+        "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
+      );
+    }
+  });
+
+  it("are refused without a session, and other pages keep the page policy", async () => {
+    expect((await gate("/api/files/assets/a.svg")).status).toBe(401);
+    expect((await gate("/api/files/assets/a.svg")).headers.get("location")).toBeNull();
+
+    const page = (await gate("/entries")).headers.get("content-security-policy") ?? "";
+    expect(page).toContain("strict-dynamic");
+    expect(page).not.toContain("sandbox");
+  });
+});
+
 describe("sign-in under /auth/", () => {
   it("is let through without a session, and without reading the configuration", async () => {
     vi.stubEnv("SESSION_SECRET", "");
@@ -428,6 +456,19 @@ describe("requireUser()", () => {
     const user = await (await loadRequireUser())();
 
     expect(user).toEqual({ id: ALLOWED_ID, login: "allowed-user" });
+  });
+
+  it("hands the access token to server code, and redirects like requireUser without a session", async () => {
+    vi.resetModules();
+    const { requireAccessToken } = await import("@/lib/auth/viewer");
+
+    cookieStore.sessionCookie = await seal(session());
+    expect(await requireAccessToken()).toBe("ghu_madeUpAccessToken");
+
+    vi.resetModules();
+    const fresh = (await import("@/lib/auth/viewer")).requireAccessToken;
+    cookieStore.sessionCookie = await seal(session({ userId: OTHER_ID }));
+    await expect(fresh()).rejects.toThrow("redirect:/auth/login");
   });
 
   it.each<[string, () => Promise<string | undefined>]>([

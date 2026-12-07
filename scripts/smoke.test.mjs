@@ -49,8 +49,21 @@ describe("checkRoute", () => {
     expect(problems).toEqual([
       "status is 200, expected 401",
       "x-frame-options is missing",
-      'cache-control is "public, max-age=60"',
+      'cache-control lacks private: "public, max-age=60"',
+      'cache-control lacks no-store: "public, max-age=60"',
       "content-security-policy lacks object-src 'none'",
+    ]);
+  });
+
+  it("accepts the stricter Cache-Control that Next.js sets on a page, and refuses a weaker one", () => {
+    const strict = goodHeaders();
+    strict.set("cache-control", "private, no-cache, no-store, max-age=0, must-revalidate");
+    const weak = goodHeaders();
+    weak.set("cache-control", "private, max-age=60");
+
+    expect(checkRoute(api, new Response("", { status: 401, headers: strict }), "")).toEqual([]);
+    expect(checkRoute(api, new Response("", { status: 401, headers: weak }), "")).toEqual([
+      'cache-control lacks no-store: "private, max-age=60"',
     ]);
   });
 
@@ -66,6 +79,27 @@ describe("checkRoute", () => {
 
     expect(checkRoute(signedOut, response, html)).toEqual([
       "the page does not use the policy's nonce",
+    ]);
+  });
+});
+
+describe("an image route with a policy of its own", () => {
+  const image = ROUTES.find((route) => route.name === "image of the repository");
+  const sandbox = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox";
+
+  it("accepts the exact policy, and refuses the page policy or none", () => {
+    const good = goodHeaders();
+    good.set("content-security-policy", sandbox);
+    const page = goodHeaders();
+    const none = goodHeaders();
+    none.delete("content-security-policy");
+
+    expect(checkRoute(image, new Response("", { status: 401, headers: good }), "")).toEqual([]);
+    expect(checkRoute(image, new Response("", { status: 401, headers: page }), "")[0]).toMatch(
+      /^content-security-policy is "default-src 'self'/,
+    );
+    expect(checkRoute(image, new Response("", { status: 401, headers: none }), "")).toEqual([
+      "content-security-policy is missing",
     ]);
   });
 });

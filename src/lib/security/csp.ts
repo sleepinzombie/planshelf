@@ -7,6 +7,15 @@
 import { randomBytes } from "node:crypto";
 
 /**
+ * The policy for the images the app serves from the repository. An image is a file the repository
+ * holds, so it is treated as untrusted: nothing may load from anywhere, nothing may frame it, and
+ * `sandbox` without `allow-scripts` means a script inside an SVG that is opened on its own does not
+ * run. Inline styles stay allowed, because a picture needs them, and cannot run anything.
+ */
+export const MEDIA_POLICY =
+  "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox";
+
+/**
  * Creates the random value that marks a request's own inline scripts and styles as trusted.
  * @returns 16 random bytes as base64, so it can sit inside a `'nonce-...'` source.
  */

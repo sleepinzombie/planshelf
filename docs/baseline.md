@@ -102,6 +102,46 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
+  GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
+  anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
+  `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
+  are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
+  suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
+- Links and images in a document are pointed at the right place after sanitising, from the repository's own file
+  list and never copied from the file. A relative link to a plan or doc becomes a page of the app, one to the
+  README becomes the Conventions page, one to any other file of the repository goes to GitHub at the commit that
+  was read, and one to anything else goes nowhere. A relative image is served through `/api/files/<path>`, which
+  needs a session, reads with the user's token and serves only pictures (png, jpg, gif, webp, avif, svg), typed by
+  extension and checked against the repository's listing, never fetched by the path in the request. Those images
+  carry their own policy, `default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox`, so a
+  script in an SVG that is opened on its own does not run. Static shields.io badges are drawn by the app from the
+  text and colour in their addresses, with the colour taken from a fixed palette because an inline style would be
+  blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
+- Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
+  list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
+  text of the block is unchanged. The classes are defined in `src/lib/markdown/highlight.css`, generated from the
+  two themes with `bun run highlight:css`, served from the app's own origin, and checked by a test so it cannot go
+  out of date. The page's colour scheme picks light or dark. An unknown language, a block over 50,000 characters or
+  a grammar that runs over its time limit is shown plain.
+- Search (`/search?q=`) runs on the server over the files the reader already holds in memory, so it asks GitHub
+  for nothing once the catalog is built. A result has every word of the query, in any order and ignoring case, in
+  the title, the path or the text (not the front matter). Words are matched as plain text, never as an expression,
+  and a query is cut to 100 characters, 8 words and 50 results. Marked words are built as elements from the split
+  text, never as HTML.
+- File history (`/history/<path>`), earlier versions (`/version/<path>?at=<sha>`) and comparisons
+  (`/compare/<path>?from=<sha>&to=<sha>`) are read with the signed-in user's token through the commits and contents
+  endpoints. Only a file the repository's own listing holds (a plan, a doc or the README) is asked about, and a commit
+  is read only when it is one of the commits that changed that file, from the latest 100 the history lists; a request
+  can never make the app read anything else. Histories and old versions are cached in memory only, like the rest, and
+  never go stale because a commit does not change. The comparison is made on the server, line by line, and is refused
+  past 5,000 lines on a side or when the two differ too much to compare cheaply. History follows a path, so it does not
+  continue across a rename.
+- Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
+  memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
+  store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
+  the branch head changed, with a conditional request that uses no rate limit when nothing has, and that request
+  also makes GitHub check the user's access.
 - `next.config.ts` sends the same headers on every route, static files included: HSTS for two years with
   subdomains and no preload, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`,
   `X-Frame-Options: DENY`, a `Permissions-Policy` that switches off every feature the app does not use,
@@ -111,6 +151,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+  Requests under `/api/files/` get the image policy above instead, with no nonce.
 - `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
   and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
 

@@ -18,7 +18,8 @@ import { getAuthConfig, type AuthConfig } from "@/lib/auth/config";
 import { checkSession } from "@/lib/auth/gate";
 import { NO_STORE } from "@/lib/auth/http";
 import { SIGN_IN_PATH, safeReturnTo } from "@/lib/auth/return-to";
-import { contentSecurityPolicy, createNonce } from "@/lib/security/csp";
+import { FILES_PREFIX } from "@/lib/plans/routes";
+import { MEDIA_POLICY, contentSecurityPolicy, createNonce } from "@/lib/security/csp";
 
 /** A cookie the gate wants the response to set or clear, as iron-session hands it over. */
 type CookieWrite = Parameters<CookieJar["write"]>;
@@ -197,7 +198,11 @@ const gate = async (request: NextRequest, policy: string): Promise<NextResponse>
  * @returns The response, or a pass-through to the page or route handler.
  */
 export const proxy = async (request: NextRequest): Promise<NextResponse> => {
-  const policy = contentSecurityPolicy(createNonce(), process.env.NODE_ENV === "development");
+  // Images from the repository get a policy of their own, which has no nonce because they have no
+  // scripts to allow.
+  const policy = request.nextUrl.pathname.startsWith(FILES_PREFIX)
+    ? MEDIA_POLICY
+    : contentSecurityPolicy(createNonce(), process.env.NODE_ENV === "development");
   const response = await gate(request, policy);
   response.headers.set("Content-Security-Policy", policy);
   return response;

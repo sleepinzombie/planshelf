@@ -37,8 +37,14 @@ const EXACT_HEADERS = {
   "cross-origin-opener-policy": "same-origin",
   "cross-origin-resource-policy": "same-origin",
   "x-robots-tag": "noindex, nofollow",
-  "cache-control": "private, no-store",
 };
+
+/**
+ * Directives the Cache-Control header must contain. Next.js may add stricter ones of its own
+ * on a page, and Vercel serves that header instead of the configured one, so the check looks
+ * for these two, not for an exact value.
+ */
+const CACHE_DIRECTIVES = ["private", "no-store"];
 
 /** Features the Permissions-Policy must switch off. */
 const DISABLED_FEATURES = ["camera=()", "microphone=()", "geolocation=()", "payment=()"];
@@ -61,7 +67,9 @@ const CSP_DIRECTIVES = [
  * @property {RegExp} [location] - What the `Location` header must match, for a redirect.
  * @property {"none" | "text" | "html"} body - `none` or `text` means the body holds no HTML.
  * @property {string} [bodyIncludes] - Text the body must contain.
- * @property {boolean} csp - Whether the response must carry a Content Security Policy.
+ * @property {boolean} csp - Whether the response must carry the Content Security Policy of a page.
+ * @property {string} [policy] - A different policy, written out in full, that the response must carry
+ * instead, such as the one the images from the repository get.
  * @property {Record<string, string>} [headers] - Request headers to send.
  * @property {boolean} [clearsSession] - Whether the response must clear the session cookie.
  */
@@ -84,7 +92,81 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "list page with filters",
+    path: "/entries?project=example&status=all",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fentries%3Fproject%3Dexample%26status%3Dall$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "document page",
+    path: "/view/plans/example/2026-01-01-example.md",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fview%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "conventions page",
+    path: "/conventions",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fconventions$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "search page",
+    path: "/search?q=example",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fsearch%3Fq%3Dexample$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "drift page",
+    path: "/drift",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fdrift$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "history page",
+    path: "/history/plans/example/2026-01-01-example.md",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fhistory%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "earlier version page",
+    path: "/version/plans/example/2026-01-01-example.md?at=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    status: 303,
+    location:
+      /\/auth\/login\?returnTo=%2Fversion%2Fplans%2Fexample%2F2026-01-01-example\.md%3Fat%3Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "comparison page",
+    path: "/compare/plans/example/2026-01-01-example.md?from=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&to=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    status: 303,
+    location:
+      /\/auth\/login\?returnTo=%2Fcompare%2Fplans%2Fexample%2F2026-01-01-example\.md%3Ffrom%3Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%26to%3Dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
+  {
+    name: "image of the repository",
+    path: "/api/files/assets/banner.svg",
+    status: 401,
+    body: "text",
+    csp: false,
+    policy: "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
+  },
   {
     name: "cookie that does not unseal",
     path: "/",
@@ -164,6 +246,14 @@ export const checkRoute = (route, response, body) => {
       problems.push(`${name} is ${actual === null ? "missing" : `"${actual}"`}`);
     }
   }
+  const cacheControl = (response.headers.get("cache-control") ?? "")
+    .split(",")
+    .map((directive) => directive.trim().toLowerCase());
+  for (const directive of CACHE_DIRECTIVES) {
+    if (!cacheControl.includes(directive)) {
+      problems.push(`cache-control lacks ${directive}: "${response.headers.get("cache-control")}"`);
+    }
+  }
   const permissions = response.headers.get("permissions-policy") ?? "";
   for (const feature of DISABLED_FEATURES) {
     if (!permissions.includes(feature)) {
@@ -188,6 +278,9 @@ export const checkRoute = (route, response, body) => {
         problems.push("the page does not use the policy's nonce");
       }
     }
+  }
+  if (route.policy !== undefined && policy !== route.policy) {
+    problems.push(`content-security-policy is ${policy === null ? "missing" : `"${policy}"`}`);
   }
   if (route.clearsSession) {
     const cleared = response.headers

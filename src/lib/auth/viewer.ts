@@ -28,20 +28,15 @@ export type Viewer = {
 };
 
 /**
- * Returns the signed-in user, or redirects to sign-in when there is no usable session: none at
- * all, a user outside the allowlist, an expired access token, or one past the 7-day cap. The
- * redirect is the same for route handlers, since none of these outcomes should reach them
- * past the gate, and none of them send any content.
+ * Reads the session and checks it again: it has to be complete, belong to someone on the
+ * allowlist and not have run out. Anything else redirects to sign-in, which is the same for
+ * route handlers, since none of these outcomes should reach them past the gate and none of them
+ * send any content.
  *
  * Wrapped in React's `cache`, so a page and its components share one check per render.
- * @returns The signed-in user.
- * @example
- * const Page = async () => {
- *   const user = await requireUser();
- *   return <p>Signed in as {user.login}</p>;
- * };
+ * @returns The session.
  */
-export const requireUser = cache(async (): Promise<Viewer> => {
+const requireSession = cache(async (): Promise<SessionData> => {
   const config = getAuthConfig();
   const session = await getIronSession<SessionData>(await cookies(), sessionOptions(config));
   if (
@@ -51,5 +46,30 @@ export const requireUser = cache(async (): Promise<Viewer> => {
   ) {
     redirect(SIGN_IN_PATH);
   }
-  return { id: session.userId, login: session.login };
+  return session;
 });
+
+/**
+ * Returns the signed-in user, or redirects to sign-in when there is no usable session: none at
+ * all, a user outside the allowlist, an expired access token, or one past the 7-day cap.
+ * @returns The signed-in user, without any token.
+ * @example
+ * const Page = async () => {
+ *   const user = await requireUser();
+ *   return <p>Signed in as {user.login}</p>;
+ * };
+ */
+export const requireUser = async (): Promise<Viewer> => {
+  const session = await requireSession();
+  return { id: session.userId, login: session.login };
+};
+
+/**
+ * Returns the signed-in user's GitHub access token, for server code that reads the repository
+ * as that user. It makes the same checks as {@link requireUser}. The token stays on the server:
+ * never put it in props, responses, logs or anything a browser can see.
+ * @returns The access token.
+ * @example
+ * const token = await requireAccessToken();
+ */
+export const requireAccessToken = async (): Promise<string> => (await requireSession()).accessToken;

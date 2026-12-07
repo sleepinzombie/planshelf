@@ -8,13 +8,11 @@
 
 import "server-only";
 
+import { API_BASE, API_VERSION, USER_AGENT } from "../github/api";
 import { callbackUrl, type AuthConfig } from "./config";
 
 const OAUTH_BASE = "https://github.com/login/oauth";
-const API_BASE = "https://api.github.com";
-const API_VERSION = "2026-03-10";
 const TIMEOUT_MS = 10_000;
-const USER_AGENT = "Planshelf";
 
 /** The tokens GitHub returns for a signed-in user. */
 export type TokenSet = {
