@@ -12,7 +12,7 @@ import { formatWhen } from "@/lib/plans/format-date";
 import { compareAction, compareHref, versionHref } from "@/lib/plans/routes";
 
 const SELECT =
-  "w-full max-w-md rounded-md border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700";
+  "w-full max-w-md rounded-md border border-zinc-300 bg-transparent px-2 py-2 text-base sm:py-1 sm:text-sm dark:border-zinc-700";
 
 /** The most commits the reader lists for a file. Reaching it means older ones are left out. */
 const LISTED_AT_MOST = 100;
@@ -58,7 +58,7 @@ export const HistoryList = ({
         <Link
           prefetch={false}
           href={currentHref}
-          className="font-medium underline-offset-2 hover:underline"
+          className="inline-block py-1.5 font-medium underline-offset-2 hover:underline sm:py-0"
         >
           {title}
         </Link>
@@ -99,7 +99,7 @@ export const HistoryList = ({
                 ))}
               </select>
             </label>
-            <button type="submit" className="rounded-md border px-4 py-1.5 text-sm">
+            <button type="submit" className="rounded-md border px-4 py-2 text-sm sm:py-1.5">
               Compare
             </button>
           </form>
@@ -123,7 +123,7 @@ export const HistoryList = ({
                   <Link
                     prefetch={false}
                     href={versionHref(path, commit.sha)}
-                    className="underline underline-offset-2"
+                    className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
                   >
                     View this version
                   </Link>
@@ -131,7 +131,7 @@ export const HistoryList = ({
                     <Link
                       prefetch={false}
                       href={compareHref(path, previous.sha, commit.sha)}
-                      className="underline underline-offset-2"
+                      className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
                     >
                       Compare with the version before
                     </Link>

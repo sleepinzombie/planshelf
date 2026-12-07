@@ -416,6 +416,13 @@ describe("DocumentView", () => {
     expect(out).not.toMatch(/<a [^>]*href="#user-content-plan-b"/);
   });
 
+  it("folds the table of contents away on a phone, so it does not push the document off the screen", () => {
+    const out = view();
+
+    expect(out).toMatch(/<details [^>]*lg:hidden[^>]*><summary[^>]*>On this page<\/summary>/);
+    expect(out).toMatch(/<nav [^>]*class="hidden [^"]*lg:block/);
+  });
+
   it("shows no table of contents for a document with no headings to jump to", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
   });
