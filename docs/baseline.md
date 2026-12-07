@@ -124,6 +124,20 @@ repository Planshelf reads is renamed or moved, update all four values.
   two themes with `bun run highlight:css`, served from the app's own origin, and checked by a test so it cannot go
   out of date. The page's colour scheme picks light or dark. An unknown language, a block over 50,000 characters or
   a grammar that runs over its time limit is shown plain.
+- Fenced `mermaid` blocks become diagrams. The server renders the source as a code block, which is what shows
+  without a script and what stays when a diagram cannot be drawn (a source that is not a diagram, a type Mermaid
+  fails on, a result that does not pass the check below, or a drawing over 15 seconds). A block over 20,000
+  characters is left as code. In the browser the page loads Mermaid only when a diagram is in it, runs it with
+  `securityLevel: "strict"`, HTML labels off, a 20,000 character source limit and 300 edges, checks its SVG against
+  an allowlist of elements and attributes (`src/lib/markdown/diagram-svg.ts`) and shows it in an `img` through a
+  `data:` address, so the browser draws it but runs nothing from it and loads nothing for it. The Content Security
+  Policy is unchanged: the diagram's own `<style>` and style attributes live inside that picture. The cost is that
+  while Mermaid measures a diagram it builds a temporary SVG in the page, and the browser blocks that SVG's inline
+  styles and one inline handler a hostile source asks for (`style-src-elem`, `style-src-attr` and `script-src-attr`
+  reports, a few hundred in the console for a page of diagrams). Nothing is drawn from them, and loosening
+  `style-src-attr` would only quieten the console, so it stays closed. Mermaid 12.4.1 drew flowcharts, sequence,
+  class, state, ER, pie, gantt, journey, mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4,
+  radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
 - Search (`/search?q=`) runs on the server over the files the reader already holds in memory, so it asks GitHub
   for nothing once the catalog is built. A result has every word of the query, in any order and ignoring case, in
   the title, the path or the text (not the front matter). Words are matched as plain text, never as an expression,
