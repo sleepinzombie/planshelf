@@ -132,6 +132,32 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "history page",
+    path: "/history/plans/example/2026-01-01-example.md",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fhistory%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "earlier version page",
+    path: "/version/plans/example/2026-01-01-example.md?at=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    status: 303,
+    location:
+      /\/auth\/login\?returnTo=%2Fversion%2Fplans%2Fexample%2F2026-01-01-example\.md%3Fat%3Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "comparison page",
+    path: "/compare/plans/example/2026-01-01-example.md?from=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&to=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    status: 303,
+    location:
+      /\/auth\/login\?returnTo=%2Fcompare%2Fplans%2Fexample%2F2026-01-01-example\.md%3Ffrom%3Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%26to%3Dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
   {
     name: "image of the repository",
