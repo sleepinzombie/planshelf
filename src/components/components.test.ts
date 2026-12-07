@@ -258,14 +258,12 @@ describe("EntryList", () => {
 describe("StatusBadge", () => {
   it("shows a known status in its own colour, and anything else in red", () => {
     expect(html(createElement(StatusBadge, { status: "active", known: true }))).toContain(
-      "bg-green-100",
+      "bg-ok/15",
     );
     expect(html(createElement(StatusBadge, { status: "active", known: false }))).toContain(
-      "bg-red-100",
+      "bg-bad/15",
     );
-    expect(html(createElement(StatusBadge, { status: "wip", known: true }))).toContain(
-      "bg-red-100",
-    );
+    expect(html(createElement(StatusBadge, { status: "wip", known: true }))).toContain("bg-bad/15");
     expect(html(createElement(StatusBadge, { status: "", known: false }))).toContain("no status");
   });
 });
@@ -330,6 +328,13 @@ describe("Nav", () => {
 
     expect(out).toMatch(/<form [^>]*action="\/search"/);
     expect(out).toContain('name="q"');
+  });
+
+  it("has a theme button that posts the next choice", () => {
+    const out = html(createElement(Nav, { login: "example-user", theme: "light" }));
+
+    expect(out).toMatch(/<form [^>]*action="\/theme"/);
+    expect(out).toContain('name="theme" value="dark"');
   });
 
   it("shows a login as text, never as markup", () => {
