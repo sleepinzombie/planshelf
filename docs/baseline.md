@@ -129,6 +129,14 @@ repository Planshelf reads is renamed or moved, update all four values.
   the title, the path or the text (not the front matter). Words are matched as plain text, never as an expression,
   and a query is cut to 100 characters, 8 words and 50 results. Marked words are built as elements from the split
   text, never as HTML.
+- File history (`/history/<path>`), earlier versions (`/version/<path>?at=<sha>`) and comparisons
+  (`/compare/<path>?from=<sha>&to=<sha>`) are read with the signed-in user's token through the commits and contents
+  endpoints. Only a file the repository's own listing holds (a plan, a doc or the README) is asked about, and a commit
+  is read only when it is one of the commits that changed that file, from the latest 100 the history lists; a request
+  can never make the app read anything else. Histories and old versions are cached in memory only, like the rest, and
+  never go stale because a commit does not change. The comparison is made on the server, line by line, and is refused
+  past 5,000 lines on a side or when the two differ too much to compare cheaply. History follows a path, so it does not
+  continue across a rename.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
