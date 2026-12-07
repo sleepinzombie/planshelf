@@ -5,7 +5,7 @@
  */
 
 import Link from "next/link";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/lib/markdown/render";
@@ -88,6 +88,9 @@ const TableOfContents = ({ headings }: { headings: readonly Heading[] }): ReactE
  * @param props.githubUrl - Where the file is on GitHub.
  * @param props.context - The repository the document is in, which its links and images are
  * pointed at.
+ * @param props.historyHref - Where the file's history is, if it has a page.
+ * @param props.banner - Something to show above the document, such as a note that it is an old
+ * version.
  * @returns The document.
  * @example
  * <DocumentView title={t} entry={entry} text={text} titles={titles} githubUrl={url} context={c} />
@@ -99,6 +102,8 @@ export const DocumentView = ({
   titles,
   githubUrl,
   context,
+  historyHref,
+  banner,
 }: {
   title: string;
   entry: Entry | null;
@@ -106,10 +111,13 @@ export const DocumentView = ({
   titles: ReadonlyMap<string, string>;
   githubUrl: string;
   context: RepoContext;
+  historyHref?: string;
+  banner?: ReactNode;
 }): ReactElement => {
   const { content, headings } = renderMarkdown(text, context);
   return (
     <article className="flex flex-col gap-8">
+      {banner}
       <header className="flex flex-col gap-3 border-b border-zinc-200 pb-6 dark:border-zinc-800">
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         {entry && (
@@ -164,7 +172,16 @@ export const DocumentView = ({
             )}
           </dl>
         )}
-        <p className="text-sm">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {historyHref && (
+            <Link
+              prefetch={false}
+              href={historyHref}
+              className="text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
+            >
+              History
+            </Link>
+          )}
           <a
             href={githubUrl}
             target="_blank"

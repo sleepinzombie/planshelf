@@ -143,3 +143,73 @@ export const parseFilePath = (segments: readonly string[]): string | null => {
   const path = segments.join("/");
   return path.length <= 1024 && imageTypeOf(path) !== null ? path : null;
 };
+
+// Git object names: 40 hex digits, or 64 for repositories that use SHA-256.
+const COMMIT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+/**
+ * Checks a commit SHA from a query string. It is only a first check on the shape: the history
+ * pages also require the commit to be one that changed the file, so no other commit is read.
+ * @param value - The value of a query parameter, if there was one.
+ * @returns The SHA in lower case, or null when it is not a commit SHA.
+ * @example
+ * parseCommitParam("A".repeat(40)); // "a".repeat(40)
+ * parseCommitParam("main"); // null
+ */
+export const parseCommitParam = (value: string | string[] | undefined): string | null => {
+  const text = (Array.isArray(value) ? value[0] : value)?.toLowerCase();
+  return text !== undefined && COMMIT_SHA.test(text) ? text : null;
+};
+
+/**
+ * Turns the parts of a history page's address into the path of a file, if they could be one. It
+ * accepts what {@link parseViewPath} does, and the README.
+ * @param segments - The parts of the path after `/history/`, `/version/` or `/compare/`, already
+ * decoded.
+ * @returns The path, or null when it cannot be one of those files.
+ * @example
+ * parseHistoryPath(["README.md"]); // "README.md"
+ */
+export const parseHistoryPath = (segments: readonly string[]): string | null =>
+  segments.length === 1 && segments[0] === README_PATH ? README_PATH : parseViewPath(segments);
+
+/**
+ * Builds the address of a file's history.
+ * @param path - A file's path from the repository root.
+ * @returns The address.
+ * @example
+ * historyHref("README.md"); // "/history/README.md"
+ */
+export const historyHref = (path: string): string =>
+  `/history/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/**
+ * Builds the address of an earlier version of a file.
+ * @param path - A file's path from the repository root.
+ * @param commit - The SHA of a commit that changed the file.
+ * @returns The address.
+ * @example
+ * versionHref("README.md", "a".repeat(40)); // "/version/README.md?at=aaaa..."
+ */
+export const versionHref = (path: string, commit: string): string =>
+  `/version/${path.split("/").map(encodeURIComponent).join("/")}?at=${commit}`;
+
+/**
+ * Builds the address of the comparison of two versions of a file.
+ * @param path - A file's path from the repository root.
+ * @param from - The SHA of the older commit, or nothing to leave it for the page to ask.
+ * @param to - The SHA of the newer commit.
+ * @returns The address.
+ * @example
+ * compareHref("README.md", "a".repeat(40), "b".repeat(40));
+ */
+export const compareHref = (path: string, from: string, to: string): string =>
+  `/compare/${path.split("/").map(encodeURIComponent).join("/")}?from=${from}&to=${to}`;
+
+/**
+ * Builds the address a comparison form is sent to, which adds the two commits as the query.
+ * @param path - A file's path from the repository root.
+ * @returns The address without a query.
+ */
+export const compareAction = (path: string): string =>
+  `/compare/${path.split("/").map(encodeURIComponent).join("/")}`;
