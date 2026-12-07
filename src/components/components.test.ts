@@ -17,8 +17,11 @@ import { parseFilters } from "@/lib/plans/filters";
 import { Dashboard } from "./dashboard";
 import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
+import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
+import { HistoryList } from "./history-list";
 import { Nav } from "./nav";
+import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
 import { StatusBadge } from "./status-badge";
 
@@ -501,6 +504,118 @@ describe("DriftReport", () => {
 
     expect(html(createElement(DriftReport, { noIndex: false, groups: hostile }))).not.toContain(
       "<script>",
+    );
+  });
+});
+
+describe("the history pages", () => {
+  const NEW = "c".repeat(40);
+  const OLD = "a".repeat(40);
+  const commits = [
+    { sha: NEW, date: "2026-01-02T03:04:05Z", author: "Example Author", message: "Second" },
+    { sha: OLD, date: "2026-01-01T03:04:05Z", author: "Example Author", message: "<b>First</b>" },
+  ];
+
+  it("lists each commit with links to read it and to compare it with the one before", () => {
+    const out = html(
+      createElement(HistoryList, {
+        title: "A plan",
+        path: "plans/p/a.md",
+        commits,
+        currentHref: "/view/plans/p/a.md",
+      }),
+    );
+
+    expect(out).toContain("2 versions");
+    expect(out).toContain(`href="/version/plans/p/a.md?at=${NEW}"`);
+    expect(out).toContain(`href="/version/plans/p/a.md?at=${OLD}"`);
+    expect(out).toContain(`href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}"`);
+    expect(out).toMatch(/<form [^>]*action="\/compare\/plans\/p\/a\.md"/);
+    expect(out).toContain("2026-01-02 03:04 UTC");
+    expect(out).not.toContain("<b>First</b>");
+  });
+
+  it("offers no comparison for a file with one version, and says so for one with none", () => {
+    const one = html(
+      createElement(HistoryList, {
+        title: "T",
+        path: "plans/p/a.md",
+        commits: commits.slice(0, 1),
+        currentHref: "/x",
+      }),
+    );
+    const none = html(
+      createElement(HistoryList, {
+        title: "T",
+        path: "plans/p/a.md",
+        commits: [],
+        currentHref: "/x",
+      }),
+    );
+
+    expect(one).not.toContain("<form");
+    expect(one).not.toContain("/compare/");
+    expect(none).toContain("No commits were found");
+  });
+
+  it("says a version is earlier and leads back, and says when it is the current one", () => {
+    const earlier = html(
+      createElement(VersionBanner, {
+        path: "plans/p/a.md",
+        commit: commits[1]!,
+        current: commits[0]!,
+        currentHref: "/view/plans/p/a.md",
+      }),
+    );
+    const current = html(
+      createElement(VersionBanner, {
+        path: "plans/p/a.md",
+        commit: commits[0]!,
+        current: commits[0]!,
+        currentHref: "/view/plans/p/a.md",
+      }),
+    );
+
+    expect(earlier).toContain("This is an earlier version.");
+    expect(earlier).toContain('href="/view/plans/p/a.md"');
+    expect(earlier).toContain(`href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}"`);
+    expect(current).toContain("This is the current version.");
+    expect(current).not.toContain("/compare/");
+  });
+
+  it("shows a comparison with the changed lines marked, and every line as text", () => {
+    const out = html(
+      createElement(DiffView, {
+        title: "A plan",
+        path: "plans/p/a.md",
+        from: commits[1]!,
+        to: commits[0]!,
+        rows: [
+          { type: "same", text: "kept", oldNo: 1, newNo: 1 },
+          { type: "remove", text: "<script>old()</script>", oldNo: 2, newNo: null },
+          { type: "add", text: "new", oldNo: null, newNo: 2 },
+          { type: "gap", skipped: 4 },
+        ],
+        added: 1,
+        removed: 1,
+      }),
+    );
+
+    expect(out).toContain("1 line added, 1 line removed.");
+    expect(out).toContain("4 unchanged lines");
+    expect(out).toContain("removed: ");
+    expect(out).not.toContain("<script>");
+    expect(out).toContain("&lt;script&gt;old()");
+  });
+
+  it("says when versions are identical or too large to compare", () => {
+    const base = { title: "T", path: "plans/p/a.md", from: commits[1]!, to: commits[0]! };
+
+    expect(html(createElement(DiffView, { ...base, rows: [], added: 0, removed: 0 }))).toContain(
+      "identical",
+    );
+    expect(html(createElement(DiffView, { ...base, rows: null, added: 0, removed: 0 }))).toContain(
+      "too large to compare",
     );
   });
 });

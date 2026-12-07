@@ -7,7 +7,7 @@ import { DocumentView } from "@/components/document-view";
 import { RepositoryError } from "@/components/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
 import { loadDocument, repoContextFor } from "@/lib/plans/document";
-import { README_PATH, githubFileUrl } from "@/lib/plans/routes";
+import { README_PATH, githubFileUrl, historyHref } from "@/lib/plans/routes";
 
 /**
  * Renders the README, or says why it could not be shown.
@@ -35,6 +35,7 @@ const Conventions = async () => {
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}
       context={repoContextFor(result, repo)}
+      historyHref={historyHref(README_PATH)}
     />
   );
 };
