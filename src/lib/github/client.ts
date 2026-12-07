@@ -77,6 +77,18 @@ export type TreeEntry = {
   size: number;
 };
 
+/** One commit that changed a file. */
+export type HistoryCommit = {
+  /** The commit's SHA. */
+  sha: string;
+  /** When it was authored, as the ISO 8601 text GitHub sends, or empty when it was unusable. */
+  date: string;
+  /** The author's name, cut to a sensible length. */
+  author: string;
+  /** The first line of the commit message, cut to a sensible length. */
+  message: string;
+};
+
 /** The repository as it was at one commit. */
 export type Snapshot = {
   /** The head commit this snapshot was read at. */
@@ -96,6 +108,23 @@ export type Snapshot = {
    * @returns The file's bytes.
    */
   readonly readBytes: (entry: TreeEntry) => Promise<Uint8Array>;
+  /**
+   * Lists the commits that changed a file, newest first, as far back as the history reader goes.
+   * The path is compared with the snapshot's own files and goes no further when it matches none.
+   * @param path - The path of a file in {@link Snapshot.entries}.
+   * @returns The commits. The newest one is the version the snapshot holds.
+   * @throws {GitHubError} When the path is not a file of the snapshot, or GitHub fails.
+   */
+  readonly history: (path: string) => Promise<HistoryCommit[]>;
+  /**
+   * Reads a file as it was at a commit, as text.
+   * @param path - The path of a file in {@link Snapshot.entries}.
+   * @param commit - The SHA of a commit that changed the file, from {@link Snapshot.history}.
+   * @returns The file's content then, decoded as UTF-8.
+   * @throws {GitHubError} When the path is not a file of the snapshot, the SHA is not one, the file
+   * did not exist then, or GitHub fails.
+   */
+  readonly readAt: (path: string, commit: string) => Promise<string>;
 };
 
 /** Reads snapshots of the repository. */
@@ -129,6 +158,13 @@ const DEFAULT_MAX_CACHE_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_BLOB_BYTES = 1024 * 1024;
 const DEFAULT_MAX_BYTE_CACHE_BYTES = 16 * 1024 * 1024;
 const DEFAULT_MAX_FILE_BYTES = 5 * 1024 * 1024;
+// The most commits listed for one file. A file with more has its oldest ones left out.
+const MAX_HISTORY = 100;
+// Histories are small, but there is one per file and per head, so only the newest are kept.
+const MAX_HISTORIES = 200;
+const MAX_AUTHOR_LENGTH = 100;
+const MAX_MESSAGE_LENGTH = 200;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 // Only the newest few trees are worth keeping: the head moves forward and older ones are not asked for.
 const MAX_TREES = 3;
 const TIMEOUT_MS = 10_000;
@@ -235,6 +271,8 @@ export const createReader = (options: ReaderOptions): Reader => {
   const textFlights = createFlights<string>();
   const bytes = createSizedCache<Uint8Array>(maxByteCacheBytes, sizeOfBytes);
   const byteFlights = createFlights<Uint8Array>();
+  const histories = new Map<string, HistoryCommit[]>();
+  const historyFlights = createFlights<HistoryCommit[]>();
 
   /**
    * Sends one request to the GitHub API.
@@ -428,6 +466,114 @@ export const createReader = (options: ReaderOptions): Reader => {
   };
 
   /**
+   * Encodes a file's path for the contents endpoint, one part at a time so a slash stays a slash.
+   * @param path - The file's path from the repository root.
+   * @returns The encoded path.
+   */
+  const contentsPath = (path: string): string => path.split("/").map(encodeURIComponent).join("/");
+
+  /**
+   * Turns one commit from the commits endpoint into what the app keeps of it.
+   * @param item - One element of GitHub's list.
+   * @returns The commit, or null when it has no usable SHA.
+   */
+  const toHistoryCommit = (item: unknown): HistoryCommit | null => {
+    const record = (item ?? {}) as { sha?: unknown; commit?: unknown };
+    if (typeof record.sha !== "string" || !OBJECT_SHA.test(record.sha)) {
+      return null;
+    }
+    const commit = (record.commit ?? {}) as { message?: unknown; author?: unknown };
+    const author = (commit.author ?? {}) as { name?: unknown; date?: unknown };
+    return {
+      sha: record.sha,
+      date: typeof author.date === "string" && ISO_DATE.test(author.date) ? author.date : "",
+      author: typeof author.name === "string" ? author.name.slice(0, MAX_AUTHOR_LENGTH) : "",
+      message:
+        typeof commit.message === "string"
+          ? (commit.message.split(/\r?\n/)[0] ?? "").slice(0, MAX_MESSAGE_LENGTH)
+          : "",
+    };
+  };
+
+  /**
+   * Gets the history of a file at a head, from the cache or from GitHub once even when several
+   * requests ask for it at the same moment. A history at a given head never changes.
+   * @param token - The signed-in user's access token.
+   * @param head - The snapshot's head commit.
+   * @param path - The path of a file of that snapshot.
+   * @returns The commits, newest first.
+   */
+  const loadHistory = (token: string, head: string, path: string): Promise<HistoryCommit[]> => {
+    const key = `${head}:${path}`;
+    const cached = histories.get(key);
+    if (cached) {
+      return Promise.resolve(cached);
+    }
+    return historyFlights.run(key, async () => {
+      const step = "reading a file's history";
+      const response = await call(
+        token,
+        `${repoPath}/commits?sha=${head}&path=${encodeURIComponent(path)}&per_page=${MAX_HISTORY}`,
+        "application/vnd.github+json",
+        step,
+      );
+      if (!response.ok) {
+        throw errorFor(response, step);
+      }
+      const body = (await response.json()) as unknown;
+      if (!Array.isArray(body)) {
+        throw invalid(step, "GitHub did not return a list of commits.");
+      }
+      const commits = body.flatMap((item) => toHistoryCommit(item) ?? []);
+      histories.set(key, commits);
+      for (const oldest of [...histories.keys()].slice(
+        0,
+        Math.max(0, histories.size - MAX_HISTORIES),
+      )) {
+        histories.delete(oldest);
+      }
+      return commits;
+    });
+  };
+
+  /**
+   * Gets a file as it was at a commit, from the cache or from GitHub once. A commit never changes,
+   * so what is cached under it never goes stale.
+   * @param token - The signed-in user's access token.
+   * @param path - The path of a file of the snapshot.
+   * @param commit - The commit's SHA.
+   * @returns The file's text.
+   */
+  const loadAt = (token: string, path: string, commit: string): Promise<string> => {
+    const step = "reading an earlier version";
+    if (!OBJECT_SHA.test(commit)) {
+      throw invalid(step, "A version has no valid commit SHA.");
+    }
+    const key = `at:${commit}:${path}`;
+    const cached = texts.get(key);
+    if (cached !== undefined) {
+      return Promise.resolve(cached);
+    }
+    return textFlights.run(key, async () => {
+      const response = await call(
+        token,
+        `${repoPath}/contents/${contentsPath(path)}?ref=${commit}`,
+        "application/vnd.github.raw+json",
+        step,
+      );
+      if (!response.ok) {
+        throw errorFor(response, step);
+      }
+      const text = await decodeText(response);
+      if (sizeOfText(text) > maxBlobBytes) {
+        throw invalid(step, "A file is larger than Planshelf reads.");
+      }
+      texts.set(key, text);
+      return text;
+    });
+  };
+
+  /**
    * Opens a snapshot as the user the token belongs to.
    * @param token - The signed-in user's access token.
    * @returns The snapshot.
@@ -461,7 +607,36 @@ export const createReader = (options: ReaderOptions): Reader => {
         decode: decodeBytes,
         sizeOf: sizeOfBytes,
       });
-    return { sha, entries, readText, readBytes };
+    /**
+     * Checks that a path is one of the snapshot's own files, so nothing else is asked of GitHub.
+     * @param path - A path from a request.
+     * @throws {GitHubError} When the snapshot has no such file.
+     */
+    const requireFile = (path: string): void => {
+      if (!entries.some((entry) => entry.path === path)) {
+        throw githubError("not-found", "The repository has no such file.");
+      }
+    };
+    /**
+     * Lists the commits that changed one file of this snapshot.
+     * @param path - The path of a file of the snapshot.
+     * @returns The commits, newest first.
+     */
+    const history = async (path: string): Promise<HistoryCommit[]> => {
+      requireFile(path);
+      return loadHistory(token, sha, path);
+    };
+    /**
+     * Reads one file of this snapshot as it was at a commit.
+     * @param path - The path of a file of the snapshot.
+     * @param commit - The commit's SHA.
+     * @returns The file's text then.
+     */
+    const readAt = async (path: string, commit: string): Promise<string> => {
+      requireFile(path);
+      return loadAt(token, path, commit);
+    };
+    return { sha, entries, readText, readBytes, history, readAt };
   };
 
   return { openSnapshot };
