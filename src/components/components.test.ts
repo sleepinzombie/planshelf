@@ -305,6 +305,13 @@ describe("Nav", () => {
     expect(html(createElement(Nav, { login: "example-user" }))).toContain('href="/drift"');
   });
 
+  it("puts the links, the search and the account in an order that wraps on a phone", () => {
+    const out = html(createElement(Nav, { login: "example-user" }));
+
+    expect(out).toContain("flex-wrap");
+    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
+  });
+
   it("has a search form that sends the query to the search page", () => {
     const out = html(createElement(Nav, { login: "example-user" }));
 
