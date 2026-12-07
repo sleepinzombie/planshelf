@@ -44,10 +44,13 @@ export const MermaidDiagram = ({ children }: { children?: ReactNode }): ReactEle
     let current = true;
     const scheme = window.matchMedia(DARK);
     /**
-     * Draws the diagram in the colour scheme the page has now.
+     * Draws the diagram in the colour scheme the page has now: the one the viewer chose, or the
+     * system's when they have not chosen.
      */
     const draw = (): void => {
-      void drawDiagram(source, scheme.matches).then((picture) => {
+      const forced = document.documentElement.dataset.theme;
+      const dark = forced === undefined ? scheme.matches : forced === "dark";
+      void drawDiagram(source, dark).then((picture) => {
         if (current) {
           setState(picture ? { status: "drawn", picture } : { status: "failed" });
         }

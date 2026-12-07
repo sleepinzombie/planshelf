@@ -6,18 +6,21 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CONVENTIONS_HREF } from "@/lib/plans/routes";
+import type { ForcedTheme } from "@/lib/theme";
 import { MAX_QUERY_LENGTH } from "@/lib/plans/search";
 
 /**
  * Renders the navigation bar.
  * @param props - The component's props.
  * @param props.login - The signed-in user's GitHub login.
+ * @param props.theme - The colour scheme in force, or undefined when following the system.
  * @returns The bar.
  * @example
- * <Nav login="example-user" />
+ * <Nav login="example-user" theme="dark" />
  */
-export const Nav = ({ login }: { login: string }): ReactElement => (
+export const Nav = ({ login, theme }: { login: string; theme?: ForcedTheme }): ReactElement => (
   <header className="border-b border-zinc-200 dark:border-zinc-800">
     {/* On a phone the bar has three rows: the name with the account, the links, and the search. From
         the `sm` width up it is one row. The order classes do this without any script. */}
@@ -65,7 +68,10 @@ export const Nav = ({ login }: { login: string }): ReactElement => (
       <span className="order-2 ml-auto min-w-0 truncate text-zinc-600 sm:order-4 sm:ml-0 dark:text-zinc-400">
         {login}
       </span>
-      <form method="post" action="/auth/logout" className="order-2 sm:order-5">
+      <div className="order-2 sm:order-5">
+        <ThemeToggle current={theme} />
+      </div>
+      <form method="post" action="/auth/logout" className="order-2 sm:order-6">
         <button type="submit" className="rounded-md border px-3 py-2 sm:py-1">
           Sign out
         </button>

@@ -5,8 +5,11 @@
  * for itself before it reads anything.
  */
 
+import { cookies } from "next/headers";
+
 import { Nav } from "@/components/nav";
 import { requireUser } from "@/lib/auth/viewer";
+import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
 
 /**
  * Wraps a page in the navigation bar.
@@ -16,9 +19,10 @@ import { requireUser } from "@/lib/auth/viewer";
  */
 const AppLayout = async ({ children }: LayoutProps<"/">) => {
   const user = await requireUser();
+  const theme = forcedTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <>
-      <Nav login={user.login} />
+      <Nav login={user.login} theme={theme} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </>
   );

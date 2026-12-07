@@ -102,6 +102,10 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
+  (`light` or `dark`, one year, no secret) set by `POST /theme`, and the root layout turns it into `data-theme` on
+  the `html` element. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
+  highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
 - Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
   GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a

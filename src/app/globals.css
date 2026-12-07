@@ -1,26 +1,128 @@
+/*
+ * The design tokens. Colours are written in oklch so light and dark are designed, not inverted. The
+ * scheme comes from `data-theme` on the root element, which the server sets from the stored choice.
+ * Without it, the system's `prefers-color-scheme` decides.
+ */
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Tailwind's `dark:` variant follows the same rule as the tokens, so a forced scheme wins. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
 }
 
+:root {
+  color-scheme: light;
+  --background: oklch(0.99 0.002 270);
+  --surface: oklch(1 0 0);
+  --raised: oklch(0.975 0.004 270);
+  --line: oklch(0.92 0.006 270);
+  --foreground: oklch(0.22 0.02 270);
+  --muted: oklch(0.5 0.02 270);
+  --accent: oklch(0.55 0.22 275);
+  --accent-soft: oklch(0.55 0.22 275 / 0.1);
+  --ok: oklch(0.52 0.15 155);
+  --warn: oklch(0.55 0.14 70);
+  --bad: oklch(0.55 0.2 25);
+  --info: oklch(0.55 0.15 240);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.04);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.15 0.012 270);
+  --surface: oklch(0.19 0.014 270);
+  --raised: oklch(0.23 0.016 270);
+  --line: oklch(0.3 0.016 270);
+  --foreground: oklch(0.96 0.005 270);
+  --muted: oklch(0.72 0.02 270);
+  --accent: oklch(0.72 0.17 275);
+  --accent-soft: oklch(0.72 0.17 275 / 0.14);
+  --ok: oklch(0.74 0.16 155);
+  --warn: oklch(0.8 0.14 80);
+  --bad: oklch(0.72 0.17 25);
+  --info: oklch(0.75 0.13 240);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: oklch(0.15 0.012 270);
+    --surface: oklch(0.19 0.014 270);
+    --raised: oklch(0.23 0.016 270);
+    --line: oklch(0.3 0.016 270);
+    --foreground: oklch(0.96 0.005 270);
+    --muted: oklch(0.72 0.02 270);
+    --accent: oklch(0.72 0.17 275);
+    --accent-soft: oklch(0.72 0.17 275 / 0.14);
+    --ok: oklch(0.74 0.16 155);
+    --warn: oklch(0.8 0.14 80);
+    --bad: oklch(0.72 0.17 25);
+    --info: oklch(0.75 0.13 240);
+    --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.3);
+  }
+}
+
+/* Utilities such as `bg-surface` and `text-muted` read the live custom properties. */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-info: var(--info);
+  --shadow-card: var(--shadow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The grey scale gets a faint blue tint, so existing grey utilities match the new palette. */
+@theme {
+  --color-zinc-50: oklch(0.985 0.003 270);
+  --color-zinc-100: oklch(0.967 0.005 270);
+  --color-zinc-200: oklch(0.92 0.008 270);
+  --color-zinc-300: oklch(0.87 0.01 270);
+  --color-zinc-400: oklch(0.71 0.015 270);
+  --color-zinc-500: oklch(0.55 0.02 270);
+  --color-zinc-600: oklch(0.44 0.022 270);
+  --color-zinc-700: oklch(0.37 0.022 270);
+  --color-zinc-800: oklch(0.27 0.018 270);
+  --color-zinc-900: oklch(0.21 0.015 270);
+  --color-zinc-950: oklch(0.15 0.012 270);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
