@@ -112,6 +112,19 @@ describe("Dashboard", () => {
     expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
   });
 
+  it("gives a phone a list of projects with only the statuses that have entries, in place of the table", () => {
+    const phone = out.slice(
+      out.indexOf('<ul class="flex flex-col divide-y'),
+      out.indexOf("<table"),
+    );
+
+    expect(phone).toContain("sm:hidden");
+    expect(out).toContain('class="hidden overflow-x-auto sm:block"');
+    expect(hasLink(phone, "/entries?project=alpha&amp;status=active", "active 1")).toBe(true);
+    expect(phone).not.toContain("status=archived");
+    expect(hasLink(phone, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+  });
+
   it("shows a dash, not a link, where a project has nothing in a status", () => {
     expect(out).not.toContain("status=archived");
     expect(out).toContain('aria-label="none"');
@@ -164,7 +177,7 @@ describe("EntryList", () => {
 
     expect(nothingHidden).toContain("Showing 1 of 1 entry.");
     expect(list({ project: "beta" })).toContain("Showing 2 of 5 entries.");
-    expect(list({ status: "done" })).not.toContain("hidden");
+    expect(list({ status: "done" })).not.toContain("finished or retired hidden");
   });
 
   it("shows every entry for the status all, without that note", () => {
@@ -172,7 +185,7 @@ describe("EntryList", () => {
 
     expect(out).toContain("Showing 5 of 5 entries.");
     expect(out).toContain("Plan B");
-    expect(out).not.toContain("hidden");
+    expect(out).not.toContain("finished or retired hidden");
   });
 
   it("links each title to its page, with the path encoded", () => {
@@ -189,7 +202,7 @@ describe("EntryList", () => {
   it("shows a type, kind, status and date for each entry, with the path under its title", () => {
     const out = list({ status: "all" });
 
-    expect(out).toContain('<div class="text-xs text-zinc-500">docs/alpha/notes.md</div>');
+    expect(out).toContain('text-zinc-500">docs/alpha/notes.md</div>');
     expect(out).toContain("doc, reference");
     expect(out).toContain("2026-01-09");
     expect(out).toContain(">current</span>");
