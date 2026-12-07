@@ -18,7 +18,8 @@ import { viewHref } from "@/lib/plans/routes";
 
 import { StatusBadge } from "./status-badge";
 
-const SELECT = "rounded-md border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700";
+const SELECT =
+  "rounded-md border border-zinc-300 bg-transparent px-2 py-2 text-base sm:py-1 sm:text-sm dark:border-zinc-700";
 
 /**
  * One labelled drop-down of the filter form.
@@ -81,6 +82,8 @@ export const EntryList = ({
   const unusual = [...new Set(entries.map((entry) => entry.status))]
     .filter((status) => status !== "" && !known.has(status))
     .sort();
+  // The table's scroll box is `relative` so the visually hidden text in its cells is clipped with
+  // it. Without that, such text is placed against the page and widens it on a phone.
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">List</h1>
@@ -127,13 +130,13 @@ export const EntryList = ({
             ...DOC_KINDS.map((kind) => ({ value: kind, text: kind })),
           ]}
         />
-        <button type="submit" className="rounded-md border px-4 py-1.5 text-sm">
+        <button type="submit" className="rounded-md border px-4 py-2 text-sm sm:py-1.5">
           Apply
         </button>
         <Link
           prefetch={false}
           href="/entries"
-          className="py-1.5 text-sm underline-offset-2 hover:underline"
+          className="py-2 text-sm underline-offset-2 hover:underline sm:py-1.5"
         >
           Reset
         </Link>
@@ -147,7 +150,7 @@ export const EntryList = ({
       {shown.length === 0 ? (
         <p>Nothing matches these filters.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">Plans and docs</caption>
             <thead>
@@ -155,10 +158,10 @@ export const EntryList = ({
                 <th scope="col" className="px-3 py-2 font-semibold">
                   Title
                 </th>
-                <th scope="col" className="px-3 py-2 font-semibold">
+                <th scope="col" className="hidden px-3 py-2 font-semibold sm:table-cell">
                   Project
                 </th>
-                <th scope="col" className="px-3 py-2 font-semibold">
+                <th scope="col" className="hidden px-3 py-2 font-semibold sm:table-cell">
                   Type
                 </th>
                 <th scope="col" className="px-3 py-2 font-semibold">
@@ -180,10 +183,13 @@ export const EntryList = ({
                     >
                       {entry.title}
                     </Link>
-                    <div className="text-xs text-zinc-500">{entry.path}</div>
+                    <div className="text-xs break-all text-zinc-500">{entry.path}</div>
+                    <div className="text-xs text-zinc-500 sm:hidden">
+                      {entry.type === "plan" ? "plan" : `doc${entry.kind ? `, ${entry.kind}` : ""}`}
+                    </div>
                   </td>
-                  <td className="px-3 py-2">{entry.project}</td>
-                  <td className="px-3 py-2">
+                  <td className="hidden px-3 py-2 sm:table-cell">{entry.project}</td>
+                  <td className="hidden px-3 py-2 sm:table-cell">
                     {entry.type === "plan" ? "plan" : `doc${entry.kind ? `, ${entry.kind}` : ""}`}
                   </td>
                   <td className="px-3 py-2">

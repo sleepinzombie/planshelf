@@ -43,7 +43,7 @@ const Side = ({
     <Link
       prefetch={false}
       href={versionHref(path, commit.sha)}
-      className="break-words underline underline-offset-2"
+      className="inline-block py-1 break-words underline underline-offset-2 sm:py-0"
     >
       {commit.message || commit.sha.slice(0, 7)}
     </Link>
@@ -91,7 +91,7 @@ export const DiffView = ({
         <Link
           prefetch={false}
           href={historyHref(path)}
-          className="font-medium underline-offset-2 hover:underline"
+          className="inline-block py-1.5 font-medium underline-offset-2 hover:underline sm:py-0"
         >
           {title}
         </Link>

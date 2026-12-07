@@ -19,36 +19,54 @@ import { MAX_QUERY_LENGTH } from "@/lib/plans/search";
  */
 export const Nav = ({ login }: { login: string }): ReactElement => (
   <header className="border-b border-zinc-200 dark:border-zinc-800">
-    <nav aria-label="Main" className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3 text-sm">
+    {/* On a phone the bar has three rows: the name with the account, the links, and the search. From
+        the `sm` width up it is one row. The order classes do this without any script. */}
+    <nav
+      aria-label="Main"
+      className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-sm sm:gap-x-6 sm:px-6 sm:py-3"
+    >
       {/* Prefetching is off, so nothing reads the repository until a page is actually opened. */}
-      <Link prefetch={false} href="/" className="text-base font-semibold tracking-tight">
+      <Link
+        prefetch={false}
+        href="/"
+        className="order-1 py-2 text-base font-semibold tracking-tight sm:py-0"
+      >
         Planshelf
       </Link>
-      <Link prefetch={false} href="/" className="hover:underline">
-        Dashboard
-      </Link>
-      <Link prefetch={false} href="/entries" className="hover:underline">
-        List
-      </Link>
-      <Link prefetch={false} href={CONVENTIONS_HREF} className="hover:underline">
-        Conventions
-      </Link>
-      <Link prefetch={false} href="/drift" className="hover:underline">
-        Drift
-      </Link>
-      <form method="get" action="/search" role="search" className="ml-auto">
+      <div className="order-3 flex w-full flex-wrap gap-x-5 sm:order-2 sm:w-auto sm:gap-x-6">
+        <Link prefetch={false} href="/" className="py-2 hover:underline sm:py-0">
+          Dashboard
+        </Link>
+        <Link prefetch={false} href="/entries" className="py-2 hover:underline sm:py-0">
+          List
+        </Link>
+        <Link prefetch={false} href={CONVENTIONS_HREF} className="py-2 hover:underline sm:py-0">
+          Conventions
+        </Link>
+        <Link prefetch={false} href="/drift" className="py-2 hover:underline sm:py-0">
+          Drift
+        </Link>
+      </div>
+      <form
+        method="get"
+        action="/search"
+        role="search"
+        className="order-4 w-full pb-1 sm:order-3 sm:ml-auto sm:w-auto sm:pb-0"
+      >
         <input
           type="search"
           name="q"
           maxLength={MAX_QUERY_LENGTH}
           aria-label="Search titles and content"
           placeholder="Search"
-          className="w-40 rounded-md border border-zinc-300 bg-transparent px-2 py-1 dark:border-zinc-700"
+          className="w-full rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-base sm:w-40 sm:px-2 sm:py-1 sm:text-sm dark:border-zinc-700"
         />
       </form>
-      <span className="text-zinc-600 dark:text-zinc-400">{login}</span>
-      <form method="post" action="/auth/logout">
-        <button type="submit" className="rounded-md border px-3 py-1">
+      <span className="order-2 ml-auto min-w-0 truncate text-zinc-600 sm:order-4 sm:ml-0 dark:text-zinc-400">
+        {login}
+      </span>
+      <form method="post" action="/auth/logout" className="order-2 sm:order-5">
+        <button type="submit" className="rounded-md border px-3 py-2 sm:py-1">
           Sign out
         </button>
       </form>

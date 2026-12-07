@@ -60,9 +60,9 @@ export const SearchResults = ({
         maxLength={MAX_QUERY_LENGTH}
         aria-label="Search titles and content"
         placeholder="Search titles and content"
-        className="w-full max-w-xl rounded-md border border-zinc-300 bg-transparent px-3 py-1.5 dark:border-zinc-700"
+        className="w-full max-w-xl rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-base sm:py-1.5 sm:text-sm dark:border-zinc-700"
       />
-      <button type="submit" className="rounded-md border px-4 py-1.5 text-sm">
+      <button type="submit" className="rounded-md border px-4 py-2 text-sm sm:py-1.5">
         Search
       </button>
     </form>
@@ -86,7 +86,7 @@ export const SearchResults = ({
                 <Link
                   prefetch={false}
                   href={viewHref(entry.path)}
-                  className="font-medium underline-offset-2 hover:underline"
+                  className="inline-block py-1.5 font-medium underline-offset-2 hover:underline sm:py-0"
                 >
                   <Marked segments={title} />
                 </Link>

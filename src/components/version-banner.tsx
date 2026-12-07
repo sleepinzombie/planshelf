@@ -47,19 +47,27 @@ export const VersionBanner = ({
       <p className="flex flex-wrap gap-x-4">
         {!isCurrent && (
           <>
-            <Link prefetch={false} href={currentHref} className="underline underline-offset-2">
+            <Link
+              prefetch={false}
+              href={currentHref}
+              className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
+            >
               Current version
             </Link>
             <Link
               prefetch={false}
               href={compareHref(path, commit.sha, current.sha)}
-              className="underline underline-offset-2"
+              className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
             >
               Compare with the current version
             </Link>
           </>
         )}
-        <Link prefetch={false} href={historyHref(path)} className="underline underline-offset-2">
+        <Link
+          prefetch={false}
+          href={historyHref(path)}
+          className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
+        >
           History
         </Link>
       </p>

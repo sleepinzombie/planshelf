@@ -45,7 +45,36 @@ const Reference = ({
 };
 
 /**
- * The table of contents.
+ * The links of the table of contents.
+ * @param props - The component's props.
+ * @param props.shown - The headings to list.
+ * @returns The list.
+ */
+const TocLinks = ({ shown }: { shown: readonly Heading[] }): ReactElement => {
+  const top = Math.min(...shown.map((heading) => heading.level));
+  return (
+    <ul className="space-y-1">
+      {shown.map((heading) => (
+        <li
+          key={heading.id}
+          className={heading.level - top >= 2 ? "pl-6" : heading.level - top === 1 ? "pl-3" : ""}
+        >
+          <a
+            href={`#${heading.id}`}
+            className="inline-block py-1 text-zinc-600 hover:underline lg:py-0 dark:text-zinc-400"
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+/**
+ * The table of contents. On a wide screen it is a list that stays in view beside the document. On
+ * a phone it is folded away, because the full list would push the document itself off the screen.
+ * Both are in the page, and the stylesheet shows one of them.
  * @param props - The component's props.
  * @param props.headings - The document's headings.
  * @returns The list of links, or nothing when there are none to show.
@@ -55,26 +84,22 @@ const TableOfContents = ({ headings }: { headings: readonly Heading[] }): ReactE
   if (shown.length === 0) {
     return null;
   }
-  const top = Math.min(...shown.map((heading) => heading.level));
   return (
-    <nav
-      aria-label="On this page"
-      className="text-sm lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
-    >
-      <h2 className="mb-2 font-semibold">On this page</h2>
-      <ul className="space-y-1">
-        {shown.map((heading) => (
-          <li
-            key={heading.id}
-            className={heading.level - top >= 2 ? "pl-6" : heading.level - top === 1 ? "pl-3" : ""}
-          >
-            <a href={`#${heading.id}`} className="text-zinc-600 hover:underline dark:text-zinc-400">
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <details className="rounded-md border border-zinc-200 px-3 text-sm lg:hidden dark:border-zinc-800">
+        <summary className="cursor-pointer py-3 font-semibold">On this page</summary>
+        <nav aria-label="On this page (short screens)" className="pb-3">
+          <TocLinks shown={shown} />
+        </nav>
+      </details>
+      <nav
+        aria-label="On this page"
+        className="hidden text-sm lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
+      >
+        <h2 className="mb-2 font-semibold">On this page</h2>
+        <TocLinks shown={shown} />
+      </nav>
+    </>
   );
 };
 
@@ -177,7 +202,7 @@ export const DocumentView = ({
             <Link
               prefetch={false}
               href={historyHref}
-              className="text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
+              className="inline-block py-1.5 text-zinc-600 underline-offset-2 hover:underline sm:py-0 dark:text-zinc-400"
             >
               History
             </Link>
@@ -186,7 +211,7 @@ export const DocumentView = ({
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
+            className="inline-block py-1.5 text-zinc-600 underline-offset-2 hover:underline sm:py-0 dark:text-zinc-400"
           >
             View on GitHub
           </a>

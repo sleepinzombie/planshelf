@@ -58,59 +58,109 @@ export const Dashboard = ({ catalog }: { catalog: Catalog }): ReactElement => {
       {projects.length === 0 ? (
         <p>No plans or docs were found in the repository.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">Entries per project and status</caption>
-            <thead>
-              <tr className="border-b border-zinc-300 text-left dark:border-zinc-700">
-                <th scope="col" className="px-3 py-2 font-semibold">
-                  Project
-                </th>
-                {STATUS_COLUMNS.map((status) => (
-                  <th key={status} scope="col" className="px-3 py-2 text-right font-semibold">
-                    {status}
-                  </th>
-                ))}
-                <th scope="col" className="px-3 py-2 text-right font-semibold">
-                  other
-                </th>
-                <th scope="col" className="px-3 py-2 text-right font-semibold">
-                  total
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {projects.map((project) => (
-                <tr key={project.project} className="border-b border-zinc-200 dark:border-zinc-800">
-                  <th scope="row" className="px-3 py-2 text-left font-medium">
+        <>
+          <ul className="flex flex-col divide-y divide-zinc-200 sm:hidden dark:divide-zinc-800">
+            {projects.map((project) => (
+              <li key={project.project} className="flex flex-col gap-2 py-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Link
+                    prefetch={false}
+                    href={listHref({ project: project.project })}
+                    className="inline-block py-1.5 font-medium break-all hover:underline"
+                  >
+                    {project.project}
+                  </Link>
+                  <Link
+                    prefetch={false}
+                    href={listHref({ project: project.project, status: ALL_STATUSES })}
+                    className="inline-block py-1.5 text-sm whitespace-nowrap text-zinc-600 underline-offset-2 hover:underline dark:text-zinc-400"
+                  >
+                    {project.total} {project.total === 1 ? "entry" : "entries"}
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-2 text-sm">
+                  {STATUS_COLUMNS.filter((status) => (project.counts[status] ?? 0) > 0).map(
+                    (status) => (
+                      <Link
+                        key={status}
+                        prefetch={false}
+                        href={listHref({ project: project.project, status })}
+                        className="rounded-full border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
+                      >
+                        {status} {project.counts[status]}
+                      </Link>
+                    ),
+                  )}
+                  {project.other > 0 && (
                     <Link
                       prefetch={false}
-                      href={listHref({ project: project.project })}
-                      className="hover:underline"
+                      href={listHref({ project: project.project, status: ALL_STATUSES })}
+                      className="rounded-full border border-zinc-300 px-3 py-1.5 dark:border-zinc-700"
                     >
-                      {project.project}
+                      other {project.other}
                     </Link>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
+            <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">Entries per project and status</caption>
+              <thead>
+                <tr className="border-b border-zinc-300 text-left dark:border-zinc-700">
+                  <th scope="col" className="px-3 py-2 font-semibold">
+                    Project
                   </th>
                   {STATUS_COLUMNS.map((status) => (
-                    <Count
-                      key={status}
-                      count={project.counts[status] ?? 0}
-                      href={listHref({ project: project.project, status })}
-                    />
+                    <th key={status} scope="col" className="px-3 py-2 text-right font-semibold">
+                      {status}
+                    </th>
                   ))}
-                  <Count
-                    count={project.other}
-                    href={listHref({ project: project.project, status: ALL_STATUSES })}
-                  />
-                  <Count
-                    count={project.total}
-                    href={listHref({ project: project.project, status: ALL_STATUSES })}
-                  />
+                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                    other
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right font-semibold">
+                    total
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {projects.map((project) => (
+                  <tr
+                    key={project.project}
+                    className="border-b border-zinc-200 dark:border-zinc-800"
+                  >
+                    <th scope="row" className="px-3 py-2 text-left font-medium">
+                      <Link
+                        prefetch={false}
+                        href={listHref({ project: project.project })}
+                        className="hover:underline"
+                      >
+                        {project.project}
+                      </Link>
+                    </th>
+                    {STATUS_COLUMNS.map((status) => (
+                      <Count
+                        key={status}
+                        count={project.counts[status] ?? 0}
+                        href={listHref({ project: project.project, status })}
+                      />
+                    ))}
+                    <Count
+                      count={project.other}
+                      href={listHref({ project: project.project, status: ALL_STATUSES })}
+                    />
+                    <Count
+                      count={project.total}
+                      href={listHref({ project: project.project, status: ALL_STATUSES })}
+                    />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <section aria-labelledby="attention">

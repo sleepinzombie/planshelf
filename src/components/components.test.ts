@@ -112,6 +112,19 @@ describe("Dashboard", () => {
     expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
   });
 
+  it("gives a phone a list of projects with only the statuses that have entries, in place of the table", () => {
+    const phone = out.slice(
+      out.indexOf('<ul class="flex flex-col divide-y'),
+      out.indexOf("<table"),
+    );
+
+    expect(phone).toContain("sm:hidden");
+    expect(out).toContain('class="hidden overflow-x-auto sm:block"');
+    expect(hasLink(phone, "/entries?project=alpha&amp;status=active", "active 1")).toBe(true);
+    expect(phone).not.toContain("status=archived");
+    expect(hasLink(phone, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+  });
+
   it("shows a dash, not a link, where a project has nothing in a status", () => {
     expect(out).not.toContain("status=archived");
     expect(out).toContain('aria-label="none"');
@@ -164,7 +177,7 @@ describe("EntryList", () => {
 
     expect(nothingHidden).toContain("Showing 1 of 1 entry.");
     expect(list({ project: "beta" })).toContain("Showing 2 of 5 entries.");
-    expect(list({ status: "done" })).not.toContain("hidden");
+    expect(list({ status: "done" })).not.toContain("finished or retired hidden");
   });
 
   it("shows every entry for the status all, without that note", () => {
@@ -172,7 +185,7 @@ describe("EntryList", () => {
 
     expect(out).toContain("Showing 5 of 5 entries.");
     expect(out).toContain("Plan B");
-    expect(out).not.toContain("hidden");
+    expect(out).not.toContain("finished or retired hidden");
   });
 
   it("links each title to its page, with the path encoded", () => {
@@ -189,7 +202,7 @@ describe("EntryList", () => {
   it("shows a type, kind, status and date for each entry, with the path under its title", () => {
     const out = list({ status: "all" });
 
-    expect(out).toContain('<div class="text-xs text-zinc-500">docs/alpha/notes.md</div>');
+    expect(out).toContain('text-zinc-500">docs/alpha/notes.md</div>');
     expect(out).toContain("doc, reference");
     expect(out).toContain("2026-01-09");
     expect(out).toContain(">current</span>");
@@ -305,6 +318,13 @@ describe("Nav", () => {
     expect(html(createElement(Nav, { login: "example-user" }))).toContain('href="/drift"');
   });
 
+  it("puts the links, the search and the account in an order that wraps on a phone", () => {
+    const out = html(createElement(Nav, { login: "example-user" }));
+
+    expect(out).toContain("flex-wrap");
+    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
+  });
+
   it("has a search form that sends the query to the search page", () => {
     const out = html(createElement(Nav, { login: "example-user" }));
 
@@ -394,6 +414,13 @@ describe("DocumentView", () => {
     expect(hasLink(out, "#user-content-deeper", "Deeper")).toBe(true);
     expect(out).not.toContain("Deepest</a>");
     expect(out).not.toMatch(/<a [^>]*href="#user-content-plan-b"/);
+  });
+
+  it("folds the table of contents away on a phone, so it does not push the document off the screen", () => {
+    const out = view();
+
+    expect(out).toMatch(/<details [^>]*lg:hidden[^>]*><summary[^>]*>On this page<\/summary>/);
+    expect(out).toMatch(/<nav [^>]*class="hidden [^"]*lg:block/);
   });
 
   it("shows no table of contents for a document with no headings to jump to", () => {

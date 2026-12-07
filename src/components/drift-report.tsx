@@ -59,7 +59,7 @@ export const DriftReport = ({
                   <Link
                     prefetch={false}
                     href={viewHref(item.path)}
-                    className="underline underline-offset-2"
+                    className="inline-block py-1 underline underline-offset-2 sm:py-0"
                   >
                     Open
                   </Link>
