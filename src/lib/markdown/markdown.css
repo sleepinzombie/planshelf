@@ -334,3 +334,30 @@
   text-decoration: underline dotted;
   cursor: not-allowed;
 }
+
+.markdown-body .markdown-diagram {
+  margin: 0 0 16px;
+}
+
+.markdown-body .markdown-diagram img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.markdown-body .markdown-diagram details {
+  margin-top: 8px;
+  font-size: 90%;
+}
+
+.markdown-body .markdown-diagram summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.markdown-body .markdown-diagram-note {
+  margin-top: -8px;
+  font-size: 90%;
+  color: var(--md-quote);
+}
