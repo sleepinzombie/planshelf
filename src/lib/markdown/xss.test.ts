@@ -109,7 +109,8 @@ const ALLOWED_PROPERTIES = new Set<string>([
     (list ?? []).map((item) => (Array.isArray(item) ? String(item[0]) : String(item))),
   ),
 ]);
-const ALLOWED_TAGS = new Set<string>(markdownSchema.tagNames ?? []);
+// The app's own element for a Mermaid diagram. It is not in the schema, so a file cannot make one.
+const ALLOWED_TAGS = new Set<string>([...(markdownSchema.tagNames ?? []), "mermaid-diagram"]);
 
 /**
  * Finds the protocol of a URL the way a browser does, which ignores tabs and line breaks anywhere
@@ -132,6 +133,14 @@ const elementProblems = (node: Element): string[] => {
   const at = `<${node.tagName}>`;
   if (!ALLOWED_TAGS.has(node.tagName)) {
     problems.push(`${at} is not an allowed element`);
+  }
+  if (
+    node.tagName === "mermaid-diagram" &&
+    (Object.keys(node.properties).length > 0 ||
+      node.children.length !== 1 ||
+      node.children[0]?.type !== "text")
+  ) {
+    problems.push(`${at} holds more than its source as text`);
   }
   for (const [name, value] of Object.entries(node.properties)) {
     if (!ALLOWED_PROPERTIES.has(name)) {
@@ -327,6 +336,12 @@ const VECTORS: string[] = [
   '<div class="fixed inset-0 z-50 bg-white">overlay</div>',
   "```ts\n<img src=x onerror=alert(1)>\n```",
   "```html\n<script>alert(1)</script>\n```",
+  '```mermaid\nflowchart LR\n  A["<img src=x onerror=alert(1)>"] --> B["<script>alert(1)</script>"]\n```',
+  '```mermaid\nflowchart LR\n  click A href "javascript:alert(1)"\n  A --> B\n```',
+  "```mermaid\n</code></pre><script>alert(1)</script>\n```",
+  '```mermaid\n%%{init: {"securityLevel": "loose"}}%%\nflowchart LR\n  A --> B\n```',
+  '<mermaid-diagram onclick="alert(1)">flowchart TD\n A --> B</mermaid-diagram>',
+  "<mermaid-diagram><img src=x onerror=alert(1)></mermaid-diagram>",
   '```sh\n<span class="hl hl-l-005cc5" style="position:fixed">x</span>\n```',
   '<a class="markdown-alert markdown-alert-note" href="#">x</a>',
   "<p align=center style=color:red>x</p>",
