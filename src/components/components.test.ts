@@ -14,13 +14,14 @@ import type { Catalog } from "@/lib/plans/catalog";
 import { readEntry, type Entry } from "@/lib/plans/entries";
 import { parseFilters } from "@/lib/plans/filters";
 
+import { AppFrame } from "./app-frame";
 import { Dashboard } from "./dashboard";
 import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
 import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
 import { HistoryList } from "./history-list";
-import { Nav } from "./nav";
+import { Sidebar } from "./sidebar";
 import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
 import { StatusBadge } from "./status-badge";
@@ -300,45 +301,49 @@ describe("RepositoryError", () => {
   });
 });
 
-describe("Nav", () => {
+describe("Sidebar", () => {
   it("links the pages, shows who is signed in and signs out with a POST form", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
     expect(out).toContain('href="/entries"');
     expect(out).toContain('href="/conventions"');
+    expect(out).toContain('href="/drift"');
     expect(out).toContain("example-user");
     expect(out).toMatch(
       /<form [^>]*action="\/auth\/logout"[^>]*method="post"|<form [^>]*method="post"[^>]*action="\/auth\/logout"/,
     );
   });
 
-  it("links the drift page", () => {
-    expect(html(createElement(Nav, { login: "example-user" }))).toContain('href="/drift"');
-  });
-
-  it("puts the links, the search and the account in an order that wraps on a phone", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
-
-    expect(out).toContain("flex-wrap");
-    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
-  });
-
-  it("has a search form that sends the query to the search page", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
+  it("has a search form that sends the query to the search page, sized for a finger on a phone", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
     expect(out).toMatch(/<form [^>]*action="\/search"/);
     expect(out).toContain('name="q"');
+    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
   });
 
   it("has a theme button that posts the next choice", () => {
-    const out = html(createElement(Nav, { login: "example-user", theme: "light" }));
+    const out = html(createElement(Sidebar, { login: "example-user", theme: "light" }));
 
     expect(out).toMatch(/<form [^>]*action="\/theme"/);
     expect(out).toContain('name="theme" value="dark"');
   });
 
   it("shows a login as text, never as markup", () => {
-    expect(html(createElement(Nav, { login: "<script>x</script>" }))).not.toContain("<script>");
+    expect(html(createElement(Sidebar, { login: "<script>x</script>" }))).not.toContain("<script>");
+  });
+});
+
+describe("AppFrame", () => {
+  it("puts the sidebar beside the page from the lg width and keeps it out of reach until opened on a phone", () => {
+    const props = { sidebar: "SIDEBAR", children: "PAGE" };
+    const out = html(createElement(AppFrame, props));
+
+    expect(out).toMatch(/<aside [^>]*id="sidebar"[^>]*class="[^"]*lg:sticky[^"]*max-lg:invisible/);
+    expect(out).toContain("SIDEBAR");
+    expect(out).toContain("PAGE");
+    expect(out).toMatch(/<button [^>]*aria-expanded="false"[^>]*aria-controls="sidebar"/);
+    expect(out).toContain('<nav aria-label="Breadcrumb"');
   });
 });
 
