@@ -8,12 +8,12 @@
 import { Suspense, type ReactElement } from "react";
 
 import { NavLink } from "@/components/nav-link";
+import { SearchLauncher } from "@/components/search-launcher";
 import { Skeleton } from "@/components/skeleton";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { listHref } from "@/lib/plans/filters";
 import { loadRepository } from "@/lib/plans/load";
 import { CONVENTIONS_HREF } from "@/lib/plans/routes";
-import { MAX_QUERY_LENGTH } from "@/lib/plans/search";
 import { summarise } from "@/lib/plans/summary";
 import type { ForcedTheme } from "@/lib/theme";
 
@@ -75,16 +75,7 @@ export const Sidebar = ({ login, theme }: { login: string; theme?: ForcedTheme }
       />
       <span className="text-base font-semibold tracking-tight">Planshelf</span>
     </div>
-    <form method="get" action="/search" role="search">
-      <input
-        type="search"
-        name="q"
-        maxLength={MAX_QUERY_LENGTH}
-        aria-label="Search titles and content"
-        placeholder="Search"
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base sm:text-sm"
-      />
-    </form>
+    <SearchLauncher />
     <nav aria-label="Main">
       <ul className="flex flex-col gap-0.5">
         <li>

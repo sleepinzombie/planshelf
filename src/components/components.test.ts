@@ -6,7 +6,23 @@
 
 import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The palette asks the router for navigation, which only exists inside a running app.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * A router that goes nowhere.
+   * @returns The router.
+   */
+  useRouter: () => ({
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    push: () => undefined,
+  }),
+}));
 
 import type { GitHubErrorKind } from "@/lib/github/client";
 import { NO_REPO } from "@/lib/markdown/context";
@@ -15,6 +31,7 @@ import { readEntry, type Entry } from "@/lib/plans/entries";
 import { parseFilters } from "@/lib/plans/filters";
 
 import { AppFrame } from "./app-frame";
+import { CommandPalette } from "./command-palette";
 import { Dashboard } from "./dashboard";
 import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
@@ -333,6 +350,13 @@ describe("Sidebar", () => {
     expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
   });
 
+  it("has a search field that works as a form without a script, and names the palette's shortcut", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    expect(out).toMatch(/<input[^>]*aria-keyshortcuts="Control\+K Meta\+K"/);
+    expect(out).not.toContain("⌘K");
+  });
+
   it("has a theme button that posts the next choice", () => {
     const out = html(createElement(Sidebar, { login: "example-user", theme: "light" }));
 
@@ -342,6 +366,25 @@ describe("Sidebar", () => {
 
   it("shows a login as text, never as markup", () => {
     expect(html(createElement(Sidebar, { login: "<script>x</script>" }))).not.toContain("<script>");
+  });
+});
+
+describe("CommandPalette", () => {
+  const out = html(createElement(CommandPalette));
+
+  it("is a closed modal dialog with a labelled search box and a list of the pages", () => {
+    expect(out).toMatch(/<dialog [^>]*aria-label="Command palette"/);
+    expect(out).not.toMatch(/<dialog [^>]*\bopen\b/);
+    expect(out).toMatch(/<input[^>]*role="combobox"[^>]*aria-label="Search plans and docs"/);
+    for (const [label, href] of [
+      ["Dashboard", "/"],
+      ["Conventions", "/conventions"],
+      ["Drift", "/drift"],
+    ]) {
+      expect(out).toContain(`>${label}</span>`);
+      expect(href).toBeTruthy();
+    }
+    expect(out).not.toContain("See all results");
   });
 });
 
