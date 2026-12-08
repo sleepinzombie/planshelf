@@ -31,6 +31,7 @@ const Conventions = async () => {
     <DocumentView
       title="Conventions"
       entry={null}
+      path={README_PATH}
       text={result.text}
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}

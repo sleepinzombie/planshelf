@@ -50,6 +50,7 @@ const Version = async ({ params, searchParams }: PageProps<"/version/[...path]">
     <DocumentView
       title={isReadme ? "Conventions" : (result.versionEntry?.title ?? path)}
       entry={result.versionEntry}
+      path={path}
       text={result.text}
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.commit.sha, path)}
