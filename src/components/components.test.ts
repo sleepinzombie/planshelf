@@ -4,7 +4,7 @@
  * file, such as a title, is shown as text and never as markup.
  */
 
-import { createElement, type ReactElement } from "react";
+import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -22,6 +22,7 @@ import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
 import { HistoryList } from "./history-list";
 import { Sidebar } from "./sidebar";
+import { Skeleton, SkeletonStatus } from "./skeleton";
 import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
 import { StatusBadge } from "./status-badge";
@@ -365,6 +366,24 @@ describe("AppFrame", () => {
 const repoGithubUrl = (path: string): string =>
   `https://github.com/example-owner/example-plans/blob/abc/${path}`;
 
+describe("Skeleton", () => {
+  it("hides its shapes from a screen reader, which hears the wrapper's message", () => {
+    const shapes = createElement(
+      Fragment,
+      null,
+      createElement(Skeleton, { className: "h-4 w-full" }),
+      createElement(Skeleton, { className: "h-24", variant: "card" }),
+    );
+    const props = { label: "Reading the document...", children: shapes };
+    const out = html(createElement(SkeletonStatus, props));
+
+    expect(out).toContain('role="status"');
+    expect(out).toContain('<span class="sr-only">Reading the document...</span>');
+    expect(out.match(/aria-hidden="true"/g)).toHaveLength(2);
+    expect(out).toContain("rounded-2xl border border-line bg-surface h-24");
+  });
+});
+
 describe("DocumentView", () => {
   const doc = entry(
     "plans/alpha/2026-01-02-b.md",
@@ -395,6 +414,7 @@ describe("DocumentView", () => {
       createElement(DocumentView, {
         title: doc.title,
         entry: doc,
+        path: doc.path,
         text,
         titles,
         githubUrl,
@@ -409,6 +429,7 @@ describe("DocumentView", () => {
     expect(out).toContain("<h1");
     expect(out).toContain("Plan B: the second");
     expect(out).toContain(">active</span>");
+    expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
     expect(out).toContain("2026-01-02");
     expect(out).toContain("2026-01-05");
     expect(out).toContain("example/one, example/two");
@@ -445,6 +466,22 @@ describe("DocumentView", () => {
 
   it("shows no table of contents for a document with no headings to jump to", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
+  });
+
+  it("has tabs for the document's other pages, and marks Read as the current one", () => {
+    const out = view({ historyHref: "/history/plans/alpha/2026-01-02-b.md" });
+
+    expect(out).toContain('aria-label="This document"');
+    expect(out).toMatch(/<span aria-current="page"[^>]*>Read<\/span>/);
+    expect(hasLink(out, "/history/plans/alpha/2026-01-02-b.md", "History")).toBe(true);
+  });
+
+  it("does not claim an earlier version is the one being read", () => {
+    const out = view({ banner: "BANNER", historyHref: "/history/x.md" });
+
+    expect(out).not.toContain('aria-current="page"');
+    expect(out).toContain("BANNER");
+    expect(hasLink(out, "/history/x.md", "History")).toBe(true);
   });
 
   it("shows the Conventions page without a header of fields", () => {
@@ -504,6 +541,32 @@ describe("DocumentView", () => {
     });
 
     expect(out).not.toMatch(/<script|onerror/i);
+  });
+});
+
+describe("code blocks in a document", () => {
+  const code = html(
+    createElement(DocumentView, {
+      title: "T",
+      entry: null,
+      path: "README.md",
+      text: "# T\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n",
+      titles: new Map(),
+      githubUrl: "https://github.com/example-owner/example-plans/blob/abc/README.md",
+      context: NO_REPO,
+    }),
+  );
+
+  it("puts each fenced block under a header that names its language", () => {
+    expect(code).toMatch(/<div class="markdown-code-header"><small>ts<\/small>/);
+    expect(code).toMatch(/<div class="markdown-code-header"><small><\/small>/);
+    expect(code.match(/class="markdown-code"/g)).toHaveLength(2);
+  });
+
+  it("leaves the code exactly as it was written, and shows no copy button until a script runs", () => {
+    expect(code).toContain("const");
+    expect(code).toContain("plain");
+    expect(code).not.toContain("<button");
   });
 });
 

@@ -36,6 +36,7 @@ const View = async ({ params }: PageProps<"/view/[...path]">) => {
     <DocumentView
       title={result.entry?.title ?? path}
       entry={result.entry}
+      path={path}
       text={result.text}
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}

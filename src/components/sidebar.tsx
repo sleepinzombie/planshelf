@@ -8,6 +8,7 @@
 import { Suspense, type ReactElement } from "react";
 
 import { NavLink } from "@/components/nav-link";
+import { Skeleton } from "@/components/skeleton";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { listHref } from "@/lib/plans/filters";
 import { loadRepository } from "@/lib/plans/load";
@@ -50,7 +51,7 @@ const ProjectList = async (): Promise<ReactElement | null> => {
 const ProjectsPlaceholder = (): ReactElement => (
   <div role="status" aria-label="Reading the projects" className="flex flex-col gap-2 px-2.5">
     {[0, 1, 2].map((bar) => (
-      <div key={bar} className="h-5 animate-pulse rounded-md bg-raised" />
+      <Skeleton key={bar} className="h-5" />
     ))}
   </div>
 );
