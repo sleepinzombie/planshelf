@@ -8,7 +8,7 @@
  * which matters for an SVG opened on its own.
  */
 
-import type { GitHubErrorKind } from "@/lib/github/client";
+import { STATUS_FOR } from "@/lib/github/http-status";
 import { loadImage } from "@/lib/plans/image";
 import { parseFilePath } from "@/lib/plans/routes";
 import { MEDIA_POLICY } from "@/lib/security/csp";
@@ -19,17 +19,6 @@ const HEADERS = {
   "Cache-Control": "private, no-store",
   "Content-Security-Policy": MEDIA_POLICY,
   "X-Content-Type-Options": "nosniff",
-};
-
-// GitHub's failures, as the status the browser is told. Anything that is not the user's own
-// problem is a 502, because the failure is GitHub's.
-const STATUS_FOR: Record<GitHubErrorKind, number> = {
-  unauthorized: 401,
-  forbidden: 403,
-  "not-found": 404,
-  "rate-limited": 429,
-  unavailable: 502,
-  invalid: 502,
 };
 
 /**
