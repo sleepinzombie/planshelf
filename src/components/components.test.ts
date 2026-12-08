@@ -95,6 +95,20 @@ const catalog: Catalog = {
   hasIndex: true,
 };
 
+/**
+ * Checks that a project's card has a status pill: a link to an address that has a dot, the status
+ * and its count.
+ * @param out - The HTML.
+ * @param href - The address, as it is written in the HTML.
+ * @param status - The status.
+ * @param count - How many entries have it.
+ * @returns Whether the pill is there.
+ */
+const hasPill = (out: string, href: string, status: string, count: number): boolean =>
+  new RegExp(
+    `<a [^>]*href="${escapeRegExp(href)}"[^>]*><span aria-hidden="true" class="[^"]*"></span>${status} <b class="[^"]*">${count}</b></a>`,
+  ).test(out);
+
 describe("Dashboard", () => {
   const out = html(createElement(Dashboard, { catalog }));
 
@@ -104,31 +118,27 @@ describe("Dashboard", () => {
   });
 
   it("counts each project by status, with a link to exactly those entries", () => {
-    expect(hasLink(out, "/entries?project=alpha&amp;status=active", "1")).toBe(true);
-    expect(hasLink(out, "/entries?project=alpha&amp;status=current", "1")).toBe(true);
-    expect(hasLink(out, "/entries?project=beta&amp;status=draft", "1")).toBe(true);
+    expect(hasPill(out, "/entries?project=alpha&amp;status=active", "active", 1)).toBe(true);
+    expect(hasPill(out, "/entries?project=alpha&amp;status=current", "current", 1)).toBe(true);
+    expect(hasPill(out, "/entries?project=beta&amp;status=draft", "draft", 1)).toBe(true);
     // The total and the entries with a status that does not fit include finished and retired ones.
-    expect(hasLink(out, "/entries?project=alpha&amp;status=all", "3")).toBe(true);
-    expect(hasLink(out, "/entries?project=beta&amp;status=all", "2")).toBe(true);
+    expect(hasLink(out, "/entries?project=alpha&amp;status=all", "3 entries")).toBe(true);
+    expect(hasLink(out, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+    expect(hasPill(out, "/entries?project=beta&amp;status=all", "other", 1)).toBe(true);
     expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
   });
 
-  it("gives a phone a list of projects with only the statuses that have entries, in place of the table", () => {
-    const phone = out.slice(
-      out.indexOf('<ul class="flex flex-col divide-y'),
-      out.indexOf("<table"),
-    );
-
-    expect(phone).toContain("sm:hidden");
-    expect(out).toContain('class="hidden overflow-x-auto sm:block"');
-    expect(hasLink(phone, "/entries?project=alpha&amp;status=active", "active 1")).toBe(true);
-    expect(phone).not.toContain("status=archived");
-    expect(hasLink(phone, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+  it("shows headline numbers that link to the entries they count", () => {
+    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=active"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=draft"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/entries\?type=doc&amp;status=current"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/drift"[^>]*><span[^>]*text-warn[^>]*>2<\/span>/);
   });
 
-  it("shows a dash, not a link, where a project has nothing in a status", () => {
+  it("draws each project's spread over the statuses as a bar, and links a status only when it has entries", () => {
+    expect(out.match(/<svg [^>]*viewBox="0 0 100 8"/g)).toHaveLength(2);
     expect(out).not.toContain("status=archived");
-    expect(out).toContain('aria-label="none"');
+    expect(out).not.toContain("style=");
   });
 
   it("lists what needs attention", () => {
