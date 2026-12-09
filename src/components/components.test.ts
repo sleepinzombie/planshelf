@@ -225,13 +225,22 @@ describe("EntryList", () => {
       }),
     );
 
-    expect(hasLink(out, "/view/docs/alpha/a%20b%23c.md", "Odd name")).toBe(true);
+    expect(out).toMatch(/<a [^>]*href="\/view\/docs\/alpha\/a%20b%23c\.md"[^>]*>.*Odd name/);
+  });
+
+  it("shows each filter that is set as a chip that removes only that filter", () => {
+    const out = list({ project: "alpha", type: "plan" });
+
+    expect(out).toContain('aria-label="Filters that are set"');
+    expect(out).toMatch(/<a [^>]*href="\/entries\?type=plan"[^>]*>Project: alpha/);
+    expect(out).toMatch(/<a [^>]*href="\/entries\?project=alpha"[^>]*>Type: plan/);
+    expect(list()).not.toContain("Filters that are set");
   });
 
   it("shows a type, kind, status and date for each entry, with the path under its title", () => {
     const out = list({ status: "all" });
 
-    expect(out).toContain('text-zinc-500">docs/alpha/notes.md</div>');
+    expect(out).toContain('text-muted">docs/alpha/notes.md</span>');
     expect(out).toContain("doc, reference");
     expect(out).toContain("2026-01-09");
     expect(out).toContain(">current</span>");
@@ -759,6 +768,48 @@ describe("the history pages", () => {
     expect(out).toContain("removed: ");
     expect(out).not.toContain("<script>");
     expect(out).toContain("&lt;script&gt;old()");
+  });
+
+  it("lets the reader switch between the unified and the side by side layout, with each choice a link", () => {
+    const rows = [
+      { type: "same" as const, text: "kept", oldNo: 1, newNo: 1 },
+      { type: "remove" as const, text: "old", oldNo: 2, newNo: null },
+      { type: "add" as const, text: "new", oldNo: null, newNo: 2 },
+    ];
+    const base = {
+      title: "T",
+      path: "plans/p/a.md",
+      from: commits[1]!,
+      to: commits[0]!,
+      rows,
+      added: 1,
+      removed: 1,
+    };
+    const unified = html(createElement(DiffView, base));
+    const split = html(createElement(DiffView, { ...base, layout: "split" }));
+
+    expect(unified).toMatch(/<a [^>]*aria-current="true"[^>]*>unified<\/a>/);
+    expect(unified).toContain(
+      `href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}&amp;layout=split"`,
+    );
+    expect(split).toMatch(/<a [^>]*aria-current="true"[^>]*>split<\/a>/);
+    // Side by side, the removed and the added line share one row.
+    expect(split.match(/<tr[ >]/g)).toHaveLength(2);
+    expect(unified.match(/<tr[ >]/g)).toHaveLength(3);
+  });
+
+  it("shows the versions of a file as a timeline, with the newest marked current", () => {
+    const out = html(
+      createElement(HistoryList, {
+        title: "T",
+        path: "plans/p/a.md",
+        commits,
+        currentHref: "/x",
+      }),
+    );
+
+    expect(out.match(/>current<\/span>/g)).toHaveLength(1);
+    expect(out).toContain("View this version");
   });
 
   it("says when versions are identical or too large to compare", () => {

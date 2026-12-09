@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { MAX_DIFF_LINES, diffLines, withContext } from "./diff";
+import { MAX_DIFF_LINES, diffLines, splitRows, withContext } from "./diff";
 
 /**
  * Summarises a comparison as one short text per line.
@@ -92,5 +92,60 @@ describe("withContext", () => {
   it("shows everything when the changes are close together, and nothing when there are none", () => {
     expect(withContext(lines, 100).some((row) => row.type === "gap")).toBe(false);
     expect(withContext(diffLines("a\nb\n", "a\nb\n")!, 3)).toEqual([{ type: "gap", skipped: 2 }]);
+  });
+});
+
+describe("splitRows", () => {
+  /**
+   * Builds a line of the comparison.
+   * @param type - Whether it is kept, added or removed.
+   * @param text - The line.
+   * @param oldNo - Its number in the old version.
+   * @param newNo - Its number in the new version.
+   * @returns The line.
+   */
+  const line = (
+    type: "same" | "add" | "remove",
+    text: string,
+    oldNo: number | null,
+    newNo: number | null,
+  ) => ({
+    type,
+    text,
+    oldNo,
+    newNo,
+  });
+
+  it("sets a run of removed lines beside the run of added lines that follows it", () => {
+    const rows = splitRows([
+      line("same", "a", 1, 1),
+      line("remove", "b", 2, null),
+      line("remove", "c", 3, null),
+      line("add", "B", null, 2),
+      line("same", "d", 4, 3),
+    ]);
+
+    expect(
+      rows.map((row) => (row.type === "pair" ? [row.left?.text, row.right?.text] : "gap")),
+    ).toEqual([
+      ["a", "a"],
+      ["b", "B"],
+      ["c", undefined],
+      ["d", "d"],
+    ]);
+  });
+
+  it("puts lines that were only added or only removed on their own side, and keeps gaps in place", () => {
+    const rows = splitRows([
+      { type: "gap", skipped: 2 },
+      line("add", "x", null, 1),
+      line("same", "y", 1, 2),
+      line("remove", "z", 2, null),
+    ]);
+
+    expect(rows[0]).toEqual({ type: "gap", skipped: 2 });
+    expect(rows[1]).toMatchObject({ left: null, right: { text: "x" } });
+    expect(rows[3]).toMatchObject({ left: { text: "z" }, right: null });
+    expect(rows).toHaveLength(4);
   });
 });

@@ -6,6 +6,8 @@
  * try again. Failures of GitHub are handled by the pages themselves, with a message of their own.
  */
 
+import { BUTTON } from "@/components/form-styles";
+
 /**
  * Renders the fallback for an unexpected error.
  * @param props - Props from Next.js.
@@ -14,16 +16,10 @@
  * @returns The fallback.
  */
 const AppError = ({ retry }: { error: unknown; retry: () => void }) => (
-  <section role="alert" className="rounded-md border border-red-300 p-6 dark:border-red-900">
-    <h1 className="text-xl font-semibold">Something went wrong</h1>
-    <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-      The page could not be shown. Trying again often helps.
-    </p>
-    <button
-      type="button"
-      onClick={() => retry()}
-      className="mt-4 rounded-md border px-4 py-2 text-sm"
-    >
+  <section role="alert" className="rounded-2xl border border-bad/40 bg-bad/5 p-6">
+    <h1 className="text-xl font-semibold tracking-tight">Something went wrong</h1>
+    <p className="mt-2 text-muted">The page could not be shown. Trying again often helps.</p>
+    <button type="button" onClick={() => retry()} className={`${BUTTON} mt-4`}>
       Try again
     </button>
   </section>
