@@ -108,7 +108,7 @@ export const AppFrame = ({
         {sidebar}
       </aside>
       <div inert={open} className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-background/75 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-background/75 px-4 backdrop-blur sm:px-6 lg:px-10">
           <button
             ref={button}
             type="button"
@@ -132,9 +132,7 @@ export const AppFrame = ({
           </button>
           <Breadcrumbs />
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          {children}
-        </main>
+        <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>
       </div>
     </div>
   );

@@ -43,6 +43,7 @@ const Compare = async ({ params, searchParams }: PageProps<"/compare/[...path]">
       rows={result.rows}
       added={result.added}
       removed={result.removed}
+      layout={query.layout === "split" ? "split" : "unified"}
     />
   );
 };

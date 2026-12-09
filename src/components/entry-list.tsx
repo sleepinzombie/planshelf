@@ -10,16 +10,39 @@ import {
   ALL_STATUSES,
   applyFilters,
   hasKnownStatus,
+  listHref,
   sortForList,
   type Filters,
 } from "@/lib/plans/filters";
 import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, type Entry } from "@/lib/plans/entries";
 import { viewHref } from "@/lib/plans/routes";
 
+import { CARD } from "./card-styles";
+import { BUTTON, BUTTON_PRIMARY } from "./form-styles";
+import { PageHeader } from "./page-header";
+import { SelectField } from "./select-field";
 import { StatusBadge } from "./status-badge";
 
-const SELECT =
-  "rounded-md border border-zinc-300 bg-transparent px-2 py-2 text-base sm:py-1 sm:text-sm dark:border-zinc-700";
+/**
+ * Describes the filters that are set, each with the address of the list without it, so a chip
+ * removes exactly one filter. The default status filter is not a chip, since it is not a choice.
+ * @param filters - The filters from the query string.
+ * @returns The chips, in the order of the form.
+ */
+const activeFilters = (filters: Filters): { label: string; without: string }[] =>
+  (
+    [
+      ["Project", "project"],
+      ["Type", "type"],
+      ["Status", "status"],
+      ["Kind", "kind"],
+    ] as const
+  )
+    .filter(([, name]) => filters[name] !== "")
+    .map(([label, name]) => ({
+      label: `${label}: ${filters[name] === ALL_STATUSES ? "all" : filters[name]}`,
+      without: listHref({ ...filters, [name]: "" }),
+    }));
 
 /**
  * One labelled drop-down of the filter form.
@@ -42,14 +65,14 @@ const Filter = ({
   options: readonly { value: string; text: string }[];
 }): ReactElement => (
   <label className="flex flex-col gap-1 text-sm">
-    <span className="font-medium">{label}</span>
-    <select name={name} defaultValue={value} className={SELECT}>
+    <span className="font-medium text-muted">{label}</span>
+    <SelectField name={name} defaultValue={value}>
       {options.map((option) => (
         <option key={option.value} value={option.value}>
           {option.text}
         </option>
       ))}
-    </select>
+    </SelectField>
   </label>
 );
 
@@ -82,13 +105,14 @@ export const EntryList = ({
   const unusual = [...new Set(entries.map((entry) => entry.status))]
     .filter((status) => status !== "" && !known.has(status))
     .sort();
-  // The table's scroll box is `relative` so the visually hidden text in its cells is clipped with
-  // it. Without that, such text is placed against the page and widens it on a phone.
+  const chips = activeFilters(filters);
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">List</h1>
+      <PageHeader title="List">
+        Every plan and doc, narrowed by the filters. Each filtered view has its own address.
+      </PageHeader>
 
-      <form method="get" action="/entries" className="flex flex-wrap items-end gap-4">
+      <form method="get" action="/entries" className={`${CARD} flex flex-wrap items-end gap-4`}>
         <Filter
           name="project"
           label="Project"
@@ -130,82 +154,70 @@ export const EntryList = ({
             ...DOC_KINDS.map((kind) => ({ value: kind, text: kind })),
           ]}
         />
-        <button type="submit" className="rounded-md border px-4 py-2 text-sm sm:py-1.5">
+        <button type="submit" className={BUTTON_PRIMARY}>
           Apply
         </button>
-        <Link
-          prefetch={false}
-          href="/entries"
-          className="py-2 text-sm underline-offset-2 hover:underline sm:py-1.5"
-        >
+        <Link prefetch={false} href="/entries" className={BUTTON}>
           Reset
         </Link>
       </form>
 
-      <p className="text-sm text-zinc-600 dark:text-zinc-400" role="status">
-        Showing {shown.length} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
-        {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
-      </p>
+      <div className="flex flex-col gap-3">
+        {chips.length > 0 && (
+          <ul aria-label="Filters that are set" className="flex flex-wrap gap-2">
+            {chips.map((chip) => (
+              <li key={chip.label}>
+                <Link
+                  prefetch={false}
+                  href={chip.without}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
+                >
+                  {chip.label}
+                  <span aria-hidden="true">×</span>
+                  <span className="sr-only"> (remove this filter)</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-sm text-muted" role="status">
+          Showing {shown.length} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
+          {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
+        </p>
+      </div>
 
       {shown.length === 0 ? (
-        <p>Nothing matches these filters.</p>
+        <p className={`${CARD} text-muted`}>Nothing matches these filters.</p>
       ) : (
-        <div className="relative overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">Plans and docs</caption>
-            <thead>
-              <tr className="border-b border-zinc-300 text-left dark:border-zinc-700">
-                <th scope="col" className="px-3 py-2 font-semibold">
-                  Title
-                </th>
-                <th scope="col" className="hidden px-3 py-2 font-semibold sm:table-cell">
-                  Project
-                </th>
-                <th scope="col" className="hidden px-3 py-2 font-semibold sm:table-cell">
-                  Type
-                </th>
-                <th scope="col" className="px-3 py-2 font-semibold">
-                  Status
-                </th>
-                <th scope="col" className="px-3 py-2 font-semibold">
-                  Date
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((entry) => (
-                <tr key={entry.path} className="border-b border-zinc-200 dark:border-zinc-800">
-                  <td className="px-3 py-2">
-                    <Link
-                      prefetch={false}
-                      href={viewHref(entry.path)}
-                      className="font-medium underline-offset-2 hover:underline"
-                    >
-                      {entry.title}
-                    </Link>
-                    <div className="text-xs break-all text-zinc-500">{entry.path}</div>
-                    <div className="text-xs text-zinc-500 sm:hidden">
-                      {entry.type === "plan" ? "plan" : `doc${entry.kind ? `, ${entry.kind}` : ""}`}
-                    </div>
-                  </td>
-                  <td className="hidden px-3 py-2 sm:table-cell">{entry.project}</td>
-                  <td className="hidden px-3 py-2 sm:table-cell">
+        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+          {shown.map((entry) => (
+            <li key={entry.path}>
+              <Link
+                prefetch={false}
+                href={viewHref(entry.path)}
+                className="flex flex-col gap-1.5 px-4 py-3.5 transition-colors hover:bg-raised sm:flex-row sm:items-center sm:gap-4"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="font-medium break-words">{entry.title}</span>
+                  <span className="text-xs break-all text-muted">{entry.path}</span>
+                </span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:shrink-0">
+                  <span>
+                    {entry.project} ·{" "}
                     {entry.type === "plan" ? "plan" : `doc${entry.kind ? `, ${entry.kind}` : ""}`}
-                  </td>
-                  <td className="px-3 py-2">
-                    <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  </span>
+                  <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
+                  <span className="whitespace-nowrap tabular-nums">
                     {entry.type === "plan" ? entry.created : entry.updated}
                     <span className="sr-only">
                       {entry.type === "plan" ? " (started)" : " (updated)"}
                     </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

@@ -66,7 +66,7 @@ export const DocumentView = ({
         readingCurrent={banner === undefined}
       />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="min-w-0 max-w-[72ch]">{content}</div>
+        <div className="min-w-0">{content}</div>
         <div className="order-first lg:order-none">
           <TableOfContents headings={headings} />
         </div>

@@ -19,6 +19,52 @@ export type DiffLine = {
 /** A line of the comparison, or a stretch of unchanged lines that is left out. */
 export type DiffRow = DiffLine | { type: "gap"; skipped: number };
 
+/** A row of the side by side view: an old line and a new one, either of which may be missing. */
+export type SplitRow =
+  | { type: "gap"; skipped: number }
+  | { type: "pair"; left: DiffLine | null; right: DiffLine | null };
+
+/**
+ * Lays the comparison out side by side. A run of removed lines is set beside the run of added
+ * lines that follows it, so a changed line shows next to what it replaced, and any lines left over
+ * are shown on their own side.
+ * @param rows - The rows of the unified view.
+ * @returns The rows of the side by side view, in the same order.
+ * @example
+ * splitRows(rows).filter((row) => row.type === "pair").length;
+ */
+export const splitRows = (rows: readonly DiffRow[]): SplitRow[] => {
+  const out: SplitRow[] = [];
+  let index = 0;
+  while (index < rows.length) {
+    const row = rows[index] as DiffRow;
+    if (row.type === "gap") {
+      out.push(row);
+      index += 1;
+    } else if (row.type === "same") {
+      out.push({ type: "pair", left: row, right: row });
+      index += 1;
+    } else {
+      const removed: DiffLine[] = [];
+      const added: DiffLine[] = [];
+      for (; index < rows.length; index += 1) {
+        const next = rows[index] as DiffRow;
+        if (next.type === "remove" && added.length === 0) {
+          removed.push(next);
+        } else if (next.type === "add") {
+          added.push(next);
+        } else {
+          break;
+        }
+      }
+      for (let n = 0; n < Math.max(removed.length, added.length); n += 1) {
+        out.push({ type: "pair", left: removed[n] ?? null, right: added[n] ?? null });
+      }
+    }
+  }
+  return out;
+};
+
 /** The most lines either version may have. */
 export const MAX_DIFF_LINES = 5000;
 // The table the comparison fills has one cell for each pair of lines that differ, so this bounds

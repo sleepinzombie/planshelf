@@ -5,8 +5,10 @@
 
 import type { ReactElement } from "react";
 
-import type { GitHubErrorKind } from "@/lib/github/client";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
+import type { GitHubErrorKind } from "@/lib/github/client";
+
+import { BUTTON } from "./form-styles";
 
 const MESSAGES: Record<GitHubErrorKind, { title: string; detail: string }> = {
   unauthorized: {
@@ -47,12 +49,12 @@ const MESSAGES: Record<GitHubErrorKind, { title: string; detail: string }> = {
 export const RepositoryError = ({ kind }: { kind: GitHubErrorKind }): ReactElement => {
   const message = MESSAGES[kind];
   return (
-    <section role="alert" className="rounded-md border border-red-300 p-6 dark:border-red-900">
-      <h1 className="text-xl font-semibold">{message.title}</h1>
-      <p className="mt-2 text-zinc-600 dark:text-zinc-400">{message.detail}</p>
+    <section role="alert" className="rounded-2xl border border-bad/40 bg-bad/5 p-6">
+      <h1 className="text-xl font-semibold tracking-tight">{message.title}</h1>
+      <p className="mt-2 text-muted">{message.detail}</p>
       {kind === "unauthorized" && (
         // A plain link rather than next/link, so nothing prefetches the sign-in route.
-        <a href={SIGN_IN_PATH} className="mt-4 inline-block rounded-md border px-4 py-2 text-sm">
+        <a href={SIGN_IN_PATH} className={`${BUTTON} mt-4 inline-block`}>
           Sign in again
         </a>
       )}

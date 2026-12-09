@@ -21,8 +21,8 @@ const Conventions = async () => {
   if (result.status === "not-found") {
     return (
       <section>
-        <h1 className="text-2xl font-semibold tracking-tight">Conventions</h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">The repository has no README.md.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Conventions</h1>
+        <p className="mt-2 text-muted">The repository has no README.md.</p>
       </section>
     );
   }
