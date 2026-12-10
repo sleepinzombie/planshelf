@@ -6,16 +6,16 @@
 import type { ReactElement } from "react";
 
 const COLOURS: Record<string, string> = {
-  active: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-  draft: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  done: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
-  abandoned: "bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-400",
-  current: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  outdated: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  archived: "bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-400",
+  active: "bg-ok/15 text-ok",
+  draft: "bg-raised text-muted",
+  done: "bg-info/15 text-info",
+  abandoned: "bg-raised text-muted",
+  current: "bg-ok/15 text-ok",
+  outdated: "bg-warn/15 text-warn",
+  archived: "bg-raised text-muted",
 };
 
-const UNKNOWN = "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300";
+const UNKNOWN = "bg-bad/15 text-bad";
 
 /**
  * Renders a status as a badge. A status the repository does not use, or none at all, is red, so

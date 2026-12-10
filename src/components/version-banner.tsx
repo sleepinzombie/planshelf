@@ -36,7 +36,7 @@ export const VersionBanner = ({
   return (
     <aside
       role="note"
-      className="flex flex-col gap-1 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm dark:border-amber-700 dark:bg-amber-950/40"
+      className="flex flex-col gap-1 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm"
     >
       <p className="font-medium">
         {isCurrent ? "This is the current version." : "This is an earlier version."}
@@ -50,14 +50,14 @@ export const VersionBanner = ({
             <Link
               prefetch={false}
               href={currentHref}
-              className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
+              className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
             >
               Current version
             </Link>
             <Link
               prefetch={false}
               href={compareHref(path, commit.sha, current.sha)}
-              className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
+              className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
             >
               Compare with the current version
             </Link>
@@ -66,7 +66,7 @@ export const VersionBanner = ({
         <Link
           prefetch={false}
           href={historyHref(path)}
-          className="inline-block py-1.5 underline underline-offset-2 sm:py-0"
+          className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
         >
           History
         </Link>

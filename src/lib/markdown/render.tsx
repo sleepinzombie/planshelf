@@ -11,6 +11,7 @@ import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { ReactElement, ReactNode } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 
+import { CodeBlock } from "@/components/code-block";
 import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { stripFrontMatter } from "@/lib/plans/front-matter";
 
@@ -49,8 +50,9 @@ const convert = (
         // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
         // Content Security Policy does not allow.
         tableCellAlignToStyle: false,
-        // The only element the app adds that is more than HTML: a diagram, drawn in the browser.
-        components: { [MERMAID_TAG]: MermaidDiagram },
+        // A diagram is the only element the app adds that is more than HTML. It is drawn in the
+        // browser. A code block gets a header with its language and a button that copies it.
+        components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock },
       }),
       headings: headingsOf(tree),
     };

@@ -5,6 +5,9 @@
 
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
+
+import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
 import "./globals.css";
 
 // Every route renders on request. Nothing is generated at build time or cached by the CDN,
@@ -32,10 +35,14 @@ export const metadata: Metadata = {
  * Wraps every page in the document shell with the app's fonts applied.
  * @param props - Layout props from Next.js.
  * @param props.children - The page or nested layout to render.
- * @returns The `html` and `body` elements around the page.
+ * @returns The `html` and `body` elements around the page, with the stored colour scheme applied.
  */
-const RootLayout = ({ children }: LayoutProps<"/">) => (
-  <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+const RootLayout = async ({ children }: LayoutProps<"/">) => (
+  <html
+    lang="en"
+    data-theme={forcedTheme((await cookies()).get(THEME_COOKIE)?.value)}
+    className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+  >
     <body className="min-h-full flex flex-col">{children}</body>
   </html>
 );

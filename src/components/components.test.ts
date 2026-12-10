@@ -4,9 +4,25 @@
  * file, such as a title, is shown as text and never as markup.
  */
 
-import { createElement, type ReactElement } from "react";
+import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The palette asks the router for navigation, which only exists inside a running app.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * A router that goes nowhere.
+   * @returns The router.
+   */
+  useRouter: () => ({
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    push: () => undefined,
+  }),
+}));
 
 import type { GitHubErrorKind } from "@/lib/github/client";
 import { NO_REPO } from "@/lib/markdown/context";
@@ -14,13 +30,16 @@ import type { Catalog } from "@/lib/plans/catalog";
 import { readEntry, type Entry } from "@/lib/plans/entries";
 import { parseFilters } from "@/lib/plans/filters";
 
+import { AppFrame } from "./app-frame";
+import { CommandPalette } from "./command-palette";
 import { Dashboard } from "./dashboard";
 import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
 import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
 import { HistoryList } from "./history-list";
-import { Nav } from "./nav";
+import { Sidebar } from "./sidebar";
+import { Skeleton, SkeletonStatus } from "./skeleton";
 import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
 import { StatusBadge } from "./status-badge";
@@ -94,6 +113,20 @@ const catalog: Catalog = {
   hasIndex: true,
 };
 
+/**
+ * Checks that a project's card has a status pill: a link to an address that has a dot, the status
+ * and its count.
+ * @param out - The HTML.
+ * @param href - The address, as it is written in the HTML.
+ * @param status - The status.
+ * @param count - How many entries have it.
+ * @returns Whether the pill is there.
+ */
+const hasPill = (out: string, href: string, status: string, count: number): boolean =>
+  new RegExp(
+    `<a [^>]*href="${escapeRegExp(href)}"[^>]*><span aria-hidden="true" class="[^"]*"></span>${status} <b class="[^"]*">${count}</b></a>`,
+  ).test(out);
+
 describe("Dashboard", () => {
   const out = html(createElement(Dashboard, { catalog }));
 
@@ -103,31 +136,27 @@ describe("Dashboard", () => {
   });
 
   it("counts each project by status, with a link to exactly those entries", () => {
-    expect(hasLink(out, "/entries?project=alpha&amp;status=active", "1")).toBe(true);
-    expect(hasLink(out, "/entries?project=alpha&amp;status=current", "1")).toBe(true);
-    expect(hasLink(out, "/entries?project=beta&amp;status=draft", "1")).toBe(true);
+    expect(hasPill(out, "/entries?project=alpha&amp;status=active", "active", 1)).toBe(true);
+    expect(hasPill(out, "/entries?project=alpha&amp;status=current", "current", 1)).toBe(true);
+    expect(hasPill(out, "/entries?project=beta&amp;status=draft", "draft", 1)).toBe(true);
     // The total and the entries with a status that does not fit include finished and retired ones.
-    expect(hasLink(out, "/entries?project=alpha&amp;status=all", "3")).toBe(true);
-    expect(hasLink(out, "/entries?project=beta&amp;status=all", "2")).toBe(true);
+    expect(hasLink(out, "/entries?project=alpha&amp;status=all", "3 entries")).toBe(true);
+    expect(hasLink(out, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+    expect(hasPill(out, "/entries?project=beta&amp;status=all", "other", 1)).toBe(true);
     expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
   });
 
-  it("gives a phone a list of projects with only the statuses that have entries, in place of the table", () => {
-    const phone = out.slice(
-      out.indexOf('<ul class="flex flex-col divide-y'),
-      out.indexOf("<table"),
-    );
-
-    expect(phone).toContain("sm:hidden");
-    expect(out).toContain('class="hidden overflow-x-auto sm:block"');
-    expect(hasLink(phone, "/entries?project=alpha&amp;status=active", "active 1")).toBe(true);
-    expect(phone).not.toContain("status=archived");
-    expect(hasLink(phone, "/entries?project=beta&amp;status=all", "2 entries")).toBe(true);
+  it("shows headline numbers that link to the entries they count", () => {
+    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=active"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=draft"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/entries\?type=doc&amp;status=current"[^>]*><span[^>]*>1<\/span>/);
+    expect(out).toMatch(/href="\/drift"[^>]*><span[^>]*text-warn[^>]*>2<\/span>/);
   });
 
-  it("shows a dash, not a link, where a project has nothing in a status", () => {
+  it("draws each project's spread over the statuses as a bar, and links a status only when it has entries", () => {
+    expect(out.match(/<svg [^>]*viewBox="0 0 100 8"/g)).toHaveLength(2);
     expect(out).not.toContain("status=archived");
-    expect(out).toContain('aria-label="none"');
+    expect(out).not.toContain("style=");
   });
 
   it("lists what needs attention", () => {
@@ -196,13 +225,22 @@ describe("EntryList", () => {
       }),
     );
 
-    expect(hasLink(out, "/view/docs/alpha/a%20b%23c.md", "Odd name")).toBe(true);
+    expect(out).toMatch(/<a [^>]*href="\/view\/docs\/alpha\/a%20b%23c\.md"[^>]*>.*Odd name/);
+  });
+
+  it("shows each filter that is set as a chip that removes only that filter", () => {
+    const out = list({ project: "alpha", type: "plan" });
+
+    expect(out).toContain('aria-label="Filters that are set"');
+    expect(out).toMatch(/<a [^>]*href="\/entries\?type=plan"[^>]*>Project: alpha/);
+    expect(out).toMatch(/<a [^>]*href="\/entries\?project=alpha"[^>]*>Type: plan/);
+    expect(list()).not.toContain("Filters that are set");
   });
 
   it("shows a type, kind, status and date for each entry, with the path under its title", () => {
     const out = list({ status: "all" });
 
-    expect(out).toContain('text-zinc-500">docs/alpha/notes.md</div>');
+    expect(out).toContain('text-muted">docs/alpha/notes.md</span>');
     expect(out).toContain("doc, reference");
     expect(out).toContain("2026-01-09");
     expect(out).toContain(">current</span>");
@@ -258,14 +296,12 @@ describe("EntryList", () => {
 describe("StatusBadge", () => {
   it("shows a known status in its own colour, and anything else in red", () => {
     expect(html(createElement(StatusBadge, { status: "active", known: true }))).toContain(
-      "bg-green-100",
+      "bg-ok/15",
     );
     expect(html(createElement(StatusBadge, { status: "active", known: false }))).toContain(
-      "bg-red-100",
+      "bg-bad/15",
     );
-    expect(html(createElement(StatusBadge, { status: "wip", known: true }))).toContain(
-      "bg-red-100",
-    );
+    expect(html(createElement(StatusBadge, { status: "wip", known: true }))).toContain("bg-bad/15");
     expect(html(createElement(StatusBadge, { status: "", known: false }))).toContain("no status");
   });
 });
@@ -302,38 +338,75 @@ describe("RepositoryError", () => {
   });
 });
 
-describe("Nav", () => {
+describe("Sidebar", () => {
   it("links the pages, shows who is signed in and signs out with a POST form", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
     expect(out).toContain('href="/entries"');
     expect(out).toContain('href="/conventions"');
+    expect(out).toContain('href="/drift"');
     expect(out).toContain("example-user");
     expect(out).toMatch(
       /<form [^>]*action="\/auth\/logout"[^>]*method="post"|<form [^>]*method="post"[^>]*action="\/auth\/logout"/,
     );
   });
 
-  it("links the drift page", () => {
-    expect(html(createElement(Nav, { login: "example-user" }))).toContain('href="/drift"');
-  });
-
-  it("puts the links, the search and the account in an order that wraps on a phone", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
-
-    expect(out).toContain("flex-wrap");
-    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
-  });
-
-  it("has a search form that sends the query to the search page", () => {
-    const out = html(createElement(Nav, { login: "example-user" }));
+  it("has a search form that sends the query to the search page, sized for a finger on a phone", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
     expect(out).toMatch(/<form [^>]*action="\/search"/);
     expect(out).toContain('name="q"');
+    expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
+  });
+
+  it("has a search field that works as a form without a script, and names the palette's shortcut", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    expect(out).toMatch(/<input[^>]*aria-keyshortcuts="Control\+K Meta\+K"/);
+    expect(out).not.toContain("⌘K");
+  });
+
+  it("has a theme button that posts the next choice", () => {
+    const out = html(createElement(Sidebar, { login: "example-user", theme: "light" }));
+
+    expect(out).toMatch(/<form [^>]*action="\/theme"/);
+    expect(out).toContain('name="theme" value="dark"');
   });
 
   it("shows a login as text, never as markup", () => {
-    expect(html(createElement(Nav, { login: "<script>x</script>" }))).not.toContain("<script>");
+    expect(html(createElement(Sidebar, { login: "<script>x</script>" }))).not.toContain("<script>");
+  });
+});
+
+describe("CommandPalette", () => {
+  const out = html(createElement(CommandPalette));
+
+  it("is a closed modal dialog with a labelled search box and a list of the pages", () => {
+    expect(out).toMatch(/<dialog [^>]*aria-label="Command palette"/);
+    expect(out).not.toMatch(/<dialog [^>]*\bopen\b/);
+    expect(out).toMatch(/<input[^>]*role="combobox"[^>]*aria-label="Search plans and docs"/);
+    for (const [label, href] of [
+      ["Dashboard", "/"],
+      ["Conventions", "/conventions"],
+      ["Drift", "/drift"],
+    ]) {
+      expect(out).toContain(`>${label}</span>`);
+      expect(href).toBeTruthy();
+    }
+    expect(out).not.toContain("See all results");
+  });
+});
+
+describe("AppFrame", () => {
+  it("puts the sidebar beside the page from the lg width and keeps it out of reach until opened on a phone", () => {
+    const props = { sidebar: "SIDEBAR", children: "PAGE" };
+    const out = html(createElement(AppFrame, props));
+
+    expect(out).toMatch(/<aside [^>]*id="sidebar"[^>]*class="[^"]*lg:sticky[^"]*max-lg:invisible/);
+    expect(out).toContain("SIDEBAR");
+    expect(out).toContain("PAGE");
+    expect(out).toMatch(/<button [^>]*aria-expanded="false"[^>]*aria-controls="sidebar"/);
+    expect(out).toContain('<nav aria-label="Breadcrumb"');
   });
 });
 
@@ -344,6 +417,24 @@ describe("Nav", () => {
  */
 const repoGithubUrl = (path: string): string =>
   `https://github.com/example-owner/example-plans/blob/abc/${path}`;
+
+describe("Skeleton", () => {
+  it("hides its shapes from a screen reader, which hears the wrapper's message", () => {
+    const shapes = createElement(
+      Fragment,
+      null,
+      createElement(Skeleton, { className: "h-4 w-full" }),
+      createElement(Skeleton, { className: "h-24", variant: "card" }),
+    );
+    const props = { label: "Reading the document...", children: shapes };
+    const out = html(createElement(SkeletonStatus, props));
+
+    expect(out).toContain('role="status"');
+    expect(out).toContain('<span class="sr-only">Reading the document...</span>');
+    expect(out.match(/aria-hidden="true"/g)).toHaveLength(2);
+    expect(out).toContain("rounded-2xl border border-line bg-surface h-24");
+  });
+});
 
 describe("DocumentView", () => {
   const doc = entry(
@@ -375,6 +466,7 @@ describe("DocumentView", () => {
       createElement(DocumentView, {
         title: doc.title,
         entry: doc,
+        path: doc.path,
         text,
         titles,
         githubUrl,
@@ -389,6 +481,7 @@ describe("DocumentView", () => {
     expect(out).toContain("<h1");
     expect(out).toContain("Plan B: the second");
     expect(out).toContain(">active</span>");
+    expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
     expect(out).toContain("2026-01-02");
     expect(out).toContain("2026-01-05");
     expect(out).toContain("example/one, example/two");
@@ -427,6 +520,22 @@ describe("DocumentView", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
   });
 
+  it("has tabs for the document's other pages, and marks Read as the current one", () => {
+    const out = view({ historyHref: "/history/plans/alpha/2026-01-02-b.md" });
+
+    expect(out).toContain('aria-label="This document"');
+    expect(out).toMatch(/<span aria-current="page"[^>]*>Read<\/span>/);
+    expect(hasLink(out, "/history/plans/alpha/2026-01-02-b.md", "History")).toBe(true);
+  });
+
+  it("does not claim an earlier version is the one being read", () => {
+    const out = view({ banner: "BANNER", historyHref: "/history/x.md" });
+
+    expect(out).not.toContain('aria-current="page"');
+    expect(out).toContain("BANNER");
+    expect(hasLink(out, "/history/x.md", "History")).toBe(true);
+  });
+
   it("shows the Conventions page without a header of fields", () => {
     const out = view({ title: "Conventions", entry: null, text: "# Readme\n\n## Layout\n" });
 
@@ -439,7 +548,7 @@ describe("DocumentView", () => {
   it("shows a status the entry's type cannot have in red", () => {
     const odd = entry("plans/alpha/x.md", "title: Odd", "status: current");
 
-    expect(view({ entry: odd })).toContain("bg-red-100");
+    expect(view({ entry: odd })).toContain("bg-bad/15");
   });
 
   it("shows text from the front matter as text, never as markup", () => {
@@ -484,6 +593,32 @@ describe("DocumentView", () => {
     });
 
     expect(out).not.toMatch(/<script|onerror/i);
+  });
+});
+
+describe("code blocks in a document", () => {
+  const code = html(
+    createElement(DocumentView, {
+      title: "T",
+      entry: null,
+      path: "README.md",
+      text: "# T\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n",
+      titles: new Map(),
+      githubUrl: "https://github.com/example-owner/example-plans/blob/abc/README.md",
+      context: NO_REPO,
+    }),
+  );
+
+  it("puts each fenced block under a header that names its language", () => {
+    expect(code).toMatch(/<div class="markdown-code-header"><small>ts<\/small>/);
+    expect(code).toMatch(/<div class="markdown-code-header"><small><\/small>/);
+    expect(code.match(/class="markdown-code"/g)).toHaveLength(2);
+  });
+
+  it("leaves the code exactly as it was written, and shows no copy button until a script runs", () => {
+    expect(code).toContain("const");
+    expect(code).toContain("plain");
+    expect(code).not.toContain("<button");
   });
 });
 
@@ -633,6 +768,48 @@ describe("the history pages", () => {
     expect(out).toContain("removed: ");
     expect(out).not.toContain("<script>");
     expect(out).toContain("&lt;script&gt;old()");
+  });
+
+  it("lets the reader switch between the unified and the side by side layout, with each choice a link", () => {
+    const rows = [
+      { type: "same" as const, text: "kept", oldNo: 1, newNo: 1 },
+      { type: "remove" as const, text: "old", oldNo: 2, newNo: null },
+      { type: "add" as const, text: "new", oldNo: null, newNo: 2 },
+    ];
+    const base = {
+      title: "T",
+      path: "plans/p/a.md",
+      from: commits[1]!,
+      to: commits[0]!,
+      rows,
+      added: 1,
+      removed: 1,
+    };
+    const unified = html(createElement(DiffView, base));
+    const split = html(createElement(DiffView, { ...base, layout: "split" }));
+
+    expect(unified).toMatch(/<a [^>]*aria-current="true"[^>]*>unified<\/a>/);
+    expect(unified).toContain(
+      `href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}&amp;layout=split"`,
+    );
+    expect(split).toMatch(/<a [^>]*aria-current="true"[^>]*>split<\/a>/);
+    // Side by side, the removed and the added line share one row.
+    expect(split.match(/<tr[ >]/g)).toHaveLength(2);
+    expect(unified.match(/<tr[ >]/g)).toHaveLength(3);
+  });
+
+  it("shows the versions of a file as a timeline, with the newest marked current", () => {
+    const out = html(
+      createElement(HistoryList, {
+        title: "T",
+        path: "plans/p/a.md",
+        commits,
+        currentHref: "/x",
+      }),
+    );
+
+    expect(out.match(/>current<\/span>/g)).toHaveLength(1);
+    expect(out).toContain("View this version");
   });
 
   it("says when versions are identical or too large to compare", () => {

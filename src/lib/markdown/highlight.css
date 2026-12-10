@@ -3,9 +3,12 @@
   color: var(--hl-l);
 }
 @media (prefers-color-scheme: dark) {
-  .hl {
+  :root:not([data-theme]) .hl {
     color: var(--hl-d);
   }
+}
+:root[data-theme="dark"] .hl {
+  color: var(--hl-d);
 }
 .hl-i {
   font-style: italic;

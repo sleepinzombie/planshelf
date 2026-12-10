@@ -102,12 +102,21 @@ repository Planshelf reads is renamed or moved, update all four values.
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
+- The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
+  (`light` or `dark`, one year, no secret) set by `POST /theme`, and the root layout turns it into `data-theme` on
+  the `html` element. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
+  highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
 - Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
   GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
   suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
+- The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
+  `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
+  runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most
+  eight entries with a short snippet, `Cache-Control: private, no-store`. Without a script the sidebar's search is a
+  form that goes to the search page.
 - Links and images in a document are pointed at the right place after sanitising, from the repository's own file
   list and never copied from the file. A relative link to a plan or doc becomes a page of the app, one to the
   README becomes the Conventions page, one to any other file of the repository goes to GitHub at the commit that

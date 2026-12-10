@@ -1,25 +1,31 @@
 /**
- * @file The layout of every page that shows the repository: the navigation bar above the page.
- * It checks the session itself, so the bar never shows for someone the gate would have refused.
+ * @file The layout of every page that shows the repository: the sidebar and header around the page, and the command palette.
+ * It checks the session itself, so the sidebar never shows for someone the gate would have refused.
  * A layout is not rendered again when someone moves between its pages, so each page also checks
  * for itself before it reads anything.
  */
 
-import { Nav } from "@/components/nav";
+import { cookies } from "next/headers";
+
+import { AppFrame } from "@/components/app-frame";
+import { CommandPalette } from "@/components/command-palette";
+import { Sidebar } from "@/components/sidebar";
 import { requireUser } from "@/lib/auth/viewer";
+import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
 
 /**
- * Wraps a page in the navigation bar.
+ * Wraps a page in the sidebar and header, with the command palette beside it.
  * @param props - Layout props from Next.js.
  * @param props.children - The page.
- * @returns The bar and the page.
+ * @returns The frame with the page in it.
  */
 const AppLayout = async ({ children }: LayoutProps<"/">) => {
   const user = await requireUser();
+  const theme = forcedTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
     <>
-      <Nav login={user.login} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      <AppFrame sidebar={<Sidebar login={user.login} theme={theme} />}>{children}</AppFrame>
+      <CommandPalette />
     </>
   );
 };

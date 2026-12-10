@@ -11,6 +11,9 @@ import { hasKnownStatus } from "@/lib/plans/filters";
 import { viewHref } from "@/lib/plans/routes";
 import { MAX_QUERY_LENGTH, MAX_RESULTS, type SearchResult, type Segment } from "@/lib/plans/search";
 
+import { CARD } from "./card-styles";
+import { BUTTON_PRIMARY, FIELD } from "./form-styles";
+import { PageHeader } from "./page-header";
 import { StatusBadge } from "./status-badge";
 
 /**
@@ -23,7 +26,7 @@ const Marked = ({ segments }: { segments: readonly Segment[] }): ReactElement =>
   <>
     {segments.map((segment, index) =>
       segment.hit ? (
-        <mark key={index} className="bg-yellow-200 text-inherit dark:bg-yellow-700/60">
+        <mark key={index} className="rounded-sm bg-warn/25 text-inherit">
           {segment.text}
         </mark>
       ) : (
@@ -50,7 +53,7 @@ export const SearchResults = ({
   results: readonly SearchResult[] | null;
 }): ReactElement => (
   <div className="flex flex-col gap-6">
-    <h1 className="text-2xl font-semibold tracking-tight">Search</h1>
+    <PageHeader title="Search" />
 
     <form method="get" action="/search" role="search" className="flex gap-2">
       <input
@@ -60,41 +63,41 @@ export const SearchResults = ({
         maxLength={MAX_QUERY_LENGTH}
         aria-label="Search titles and content"
         placeholder="Search titles and content"
-        className="w-full max-w-xl rounded-md border border-zinc-300 bg-transparent px-3 py-2 text-base sm:py-1.5 sm:text-sm dark:border-zinc-700"
+        className={`${FIELD} w-full max-w-xl`}
       />
-      <button type="submit" className="rounded-md border px-4 py-2 text-sm sm:py-1.5">
+      <button type="submit" className={BUTTON_PRIMARY}>
         Search
       </button>
     </form>
 
     {results === null ? (
-      <p className="text-zinc-600 dark:text-zinc-400">
+      <p className="text-muted">
         Type a word to find it in the title, the path or the text of a plan or doc. Every word must
         be there, in any order.
       </p>
     ) : (
       <>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400" role="status">
+        <p className="text-sm text-muted" role="status">
           {results.length === 0
             ? "Nothing matches."
             : `${results.length === MAX_RESULTS ? `The first ${MAX_RESULTS}` : results.length} ${results.length === 1 ? "match" : "matches"}.`}
         </p>
-        <ul className="flex flex-col gap-5">
+        <ul className="flex flex-col gap-3">
           {results.map(({ entry, title, snippet }) => (
-            <li key={entry.path} className="flex flex-col gap-1">
+            <li key={entry.path} className={`${CARD} flex flex-col gap-1.5`}>
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   prefetch={false}
                   href={viewHref(entry.path)}
-                  className="inline-block py-1.5 font-medium underline-offset-2 hover:underline sm:py-0"
+                  className="inline-block py-1 font-medium hover:text-accent sm:py-0"
                 >
                   <Marked segments={title} />
                 </Link>
                 <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
               </div>
-              <div className="text-xs break-all text-zinc-500">{entry.path}</div>
+              <div className="text-xs break-all text-muted">{entry.path}</div>
               {snippet && (
-                <p className="text-sm break-words text-zinc-700 dark:text-zinc-300">
+                <p className="text-sm break-words text-foreground/80">
                   <Marked segments={snippet} />
                 </p>
               )}
