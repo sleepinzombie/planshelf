@@ -242,7 +242,7 @@ describe("EntryList", () => {
 
     expect(out).toContain('text-muted">docs/alpha/notes.md</span>');
     expect(out).toContain("doc, reference");
-    expect(out).toContain("2026-01-09");
+    expect(out).toContain("9 January 2026");
     expect(out).toContain(">current</span>");
   });
 
@@ -482,8 +482,8 @@ describe("DocumentView", () => {
     expect(out).toContain("Plan B: the second");
     expect(out).toContain(">active</span>");
     expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
-    expect(out).toContain("2026-01-02");
-    expect(out).toContain("2026-01-05");
+    expect(out).toContain("2 January 2026");
+    expect(out).toContain("5 January 2026");
     expect(out).toContain("example/one, example/two");
     expect(hasLink(out, githubUrl, "View on GitHub")).toBe(true);
     expect(out).toContain('rel="noopener noreferrer nofollow"');
@@ -693,7 +693,7 @@ describe("the history pages", () => {
     expect(out).toContain(`href="/version/plans/p/a.md?at=${OLD}"`);
     expect(out).toContain(`href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}"`);
     expect(out).toMatch(/<form [^>]*action="\/compare\/plans\/p\/a\.md"/);
-    expect(out).toContain("2026-01-02 03:04 UTC");
+    expect(out).toContain("2 January 2026, 03:04 UTC");
     expect(out).not.toContain("<b>First</b>");
   });
 
