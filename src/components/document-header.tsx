@@ -12,6 +12,7 @@ import { hasKnownStatus } from "@/lib/plans/filters";
 import { formatDate } from "@/lib/plans/format-date";
 import { viewHref } from "@/lib/plans/routes";
 
+import { TITLE_ID } from "./back-to-top";
 import { StatusBadge } from "./status-badge";
 
 const TAB = "border-b-2 px-3 py-2.5 text-sm transition-colors sm:py-2";
@@ -107,7 +108,13 @@ export const DocumentHeader = ({
   return (
     <header className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
+        <h1
+          id={TITLE_ID}
+          tabIndex={-1}
+          className="text-3xl font-semibold tracking-tight text-balance outline-none"
+        >
+          {title}
+        </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
           {entry && <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />}
           {entry && (
