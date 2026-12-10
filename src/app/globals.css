@@ -91,21 +91,6 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* The grey scale gets a faint blue tint, so existing grey utilities match the new palette. */
-@theme {
-  --color-zinc-50: oklch(0.985 0.003 270);
-  --color-zinc-100: oklch(0.967 0.005 270);
-  --color-zinc-200: oklch(0.92 0.008 270);
-  --color-zinc-300: oklch(0.87 0.01 270);
-  --color-zinc-400: oklch(0.71 0.015 270);
-  --color-zinc-500: oklch(0.55 0.02 270);
-  --color-zinc-600: oklch(0.44 0.022 270);
-  --color-zinc-700: oklch(0.37 0.022 270);
-  --color-zinc-800: oklch(0.27 0.018 270);
-  --color-zinc-900: oklch(0.21 0.015 270);
-  --color-zinc-950: oklch(0.15 0.012 270);
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
