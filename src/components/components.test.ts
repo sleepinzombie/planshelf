@@ -520,6 +520,14 @@ describe("DocumentView", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
   });
 
+  it("has a marker for the back to top button, a title it can move focus to, and no button until a script runs", () => {
+    const out = view();
+
+    expect(out).toMatch(/<span aria-hidden="true" class="block h-px"><\/span>/);
+    expect(out).toMatch(/<h1 id="page-title" tabindex="-1"/);
+    expect(out).not.toContain("Back to top");
+  });
+
   it("has tabs for the document's other pages, and marks Read as the current one", () => {
     const out = view({ historyHref: "/history/plans/alpha/2026-01-02-b.md" });
 

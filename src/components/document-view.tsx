@@ -10,6 +10,7 @@ import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/lib/markdown/render";
 import type { Entry } from "@/lib/plans/entries";
 
+import { BackToTop } from "./back-to-top";
 import { DocumentHeader } from "./document-header";
 import { TableOfContents } from "./table-of-contents";
 
@@ -55,6 +56,7 @@ export const DocumentView = ({
   const { content, headings } = renderMarkdown(text, context);
   return (
     <article className="flex flex-col gap-8">
+      <BackToTop />
       {banner}
       <DocumentHeader
         title={title}
