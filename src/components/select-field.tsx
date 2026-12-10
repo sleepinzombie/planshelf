@@ -1,12 +1,14 @@
 /**
  * @file A drop-down with its own arrow. The browser's arrow sits hard against the edge of the box and
  * looks different in every browser, so it is turned off and a chevron is drawn inside the padding.
- * The chevron is an inline SVG, because the Content Security Policy does not allow a `data:` image.
+ * The chevron is an inline SVG icon, because the Content Security Policy does not allow a `data:` image.
  */
 
+import { ChevronDown } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 
 import { FIELD } from "./form-styles";
+import { Icon } from "./icon";
 
 /**
  * Renders the drop-down.
@@ -26,17 +28,9 @@ export const SelectField = ({
     <select {...props} className={`${FIELD} w-full appearance-none pr-9 ${className}`}>
       {children}
     </select>
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m4 6 4 4 4-4" />
-    </svg>
+    <Icon
+      icon={ChevronDown}
+      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+    />
   </span>
 );

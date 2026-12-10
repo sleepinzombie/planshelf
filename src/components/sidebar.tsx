@@ -5,8 +5,10 @@
  * out, because the page itself already says so.
  */
 
+import { BookOpen, LayoutDashboard, ListChecks, TriangleAlert } from "lucide-react";
 import { Suspense, type ReactElement } from "react";
 
+import { Icon } from "@/components/icon";
 import { NavLink } from "@/components/nav-link";
 import { SearchLauncher } from "@/components/search-launcher";
 import { Skeleton } from "@/components/skeleton";
@@ -79,22 +81,34 @@ export const Sidebar = ({ login, theme }: { login: string; theme?: ForcedTheme }
     <nav aria-label="Main">
       <ul className="flex flex-col gap-0.5">
         <li>
-          <NavLink href="/" match={{ kind: "path", path: "/" }}>
+          <NavLink
+            href="/"
+            match={{ kind: "path", path: "/" }}
+            icon={<Icon icon={LayoutDashboard} />}
+          >
             Dashboard
           </NavLink>
         </li>
         <li>
-          <NavLink href="/entries" match={{ kind: "list" }}>
+          <NavLink href="/entries" match={{ kind: "list" }} icon={<Icon icon={ListChecks} />}>
             List
           </NavLink>
         </li>
         <li>
-          <NavLink href={CONVENTIONS_HREF} match={{ kind: "path", path: CONVENTIONS_HREF }}>
+          <NavLink
+            href={CONVENTIONS_HREF}
+            match={{ kind: "path", path: CONVENTIONS_HREF }}
+            icon={<Icon icon={BookOpen} />}
+          >
             Conventions
           </NavLink>
         </li>
         <li>
-          <NavLink href="/drift" match={{ kind: "path", path: "/drift" }}>
+          <NavLink
+            href="/drift"
+            match={{ kind: "path", path: "/drift" }}
+            icon={<Icon icon={TriangleAlert} />}
+          >
             Drift
           </NavLink>
         </li>

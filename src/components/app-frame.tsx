@@ -8,10 +8,12 @@
 
 "use client";
 
+import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { Icon } from "@/components/icon";
 
 /** The width from which the sidebar is always shown, as the same media query Tailwind's `lg` uses. */
 const WIDE = "(min-width: 64rem)";
@@ -118,17 +120,7 @@ export const AppFrame = ({
             className="-ml-2 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-foreground lg:hidden"
           >
             <span className="sr-only">Menu</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
+            <Icon icon={Menu} className="size-5" />
           </button>
           <Breadcrumbs />
         </header>

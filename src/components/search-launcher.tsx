@@ -6,11 +6,13 @@
 
 "use client";
 
+import { Search } from "lucide-react";
 import { useSyncExternalStore, type ReactElement } from "react";
 
 import { MAX_QUERY_LENGTH } from "@/lib/plans/search";
 
 import { OPEN_PALETTE } from "./command-palette";
+import { Icon } from "./icon";
 
 /**
  * Subscribes to nothing. It only lets a value differ between the server and the browser.
@@ -32,6 +34,10 @@ export const SearchLauncher = (): ReactElement => {
   );
   return (
     <form method="get" action="/search" role="search" className="relative">
+      <Icon
+        icon={Search}
+        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted"
+      />
       <input
         type="search"
         name="q"
@@ -43,7 +49,7 @@ export const SearchLauncher = (): ReactElement => {
           event.currentTarget.blur();
           window.dispatchEvent(new Event(OPEN_PALETTE));
         }}
-        className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-base sm:text-sm"
+        className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-base sm:text-sm"
       />
       {scripted && (
         <kbd

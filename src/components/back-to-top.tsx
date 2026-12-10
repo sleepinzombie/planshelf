@@ -7,7 +7,10 @@
 
 "use client";
 
+import { ArrowUp } from "lucide-react";
 import { useEffect, useState, type ReactElement } from "react";
+
+import { Icon } from "./icon";
 
 /** The id of the title that focus moves to. */
 export const TITLE_ID = "page-title";
@@ -54,18 +57,7 @@ export const BackToTop = (): ReactElement => {
           className="fixed right-4 bottom-4 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:text-foreground sm:right-6 sm:bottom-6"
         >
           <span className="sr-only">Back to top</span>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m6 14 6-6 6 6" />
-          </svg>
+          <Icon icon={ArrowUp} className="size-5" />
         </button>
       )}
     </>
