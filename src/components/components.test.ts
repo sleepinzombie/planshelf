@@ -39,6 +39,8 @@ import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
 import { HistoryList } from "./history-list";
 import { Sidebar } from "./sidebar";
+import { SidebarToggle } from "./sidebar-toggle";
+import { Tooltip } from "./tooltip";
 import { Skeleton, SkeletonStatus } from "./skeleton";
 import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
@@ -364,10 +366,38 @@ describe("Sidebar", () => {
 
     for (const label of ["Dashboard", "List", "Conventions", "Drift"]) {
       expect(out).toMatch(
-        new RegExp(`<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg>${label}</a>`),
+        new RegExp(
+          `<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg><span [^>]*>${label}</span></a>`,
+        ),
       );
     }
     expect(out).not.toMatch(/<svg(?![^>]*aria-hidden="true")/);
+  });
+
+  it("keeps every label as text when the sidebar is a rail, hiding it from sight but not from a screen reader", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    expect(out).toMatch(
+      /<span class="[^"]*lg:group-data-\[collapsed=true\]\/side:sr-only">Drift<\/span>/,
+    );
+    expect(out).toMatch(/<span class="[^"]*sr-only[^"]*">Planshelf\s*<\/span>/);
+  });
+
+  it("draws no tooltip until the pointer rests on something, and leaves the trigger as it is", () => {
+    const button = createElement("button", { type: "button" }, "Go");
+    const props = { label: "Go somewhere", children: button };
+    const out = html(createElement(Tooltip, props));
+
+    expect(out).toBe('<span class="contents"><button type="button">Go</button></span>');
+    expect(out).not.toContain("Go somewhere");
+  });
+
+  it("shows no button that collapses the sidebar until a script runs, and the rail needs none of it", () => {
+    const toggle = createElement(SidebarToggle);
+    const out = html(createElement(Sidebar, { login: "example-user", toggle }));
+
+    expect(out).not.toContain("Collapse the sidebar");
+    expect(out).not.toContain("Expand the sidebar");
   });
 
   it("has a search field that works as a form without a script, and names the palette's shortcut", () => {
@@ -405,6 +435,24 @@ describe("CommandPalette", () => {
       expect(href).toBeTruthy();
     }
     expect(out).not.toContain("See all results");
+  });
+});
+
+describe("AppFrame sidebar width", () => {
+  /**
+   * Renders the frame.
+   * @param collapsed - Whether it starts collapsed.
+   * @returns The HTML.
+   */
+  const frame = (collapsed?: boolean): string => {
+    const props = { sidebar: "SIDEBAR", children: "PAGE", collapsed };
+    return html(createElement(AppFrame, props));
+  };
+
+  it("starts open unless the server says the sidebar was collapsed, so the first response is the right width", () => {
+    expect(frame()).toContain('data-collapsed="false"');
+    expect(frame(true)).toContain('data-collapsed="true"');
+    expect(frame(true)).toContain("lg:data-[collapsed=true]:grid-cols-[4rem_minmax(0,1fr)]");
   });
 });
 
