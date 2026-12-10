@@ -359,6 +359,17 @@ describe("Sidebar", () => {
     expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
   });
 
+  it("gives each page link an icon that a screen reader skips, with the label still in the link", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    for (const label of ["Dashboard", "List", "Conventions", "Drift"]) {
+      expect(out).toMatch(
+        new RegExp(`<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg>${label}</a>`),
+      );
+    }
+    expect(out).not.toMatch(/<svg(?![^>]*aria-hidden="true")/);
+  });
+
   it("has a search field that works as a form without a script, and names the palette's shortcut", () => {
     const out = html(createElement(Sidebar, { login: "example-user" }));
 

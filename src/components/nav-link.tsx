@@ -26,6 +26,7 @@ type Match =
  * @param props - The component's props.
  * @param props.href - Where the link goes.
  * @param props.match - When the link counts as the current page.
+ * @param props.icon - An icon shown before the label.
  * @param props.children - The link's label.
  * @param props.count - A number shown at the end, such as how many entries a project has.
  * @returns The link.
@@ -35,11 +36,13 @@ type Match =
 export const NavLink = ({
   href,
   match,
+  icon,
   children,
   count,
 }: {
   href: string;
   match: Match;
+  icon?: ReactNode;
   children: ReactNode;
   count?: number;
 }): ReactElement => {
@@ -59,6 +62,7 @@ export const NavLink = ({
       aria-current={current ? "page" : undefined}
       className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-muted transition-colors hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent"
     >
+      {icon}
       {children}
       {count !== undefined && <span className="ml-auto text-xs tabular-nums">{count}</span>}
     </Link>
