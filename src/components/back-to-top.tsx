@@ -11,6 +11,7 @@ import { ArrowUp } from "lucide-react";
 import { useEffect, useState, type ReactElement } from "react";
 
 import { Icon } from "./icon";
+import { Tooltip } from "./tooltip";
 
 /** The id of the title that focus moves to. */
 export const TITLE_ID = "page-title";
@@ -50,15 +51,16 @@ export const BackToTop = (): ReactElement => {
     <>
       <span ref={setMarker} aria-hidden="true" className="block h-px" />
       {below && (
-        <button
-          type="button"
-          onClick={toTop}
-          title="Back to top"
-          className="fixed right-4 bottom-4 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:text-foreground sm:right-6 sm:bottom-6"
-        >
-          <span className="sr-only">Back to top</span>
-          <Icon icon={ArrowUp} className="size-5" />
-        </button>
+        <Tooltip label="Back to top" side="left">
+          <button
+            type="button"
+            onClick={toTop}
+            className="fixed right-4 bottom-4 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:text-foreground sm:right-6 sm:bottom-6"
+          >
+            <span className="sr-only">Back to top</span>
+            <Icon icon={ArrowUp} className="size-5" />
+          </button>
+        </Tooltip>
       )}
     </>
   );

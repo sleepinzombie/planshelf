@@ -106,6 +106,9 @@ repository Planshelf reads is renamed or moved, update all four values.
   (`light` or `dark`, one year, no secret) set by `POST /theme`, and the root layout turns it into `data-theme` on
   the `html` element. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
   highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
+- On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
+  (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
+  first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
 - Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
   GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a

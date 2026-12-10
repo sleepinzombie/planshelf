@@ -12,6 +12,9 @@ import type { ReactElement, ReactNode } from "react";
 
 import { projectOf } from "@/lib/plans/breadcrumbs";
 
+import { useSidebar } from "./sidebar-context";
+import { Tooltip } from "./tooltip";
+
 /** How a link decides it is the current page. */
 type Match =
   /** The page is exactly this path. */
@@ -27,6 +30,7 @@ type Match =
  * @param props.href - Where the link goes.
  * @param props.match - When the link counts as the current page.
  * @param props.icon - An icon shown before the label.
+ * @param props.label - The link's name as text, shown as a tooltip when the sidebar is a rail of icons, where the visible label is gone.
  * @param props.children - The link's label.
  * @param props.count - A number shown at the end, such as how many entries a project has.
  * @returns The link.
@@ -37,15 +41,18 @@ export const NavLink = ({
   href,
   match,
   icon,
+  label,
   children,
   count,
 }: {
   href: string;
   match: Match;
   icon?: ReactNode;
+  label: string;
   children: ReactNode;
   count?: number;
 }): ReactElement => {
+  const { collapsed } = useSidebar();
   const pathname = usePathname() ?? "";
   const params = useSearchParams() ?? new URLSearchParams();
   const project = projectOf(pathname, params);
@@ -56,15 +63,23 @@ export const NavLink = ({
         ? pathname === "/entries" && project === null
         : project === match.project;
   return (
-    <Link
-      prefetch={false}
-      href={href}
-      aria-current={current ? "page" : undefined}
-      className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-muted transition-colors hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent"
-    >
-      {icon}
-      {children}
-      {count !== undefined && <span className="ml-auto text-xs tabular-nums">{count}</span>}
-    </Link>
+    <Tooltip label={label} disabled={!collapsed}>
+      <Link
+        prefetch={false}
+        href={href}
+        aria-current={current ? "page" : undefined}
+        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-muted transition-colors lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:px-0 hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent"
+      >
+        {icon}
+        <span className="min-w-0 truncate lg:group-data-[collapsed=true]/side:sr-only">
+          {children}
+        </span>
+        {count !== undefined && (
+          <span className="ml-auto text-xs tabular-nums lg:group-data-[collapsed=true]/side:hidden">
+            {count}
+          </span>
+        )}
+      </Link>
+    </Tooltip>
   );
 };
