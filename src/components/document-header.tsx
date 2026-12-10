@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 
 import type { Entry } from "@/lib/plans/entries";
 import { hasKnownStatus } from "@/lib/plans/filters";
+import { formatDate } from "@/lib/plans/format-date";
 import { viewHref } from "@/lib/plans/routes";
 
 import { StatusBadge } from "./status-badge";
@@ -144,8 +145,8 @@ export const DocumentHeader = ({
 
       {hasDetails && (
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-line bg-surface p-4 text-sm sm:grid-cols-3">
-          {entry.created && <Detail label="Started">{entry.created}</Detail>}
-          {entry.updated && <Detail label="Updated">{entry.updated}</Detail>}
+          {entry.created && <Detail label="Started">{formatDate(entry.created)}</Detail>}
+          {entry.updated && <Detail label="Updated">{formatDate(entry.updated)}</Detail>}
           {entry.repos.length > 0 && <Detail label="Repos">{entry.repos.join(", ")}</Detail>}
           {entry.supersedes && (
             <Detail label="Replaces">
