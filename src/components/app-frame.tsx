@@ -21,6 +21,7 @@ import {
 } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { HistoryButtons } from "@/components/history-buttons";
 import { Icon } from "@/components/icon";
 import { SidebarContext } from "@/components/sidebar-context";
 import { sidebarCookie } from "@/lib/sidebar";
@@ -149,6 +150,7 @@ export const AppFrame = ({
               <span className="sr-only">Menu</span>
               <Icon icon={Menu} className="size-5" />
             </button>
+            <HistoryButtons />
             <Breadcrumbs />
           </header>
           <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>

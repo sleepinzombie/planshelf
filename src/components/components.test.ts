@@ -8,9 +8,17 @@ import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+// The page the tests pretend to be on, for the components that read the address.
+const current = vi.hoisted(() => ({ path: null as string | null }));
+
 // The palette asks the router for navigation, which only exists inside a running app.
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * The address of the page the test is on.
+   * @returns The path, or null when none is set, as outside a running app.
+   */
+  usePathname: () => current.path,
   /**
    * A router that goes nowhere.
    * @returns The router.
@@ -21,6 +29,16 @@ vi.mock("next/navigation", async (importOriginal) => ({
      * @returns Nothing.
      */
     push: () => undefined,
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    back: () => undefined,
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    forward: () => undefined,
   }),
 }));
 
@@ -37,6 +55,7 @@ import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
 import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
+import { HistoryButtons } from "./history-buttons";
 import { HistoryList } from "./history-list";
 import { Sidebar } from "./sidebar";
 import { SidebarToggle } from "./sidebar-toggle";
@@ -470,6 +489,57 @@ describe("CommandPalette", () => {
       expect(href).toBeTruthy();
     }
     expect(out).not.toContain("See all results");
+  });
+});
+
+describe("HistoryButtons", () => {
+  /**
+   * Renders the buttons on a page.
+   * @param path - The page's path.
+   * @returns The HTML.
+   */
+  const on = (path: string): string => {
+    current.path = path;
+    try {
+      return html(createElement(HistoryButtons));
+    } finally {
+      current.path = null;
+    }
+  };
+
+  it("is a link to the page one step up that says where it goes, so it works without a script", () => {
+    const doc = on("/view/plans/example-project/a.md");
+    const history = on("/history/plans/example-project/a.md");
+
+    /**
+     * Checks that the page has a link to an address with a label, whatever order its attributes are in.
+     * @param markup - The HTML.
+     * @param href - Where the link goes.
+     * @param label - What the link is called.
+     * @returns Whether it is there.
+     */
+    const goesTo = (markup: string, href: string, label: string): boolean =>
+      markup
+        .split("<a ")
+        .some((tag) => tag.includes(`href="${href}"`) && tag.includes(`aria-label="${label}"`));
+
+    expect(goesTo(doc, "/entries?project=example-project", "Back to example-project")).toBe(true);
+    expect(goesTo(history, "/view/plans/example-project/a.md", "Back to a.md")).toBe(true);
+    expect(goesTo(on("/entries"), "/", "Back to Dashboard")).toBe(true);
+  });
+
+  it("has nothing to go back to on the dashboard before the browser says there is history", () => {
+    const out = on("/");
+
+    expect(out).not.toContain("<a ");
+    expect(out).toMatch(/<button [^>]*aria-label="Back"[^>]*aria-disabled="true"/);
+  });
+
+  it("has a Forward button that is disabled until there is somewhere to go forward to, and is left out on a phone", () => {
+    const out = on("/entries");
+
+    expect(out).toMatch(/<button [^>]*aria-label="Forward"[^>]*aria-disabled="true"/);
+    expect(out).toContain('class="hidden sm:contents"');
   });
 });
 
