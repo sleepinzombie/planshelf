@@ -87,6 +87,28 @@ export const breadcrumbs = (pathname: string): Crumb[] => {
 };
 
 /**
+ * Finds the page one step up from a page, which is where Back goes when the reader has no earlier
+ * page of the app to go back to. It is the step before the page's own in the breadcrumbs, so the
+ * two never disagree. A page with only itself in its trail, such as the list, is under the
+ * dashboard, and the dashboard has nothing above it.
+ * @param pathname - The page's path.
+ * @returns The parent page's name and address, or null for the dashboard.
+ * @example
+ * parentOf("/history/plans/example-project/a.md");
+ * // { label: "a.md", href: "/view/plans/example-project/a.md" }
+ * parentOf("/entries"); // { label: "Dashboard", href: "/" }
+ * parentOf("/"); // null
+ */
+export const parentOf = (pathname: string): Required<Crumb> | null => {
+  const trail = breadcrumbs(pathname);
+  const before = trail[trail.length - 2];
+  if (before?.href !== undefined) {
+    return { label: before.label, href: before.href };
+  }
+  return pathname === "/" || pathname === "" ? null : { label: "Dashboard", href: "/" };
+};
+
+/**
  * Tells which project a page belongs to, so its link in the sidebar can be marked.
  * @param pathname - The page's path.
  * @param params - The page's query.
