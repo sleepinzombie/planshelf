@@ -103,8 +103,10 @@ repository Planshelf reads is renamed or moved, update all four values.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
-  (`light` or `dark`, one year, no secret) set by `POST /theme`, and the root layout turns it into `data-theme` on
-  the `html` element. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
+  (`light` or `dark`, one year, no secret), and the root layout turns it into `data-theme` on the `html` element. With
+  a script the account menu changes the scheme in the browser, at once and with no reload: it sets `data-theme` and the
+  same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to `POST /theme`,
+  which sets the cookie and redirects back. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
   highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
