@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { breadcrumbs, projectOf } from "./breadcrumbs";
+import { breadcrumbs, parentOf, projectOf } from "./breadcrumbs";
 
 describe("breadcrumbs", () => {
   it("names the pages that sit directly under the app", () => {
@@ -55,5 +55,32 @@ describe("projectOf", () => {
     expect(projectOf("/entries", new URLSearchParams())).toBeNull();
     expect(projectOf("/view/plans/example/a.md", new URLSearchParams())).toBe("example");
     expect(projectOf("/drift", new URLSearchParams("project=example"))).toBeNull();
+  });
+});
+
+describe("parentOf", () => {
+  it("is the dashboard for a page under it, and nothing for the dashboard itself", () => {
+    expect(parentOf("/")).toBeNull();
+    for (const path of ["/entries", "/drift", "/conventions", "/search"]) {
+      expect(parentOf(path)).toEqual({ label: "Dashboard", href: "/" });
+    }
+  });
+
+  it("is the project's list for a document, and the document for its history, versions and comparisons", () => {
+    expect(parentOf("/view/plans/example-project/a.md")).toEqual({
+      label: "example-project",
+      href: "/entries?project=example-project",
+    });
+    for (const route of ["history", "version", "compare"]) {
+      expect(parentOf(`/${route}/plans/example-project/a.md`)).toEqual({
+        label: "a.md",
+        href: "/view/plans/example-project/a.md",
+      });
+    }
+  });
+
+  it("is Conventions for the README's pages, and the dashboard for an address it has no page for", () => {
+    expect(parentOf("/history/README.md")).toEqual({ label: "Conventions", href: "/conventions" });
+    expect(parentOf("/nothing/here")).toEqual({ label: "Dashboard", href: "/" });
   });
 });
