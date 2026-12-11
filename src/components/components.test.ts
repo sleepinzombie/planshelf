@@ -407,11 +407,46 @@ describe("Sidebar", () => {
     expect(out).not.toContain("⌘K");
   });
 
-  it("has a theme button that posts the next choice", () => {
-    const out = html(createElement(Sidebar, { login: "example-user", theme: "light" }));
+  it("shows who is signed in on a button that opens the account menu", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
-    expect(out).toMatch(/<form [^>]*action="\/theme"/);
-    expect(out).toContain('name="theme" value="dark"');
+    expect(out).toMatch(/<button [^>]*popovertarget="[^"]+"[^>]*>/i);
+    expect(out).toContain(">example-user</span>");
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*">e<\/span>/);
+    expect(out).toMatch(/<div [^>]*popover="auto"[^>]*aria-label="Account"/);
+  });
+
+  it("offers System, Light and Dark as form posts to the theme route, and marks the one in force", () => {
+    const out = html(createElement(Sidebar, { login: "example-user", theme: "dark" }));
+    const group = out.slice(out.indexOf('role="group"'), out.indexOf("<hr"));
+
+    for (const choice of ["system", "light", "dark"]) {
+      expect(group).toContain(`name="theme" value="${choice}"`);
+    }
+    expect(group.match(/<form [^>]*action="\/theme"/g)).toHaveLength(3);
+    expect(group.match(/aria-current="true"/g)).toHaveLength(1);
+    /**
+     * Finds the form of one choice.
+     * @param markup - The HTML to search.
+     * @param choice - The choice the form posts.
+     * @returns The form's HTML.
+     */
+    const formOf = (markup: string, choice: string): string =>
+      markup.split("<form ").find((form) => form.includes(`name="theme" value="${choice}"`)) ?? "";
+
+    expect(formOf(group, "dark")).toContain('aria-current="true"');
+    expect(formOf(group, "light")).not.toContain("aria-current");
+    // With no scheme forced, the system's is the one in force.
+    const system = html(createElement(Sidebar, { login: "example-user" }));
+    expect(formOf(system, "system")).toContain('aria-current="true"');
+  });
+
+  it("signs out with a post to the sign-out route, from inside the menu", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+    const menu = out.slice(out.indexOf("popover="));
+
+    expect(menu).toMatch(/<form [^>]*action="\/auth\/logout"/);
+    expect(menu).toContain("Sign out");
   });
 
   it("shows a login as text, never as markup", () => {

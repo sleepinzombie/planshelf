@@ -5,7 +5,7 @@
  *
  * A tooltip only adds to what is already there. The trigger must have its own name, such as visible
  * text or an `aria-label`, so the tooltip is hidden from screen readers and nobody hears it twice.
- * It goes away on Escape, on scrolling and when the pointer or focus leaves. It never shows for a
+ * It goes away on Escape, on a click, on scrolling and when the pointer or focus leaves. It never shows for a
  * touch, where a tap would leave it stuck, and it needs a script, so without one it is not shown.
  */
 
@@ -107,6 +107,7 @@ export const Tooltip = ({
         }
       }}
       onPointerLeave={hide}
+      onClick={hide}
       onFocus={(event: FocusEvent) => {
         // Focus that came from a mouse click is not a reason to show it.
         if (!disabled && event.target.matches(":focus-visible")) {
