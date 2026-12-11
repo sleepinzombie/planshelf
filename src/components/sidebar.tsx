@@ -8,12 +8,11 @@
 import { BookOpen, LayoutDashboard, ListChecks, TriangleAlert } from "lucide-react";
 import { Suspense, type ReactElement, type ReactNode } from "react";
 
+import { AccountMenu } from "@/components/account-menu";
 import { Icon } from "@/components/icon";
 import { NavLink } from "@/components/nav-link";
 import { SearchLauncher } from "@/components/search-launcher";
 import { Skeleton } from "@/components/skeleton";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Tooltip } from "@/components/tooltip";
 import { listHref } from "@/lib/plans/filters";
 import { loadRepository } from "@/lib/plans/load";
 import { CONVENTIONS_HREF } from "@/lib/plans/routes";
@@ -161,28 +160,8 @@ export const Sidebar = ({
         <ProjectList />
       </Suspense>
     </nav>
-    <Tooltip label={login}>
-      <div
-        role="img"
-        aria-label={login}
-        className="mt-auto hidden size-10 items-center justify-center self-center rounded-full bg-accent-soft font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:flex"
-      >
-        {[...login][0]}
-      </div>
-    </Tooltip>
-    <div className="mt-auto flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 lg:group-data-[collapsed=true]/side:hidden">
-      <span className="min-w-0 truncate font-medium">{login}</span>
-      <div className="flex flex-wrap gap-2">
-        <ThemeToggle current={theme} />
-        <form method="post" action="/auth/logout">
-          <button
-            type="submit"
-            className="rounded-md border border-line px-3 py-2 text-sm text-muted hover:text-foreground sm:py-1"
-          >
-            Sign out
-          </button>
-        </form>
-      </div>
+    <div className="mt-auto">
+      <AccountMenu login={login} theme={theme} />
     </div>
   </div>
 );

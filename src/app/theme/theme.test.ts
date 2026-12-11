@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { THEME_COOKIE, forcedTheme, nextChoice, parseChoice } from "@/lib/theme";
+import { THEME_COOKIE, forcedTheme, parseChoice } from "@/lib/theme";
 
 import { POST as setTheme } from "./route";
 
@@ -54,12 +54,6 @@ describe("the theme choice", () => {
     expect(forcedTheme("system")).toBeUndefined();
     expect(forcedTheme("<script>")).toBeUndefined();
     expect(forcedTheme(undefined)).toBeUndefined();
-  });
-
-  it("cycles from the system's scheme to light, dark and back", () => {
-    expect(nextChoice(undefined)).toBe("light");
-    expect(nextChoice("light")).toBe("dark");
-    expect(nextChoice("dark")).toBe("system");
   });
 });
 

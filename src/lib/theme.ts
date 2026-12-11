@@ -39,14 +39,3 @@ export const parseChoice = (value: unknown): ThemeChoice | null =>
  */
 export const forcedTheme = (value: string | undefined): ForcedTheme | undefined =>
   value === "light" || value === "dark" ? value : undefined;
-
-/**
- * Picks the next choice when the toggle is pressed: from the system's scheme to light, then dark,
- * then back.
- * @param current - What is stored now.
- * @returns The choice the button submits.
- * @example
- * nextChoice(undefined); // "light"
- */
-export const nextChoice = (current: ForcedTheme | undefined): ThemeChoice =>
-  current === undefined ? "light" : current === "light" ? "dark" : "system";
