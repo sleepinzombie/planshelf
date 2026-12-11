@@ -20,6 +20,7 @@ import { THEME_PATH, type ForcedTheme, type ThemeChoice } from "@/lib/theme";
 
 import { Icon } from "./icon";
 import { useSidebar } from "./sidebar-context";
+import { useTheme } from "./theme-provider";
 import { Tooltip } from "./tooltip";
 
 /** The scheme choices, in the order they are listed. */
@@ -45,7 +46,7 @@ const ITEM =
  * Renders the account button and its menu.
  * @param props - The component's props.
  * @param props.login - The signed-in user's GitHub login.
- * @param props.theme - The colour scheme in force, or undefined when following the system.
+ * @param props.theme - The colour scheme the server read, used when no provider is above.
  * @returns The button and the menu.
  * @example
  * <AccountMenu login="example-user" theme="dark" />
@@ -64,7 +65,8 @@ export const AccountMenu = ({
   const pathname = usePathname() ?? "/";
   const query = useSearchParams()?.toString() ?? "";
   const returnTo = query ? `${pathname}?${query}` : pathname;
-  const current: ThemeChoice = theme ?? "system";
+  const live = useTheme();
+  const current: ThemeChoice = (live ? live.theme : theme) ?? "system";
   const initial = [...login][0] ?? "?";
 
   /**
@@ -125,7 +127,18 @@ export const AccountMenu = ({
         <p className="px-2.5 pb-1 text-xs tracking-wider text-muted uppercase">Theme</p>
         <div role="group" aria-label="Theme" className="flex flex-col">
           {CHOICES.map(({ choice, label, icon }) => (
-            <form key={choice} method="post" action={THEME_PATH}>
+            <form
+              key={choice}
+              method="post"
+              action={THEME_PATH}
+              onSubmit={(event) => {
+                if (live) {
+                  event.preventDefault();
+                  live.setTheme(choice);
+                  menu.current?.hidePopover();
+                }
+              }}
+            >
               <input type="hidden" name="theme" value={choice} />
               <input type="hidden" name="returnTo" value={returnTo} />
               <button

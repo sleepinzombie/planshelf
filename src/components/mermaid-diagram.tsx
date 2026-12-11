@@ -58,9 +58,15 @@ export const MermaidDiagram = ({ children }: { children?: ReactNode }): ReactEle
     };
     draw();
     scheme.addEventListener("change", draw);
+    const watcher = new MutationObserver(draw);
+    watcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     return () => {
       current = false;
       scheme.removeEventListener("change", draw);
+      watcher.disconnect();
     };
   }, [source]);
 

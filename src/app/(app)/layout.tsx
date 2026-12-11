@@ -11,6 +11,7 @@ import { AppFrame } from "@/components/app-frame";
 import { CommandPalette } from "@/components/command-palette";
 import { Sidebar } from "@/components/sidebar";
 import { SidebarToggle } from "@/components/sidebar-toggle";
+import { ThemeProvider } from "@/components/theme-provider";
 import { requireUser } from "@/lib/auth/viewer";
 import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/sidebar";
 import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
@@ -27,7 +28,7 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
   const theme = forcedTheme(jar.get(THEME_COOKIE)?.value);
   const collapsed = isCollapsed(jar.get(SIDEBAR_COOKIE)?.value);
   return (
-    <>
+    <ThemeProvider initial={theme}>
       <AppFrame
         collapsed={collapsed}
         sidebar={<Sidebar login={user.login} theme={theme} toggle={<SidebarToggle />} />}
@@ -35,7 +36,7 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
         {children}
       </AppFrame>
       <CommandPalette />
-    </>
+    </ThemeProvider>
   );
 };
 
