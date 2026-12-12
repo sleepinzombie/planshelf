@@ -1,7 +1,15 @@
 /**
- * @file The classes that fields and buttons share across pages, so a form looks the same wherever it
- * is. Fields are 16px on a phone, so a browser does not zoom into them.
+ * @file The classes that cards, fields and buttons share across pages, so a card that is a link
+ * and one that is not look the same, and a form looks the same wherever it is. Fields are 16px on
+ * a phone, so a browser does not zoom into them.
  */
+
+/** The classes every card has. */
+export const CARD = "rounded-2xl border border-line bg-surface p-4 shadow-card";
+
+/** The extra classes a card that is a link has. */
+export const CARD_LINK =
+  "transition-colors hover:border-accent/50 focus-visible:border-accent/50 block";
 
 /** A text field or a drop-down. */
 export const FIELD =

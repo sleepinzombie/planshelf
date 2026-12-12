@@ -11,10 +11,10 @@ import type { HistoryCommit } from "@/lib/github/client";
 import { formatWhen } from "@/lib/plans/format-date";
 import { compareAction, compareHref, versionHref } from "@/lib/plans/routes";
 
-import { CARD } from "./card-styles";
-import { BUTTON_PRIMARY } from "./form-styles";
+import { BUTTON_PRIMARY, CARD } from "./styles";
 import { PageHeader } from "./page-header";
 import { SelectField } from "./select-field";
+import { TextLink } from "./text-link";
 
 /** The most commits the reader lists for a file. Reaching it means older ones are left out. */
 const LISTED_AT_MOST = 100;
@@ -132,21 +132,11 @@ export const HistoryList = ({
                       .join(" · ")}
                   </div>
                   <div className="flex flex-wrap gap-x-4 text-sm">
-                    <Link
-                      prefetch={false}
-                      href={versionHref(path, commit.sha)}
-                      className="inline-block py-1.5 text-accent hover:underline sm:py-0"
-                    >
-                      View this version
-                    </Link>
+                    <TextLink href={versionHref(path, commit.sha)}>View this version</TextLink>
                     {previous && (
-                      <Link
-                        prefetch={false}
-                        href={compareHref(path, previous.sha, commit.sha)}
-                        className="inline-block py-1.5 text-accent hover:underline sm:py-0"
-                      >
+                      <TextLink href={compareHref(path, previous.sha, commit.sha)}>
                         Compare with the version before
-                      </Link>
+                      </TextLink>
                     )}
                   </div>
                 </div>

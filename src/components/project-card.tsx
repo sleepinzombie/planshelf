@@ -9,7 +9,8 @@ import type { ReactElement, ReactNode } from "react";
 import { listHref, ALL_STATUSES } from "@/lib/plans/filters";
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/plans/summary";
 
-import { CARD } from "./card-styles";
+import { Chip } from "./chip";
+import { CARD } from "./styles";
 import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "./status-colours";
 
 /**
@@ -29,14 +30,10 @@ const Pill = ({
   dot: string;
   children: ReactNode;
 }): ReactElement => (
-  <Link
-    prefetch={false}
-    href={href}
-    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
-  >
+  <Chip href={href}>
     <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
     {children}
-  </Link>
+  </Chip>
 );
 
 /**

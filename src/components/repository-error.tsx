@@ -8,7 +8,7 @@ import type { ReactElement } from "react";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
 import type { GitHubErrorKind } from "@/lib/github/client";
 
-import { BUTTON } from "./form-styles";
+import { BUTTON } from "./styles";
 
 const MESSAGES: Record<GitHubErrorKind, { title: string; detail: string }> = {
   unauthorized: {

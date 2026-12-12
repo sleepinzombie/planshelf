@@ -3,12 +3,13 @@
  * leads back to the current version, the history and the comparison with it.
  */
 
-import Link from "next/link";
 import type { ReactElement } from "react";
 
 import type { HistoryCommit } from "@/lib/github/client";
 import { formatWhen } from "@/lib/plans/format-date";
 import { compareHref, historyHref } from "@/lib/plans/routes";
+
+import { TextLink } from "./text-link";
 
 /**
  * Renders the note.
@@ -47,29 +48,17 @@ export const VersionBanner = ({
       <p className="flex flex-wrap gap-x-4">
         {!isCurrent && (
           <>
-            <Link
-              prefetch={false}
-              href={currentHref}
-              className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
-            >
+            <TextLink href={currentHref} strong>
               Current version
-            </Link>
-            <Link
-              prefetch={false}
-              href={compareHref(path, commit.sha, current.sha)}
-              className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
-            >
+            </TextLink>
+            <TextLink href={compareHref(path, commit.sha, current.sha)} strong>
               Compare with the current version
-            </Link>
+            </TextLink>
           </>
         )}
-        <Link
-          prefetch={false}
-          href={historyHref(path)}
-          className="inline-block py-1.5 font-medium text-accent hover:underline sm:py-0"
-        >
+        <TextLink href={historyHref(path)} strong>
           History
-        </Link>
+        </TextLink>
       </p>
     </aside>
   );

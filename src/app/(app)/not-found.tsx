@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 
-import { BUTTON } from "@/components/form-styles";
+import { BUTTON } from "@/components/styles";
 
 /**
  * Renders the not-found message.

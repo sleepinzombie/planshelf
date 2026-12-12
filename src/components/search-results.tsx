@@ -11,8 +11,7 @@ import { hasKnownStatus } from "@/lib/plans/filters";
 import { viewHref } from "@/lib/plans/routes";
 import { MAX_QUERY_LENGTH, MAX_RESULTS, type SearchResult, type Segment } from "@/lib/plans/search";
 
-import { CARD } from "./card-styles";
-import { BUTTON_PRIMARY, FIELD } from "./form-styles";
+import { BUTTON_PRIMARY, CARD, FIELD } from "./styles";
 import { PageHeader } from "./page-header";
 import { StatusBadge } from "./status-badge";
 
