@@ -1,7 +1,8 @@
 /**
- * @file Tests for the addresses of the history pages and for loading them. The repository is made
- * up. As with documents, what matters is what is never read: a file that is not a plan, a doc or
- * the README, and a commit that did not change the file, must not cause a read.
+ * @file Tests for loading a file's history, one of its earlier versions and the comparison of
+ * two. The repository is made up. As with documents, what matters is what is never read: a file
+ * that is not a plan, a doc or the README, and a commit that did not change the file, must not
+ * cause a read.
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,76 +10,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitHubErrorKind } from "@/lib/github/client";
 
 import { readEntry } from "./entries";
-import {
-  README_PATH,
-  compareHref,
-  parseCommitParam,
-  parseHistoryPath,
-  versionHref,
-  historyHref,
-} from "./routes";
+import { README_PATH } from "./routes";
+import { loadComparison, loadHistory, loadVersion } from "./history";
 
 const mocks = vi.hoisted(() => ({ loadRepository: vi.fn() }));
-
-vi.mock("./load", () => ({ loadRepository: mocks.loadRepository }));
-
-import { loadComparison, loadHistory, loadVersion } from "./history";
 
 const NEW = "c".repeat(40);
 const MID = "b".repeat(40);
 const OLD = "a".repeat(40);
 
-describe("parseCommitParam", () => {
-  it("accepts a commit SHA in either case, and takes the first of a repeated parameter", () => {
-    expect(parseCommitParam(OLD)).toBe(OLD);
-    expect(parseCommitParam(OLD.toUpperCase())).toBe(OLD);
-    expect(parseCommitParam([MID, OLD])).toBe(MID);
-    expect(parseCommitParam("f".repeat(64))).toBe("f".repeat(64));
-  });
-
-  it.each([
-    undefined,
-    "",
-    "main",
-    "HEAD",
-    "abc",
-    `${OLD}0`,
-    `${OLD}/..`,
-    `${OLD}&x=1`,
-    "g".repeat(40),
-  ])("refuses %j", (value) => {
-    expect(parseCommitParam(value)).toBeNull();
-  });
-});
-
-describe("parseHistoryPath", () => {
-  it("accepts an entry and the README, and nothing else", () => {
-    expect(parseHistoryPath(["plans", "p", "a.md"])).toBe("plans/p/a.md");
-    expect(parseHistoryPath(["README.md"])).toBe(README_PATH);
-    expect(parseHistoryPath(["INDEX.md"])).toBeNull();
-    expect(parseHistoryPath(["templates", "p", "a.md"])).toBeNull();
-    expect(parseHistoryPath(["plans", "..", "a.md"])).toBeNull();
-    expect(parseHistoryPath([])).toBeNull();
-  });
-});
-
-describe("history addresses", () => {
-  it("encode each part of the path on its own and carry the commits as they are", () => {
-    expect(historyHref("plans/a b/c#d.md")).toBe("/history/plans/a%20b/c%23d.md");
-    expect(versionHref("plans/a b/c.md", OLD)).toBe(`/version/plans/a%20b/c.md?at=${OLD}`);
-    expect(compareHref("README.md", OLD, NEW)).toBe(`/compare/README.md?from=${OLD}&to=${NEW}`);
-  });
-
-  it("make addresses that parseHistoryPath reads back as the same path", () => {
-    const path = "docs/ünï project/a #1.md";
-    const segments = historyHref(path)
-      .slice("/history/".length)
-      .split("/")
-      .map((part) => decodeURIComponent(part));
-
-    expect(parseHistoryPath(segments)).toBe(path);
-  });
-});
+vi.mock("./load", () => ({ loadRepository: mocks.loadRepository }));
 
 describe("the history loaders", () => {
   const entries = [readEntry("plans/alpha/a.md", "---\ntitle: Plan A\nstatus: active\n---\n")!];

@@ -6,13 +6,13 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BASE, REPO } from "@/test/github";
+
 import { createReader, isGitHubError, type GitHubErrorKind, type TreeEntry } from "./client";
 import { getRepoConfig } from "./config";
 
-const REPO = { owner: "example-owner", name: "example-plans" };
 const TOKEN = "ghu_madeUpUserToken";
 const OTHER_TOKEN = "ghu_madeUpOtherToken";
-const BASE = "https://api.github.com/repos/example-owner/example-plans";
 
 /**
  * A made-up 40-digit object name.

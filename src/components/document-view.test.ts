@@ -1,0 +1,209 @@
+/**
+ * @file Tests for one document as a page shows it: the header with what the front matter says,
+ * the table of contents and the rendered body. Everything that comes from the file must be shown
+ * as text, never as markup.
+ */
+
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
+
+import { NO_REPO } from "@/lib/markdown/context";
+import { entry } from "@/test/entries";
+import { githubUrl as repoGithubUrl } from "@/test/markdown";
+import { hasLink, html } from "@/test/render";
+
+import { DocumentView } from "./document-view";
+
+describe("DocumentView", () => {
+  const doc = entry(
+    "plans/alpha/2026-01-02-b.md",
+    "title: Plan B: the second",
+    "status: active",
+    "created: 2026-01-02",
+    "updated: 2026-01-05",
+    "repos: [example/one, example/two]",
+    "supersedes: plans/alpha/2026-01-01-a.md",
+    "related: [docs/alpha/notes.md, plans/alpha/moved-away.md]",
+  );
+  const titles = new Map([
+    ["plans/alpha/2026-01-01-a.md", "Plan A: the first"],
+    ["docs/alpha/notes.md", "Notes"],
+    ["plans/alpha/2026-01-02-b.md", "Plan B: the second"],
+  ]);
+  const text =
+    "---\ntitle: x\n---\n# Plan B\n\nIntro.\n\n## Context\n\n### Detail\n\n#### Deeper\n\n##### Deepest\n";
+  const githubUrl = "https://github.com/example-owner/example-plans/blob/abc/plans/alpha/b.md";
+
+  /**
+   * Renders a document with the pieces above, changing some of them.
+   * @param overrides - What to change.
+   * @returns The HTML.
+   */
+  const view = (overrides: Partial<Parameters<typeof DocumentView>[0]> = {}) =>
+    html(
+      createElement(DocumentView, {
+        title: doc.title,
+        entry: doc,
+        path: doc.path,
+        text,
+        titles,
+        githubUrl,
+        context: NO_REPO,
+        ...overrides,
+      }),
+    );
+
+  it("shows the title, the status, the dates, the repos and where the file is on GitHub", () => {
+    const out = view();
+
+    expect(out).toContain("<h1");
+    expect(out).toContain("Plan B: the second");
+    expect(out).toContain(">active</span>");
+    expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
+    expect(out).toContain("2 January 2026");
+    expect(out).toContain("5 January 2026");
+    expect(out).toContain("example/one, example/two");
+    expect(hasLink(out, githubUrl, "View on GitHub")).toBe(true);
+    expect(out).toContain('rel="noopener noreferrer nofollow"');
+  });
+
+  it("links what it replaces and what it relates to when the repository has them, and shows text when not", () => {
+    const out = view();
+
+    expect(hasLink(out, "/view/plans/alpha/2026-01-01-a.md", "Plan A: the first")).toBe(true);
+    expect(hasLink(out, "/view/docs/alpha/notes.md", "Notes")).toBe(true);
+    expect(out).toContain("<span>plans/alpha/moved-away.md</span>");
+    expect(out).not.toContain("/view/plans/alpha/moved-away.md");
+  });
+
+  it("builds a table of contents from the headings, without the title and the deepest levels", () => {
+    const out = view();
+
+    expect(out).toContain('aria-label="On this page"');
+    expect(hasLink(out, "#user-content-context", "Context")).toBe(true);
+    expect(hasLink(out, "#user-content-detail", "Detail")).toBe(true);
+    expect(hasLink(out, "#user-content-deeper", "Deeper")).toBe(true);
+    expect(out).not.toContain("Deepest</a>");
+    expect(out).not.toMatch(/<a [^>]*href="#user-content-plan-b"/);
+  });
+
+  it("folds the table of contents away on a phone, so it does not push the document off the screen", () => {
+    const out = view();
+
+    expect(out).toMatch(/<details [^>]*lg:hidden[^>]*><summary[^>]*>On this page<\/summary>/);
+    expect(out).toMatch(/<nav [^>]*class="hidden [^"]*lg:block/);
+  });
+
+  it("shows no table of contents for a document with no headings to jump to", () => {
+    expect(view({ text: "Just text." })).not.toContain("On this page");
+  });
+
+  it("has a marker for the back to top button, a title it can move focus to, and no button until a script runs", () => {
+    const out = view();
+
+    expect(out).toMatch(/<span aria-hidden="true" class="block h-px"><\/span>/);
+    expect(out).toMatch(/<h1 id="page-title" tabindex="-1"/);
+    expect(out).not.toContain("Back to top");
+  });
+
+  it("has tabs for the document's other pages, and marks Read as the current one", () => {
+    const out = view({ historyHref: "/history/plans/alpha/2026-01-02-b.md" });
+
+    expect(out).toContain('aria-label="This document"');
+    expect(out).toMatch(/<span aria-current="page"[^>]*>Read<\/span>/);
+    expect(hasLink(out, "/history/plans/alpha/2026-01-02-b.md", "History")).toBe(true);
+  });
+
+  it("does not claim an earlier version is the one being read", () => {
+    const out = view({ banner: "BANNER", historyHref: "/history/x.md" });
+
+    expect(out).not.toContain('aria-current="page"');
+    expect(out).toContain("BANNER");
+    expect(hasLink(out, "/history/x.md", "History")).toBe(true);
+  });
+
+  it("shows the Conventions page without a header of fields", () => {
+    const out = view({ title: "Conventions", entry: null, text: "# Readme\n\n## Layout\n" });
+
+    expect(out).toContain("Conventions");
+    expect(out).not.toContain("Started");
+    expect(out).not.toContain(">active<");
+    expect(out).toContain("View on GitHub");
+  });
+
+  it("shows a status the entry's type cannot have in red", () => {
+    const odd = entry("plans/alpha/x.md", "title: Odd", "status: current");
+
+    expect(view({ entry: odd })).toContain("bg-bad/15");
+  });
+
+  it("shows text from the front matter as text, never as markup", () => {
+    const hostile = entry(
+      "plans/alpha/h.md",
+      "title: <img src=x onerror=alert(1)>",
+      "status: <b>active</b>",
+      "repos: [<script>alert(1)</script>]",
+      "supersedes: <SCRIPT>alert(2)</SCRIPT>",
+      "related: [<b>x</b>]",
+    );
+    const out = view({ title: hostile.title, entry: hostile });
+
+    expect(out).not.toMatch(/<(img|script|b)\b/i);
+    expect(out).toContain("&lt;SCRIPT&gt;alert(2)&lt;/SCRIPT&gt;");
+  });
+
+  it("points the links, images and badges in the body at the repository around the document", () => {
+    const context = {
+      documentPath: "plans/alpha/2026-01-02-b.md",
+      files: new Set(["plans/alpha/2026-01-01-a.md", "plans/alpha/pic.png", "templates/plan.md"]),
+      entries: new Set(["plans/alpha/2026-01-01-a.md"]),
+      githubUrl: repoGithubUrl,
+    };
+    const out = view({
+      context,
+      text: "# T\n\n[a](2026-01-01-a.md) [t](../../templates/plan.md)\n\n![p](pic.png) ![b](https://img.shields.io/badge/state-open-brightgreen)\n",
+    });
+
+    expect(hasLink(out, "/view/plans/alpha/2026-01-01-a.md", "a")).toBe(true);
+    expect(out).toContain(
+      'href="https://github.com/example-owner/example-plans/blob/abc/templates/plan.md"',
+    );
+    expect(out).toContain('src="/api/files/plans/alpha/pic.png"');
+    expect(out).toContain("markdown-badge-colour-brightgreen");
+    expect(out).not.toContain("img.shields.io");
+  });
+
+  it("renders the body through the Markdown pipeline, so a script in it does nothing", () => {
+    const out = view({
+      text: "# T\n\n<script>alert(1)</script><img src=x onerror=alert(1)>\n\n## A\n",
+    });
+
+    expect(out).not.toMatch(/<script|onerror/i);
+  });
+});
+
+describe("code blocks in a document", () => {
+  const code = html(
+    createElement(DocumentView, {
+      title: "T",
+      entry: null,
+      path: "README.md",
+      text: "# T\n\n```ts\nconst a = 1;\n```\n\n```\nplain\n```\n",
+      titles: new Map(),
+      githubUrl: "https://github.com/example-owner/example-plans/blob/abc/README.md",
+      context: NO_REPO,
+    }),
+  );
+
+  it("puts each fenced block under a header that names its language", () => {
+    expect(code).toMatch(/<div class="markdown-code-header"><small>ts<\/small>/);
+    expect(code).toMatch(/<div class="markdown-code-header"><small><\/small>/);
+    expect(code.match(/class="markdown-code"/g)).toHaveLength(2);
+  });
+
+  it("leaves the code exactly as it was written, and shows no copy button until a script runs", () => {
+    expect(code).toContain("const");
+    expect(code).toContain("plain");
+    expect(code).not.toContain("<button");
+  });
+});

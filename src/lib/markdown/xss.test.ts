@@ -15,6 +15,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
 
+import { githubUrl } from "@/test/markdown";
+
 import { NO_REPO, type RepoContext } from "./context";
 import { markdownToHast } from "./processor";
 import { Markdown, renderMarkdown } from "./render";
@@ -37,14 +39,6 @@ const SAFE_CLASSES = [
   /^markdown-badge(-(label|message|colour-[a-z]+))?$/,
   /^hl(-[ldiub](-[0-9a-f]{3,8})?)?$/,
 ];
-
-/**
- * Where a file is on GitHub in the made-up repository.
- * @param path - The file's path.
- * @returns The address.
- */
-const githubUrl = (path: string): string =>
-  `https://github.com/example-owner/example-plans/blob/abc/${path}`;
 
 /**
  * A repository with real files in it, so that attacks on links and images meet addresses that

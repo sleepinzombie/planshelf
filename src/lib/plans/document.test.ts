@@ -1,7 +1,7 @@
 /**
- * @file Tests for the paths that lead to a document, and for loading one. The repository is made
- * up. The point of the loader's tests is what is never read: a path that is not an entry of the
- * repository must not cause a single file to be fetched.
+ * @file Tests for loading a document. The repository is made up. The point of these tests is what
+ * is never read: a path that is not an entry of the repository must not cause a single file to be
+ * fetched.
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,61 +9,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitHubErrorKind } from "@/lib/github/client";
 
 import { readEntry } from "./entries";
-import { README_PATH, githubFileUrl, parseViewPath, viewHref } from "./routes";
+import { README_PATH } from "./routes";
+import { loadDocument, repoContextFor } from "./document";
 
 const mocks = vi.hoisted(() => ({ loadRepository: vi.fn() }));
 
 vi.mock("./load", () => ({ loadRepository: mocks.loadRepository }));
-
-import { loadDocument, repoContextFor } from "./document";
-
-describe("parseViewPath", () => {
-  it.each([
-    [["plans", "example-project", "2026-01-01-a.md"], "plans/example-project/2026-01-01-a.md"],
-    [["docs", "example-project", "notes.v2.md"], "docs/example-project/notes.v2.md"],
-    [["docs", "ünï-project", "ünï.md"], "docs/ünï-project/ünï.md"],
-  ])("accepts %j", (segments, path) => {
-    expect(parseViewPath(segments)).toBe(path);
-  });
-
-  it.each<[string, string[]]>([
-    ["nothing", []],
-    ["the wrong depth", ["plans", "a.md"]],
-    ["too deep", ["plans", "p", "nested", "a.md"]],
-    ["a folder that is not plans or docs", ["templates", "p", "a.md"]],
-    ["the README", ["README.md"]],
-    ["a file that is not Markdown", ["plans", "p", "a.txt"]],
-    ["a dot-dot part", ["plans", "..", "a.md"]],
-    ["a dot part", ["plans", ".", "a.md"]],
-    ["an empty part", ["plans", "", "a.md"]],
-    ["a part that holds a slash", ["plans", "p/../../x", "a.md"]],
-    ["a part that holds a backslash", ["plans", "p\\q", "a.md"]],
-    ["a part that holds a control character", ["plans", "p", "a\u0000.md"]],
-    ["a part that holds a newline", ["plans", "p", "a\n.md"]],
-    ["a very long part", ["plans", "p", `${"a".repeat(300)}.md`]],
-  ])("refuses %s", (_, segments) => {
-    expect(parseViewPath(segments)).toBeNull();
-  });
-});
-
-describe("viewHref and githubFileUrl", () => {
-  it("encode each part of a path on its own and keep the slashes", () => {
-    expect(viewHref("plans/a b/c#d?.md")).toBe("/view/plans/a%20b/c%23d%3F.md");
-    expect(
-      githubFileUrl({ owner: "example-owner", name: "example-plans" }, "abc123", "plans/a b/c.md"),
-    ).toBe("https://github.com/example-owner/example-plans/blob/abc123/plans/a%20b/c.md");
-  });
-
-  it("make addresses that parseViewPath reads back as the same path", () => {
-    const path = "docs/ünï project/a #1.md";
-    const segments = viewHref(path)
-      .slice("/view/".length)
-      .split("/")
-      .map((part) => decodeURIComponent(part));
-
-    expect(parseViewPath(segments)).toBe(path);
-  });
-});
 
 describe("loadDocument", () => {
   /**

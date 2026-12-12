@@ -190,7 +190,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
   issue is closed.
 - Milestones group the issues: "Scaffold, sign-in and security baseline", "Read path", "Finding and history", "Modern UI",
-  "Modern UI refinements" and "Documentation".
-- Labels: the GitHub defaults plus `security` and `accessibility`.
+  "Modern UI refinements", "Documentation", "Summaries" and "Codebase structure".
+- Labels: the GitHub defaults plus `security`, `accessibility` and `refactor`.
 - Each pull request closes one issue with `Closes #N` and targets `main`. Release pull requests, from `main` into
   `release`, are the exception.
