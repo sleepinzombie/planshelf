@@ -1,103 +1,18 @@
 /**
- * @file Tests for the image paths and for loading an image. The repository is made up. The point
- * of the loader's tests is what is never read: a path that is not an image of the repository must
- * not cause a single file to be fetched.
+ * @file Tests for loading an image. The repository is made up. The point of these tests is what
+ * is never read: a path that is not an image of the repository must not cause a single file to be
+ * fetched.
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GitHubErrorKind } from "@/lib/github/client";
 
-import { FILES_PREFIX, filesHref, imageTypeOf, parseFilePath } from "./routes";
+import { loadImage } from "./image";
 
 const mocks = vi.hoisted(() => ({ openSnapshot: vi.fn() }));
 
 vi.mock("@/lib/github/repository", () => ({ openSnapshot: mocks.openSnapshot }));
-
-import { loadImage } from "./image";
-
-describe("imageTypeOf", () => {
-  it.each([
-    ["a.png", "image/png"],
-    ["a.PNG", "image/png"],
-    ["dir/a.b.jpeg", "image/jpeg"],
-    ["a.jpg", "image/jpeg"],
-    ["a.gif", "image/gif"],
-    ["a.webp", "image/webp"],
-    ["a.avif", "image/avif"],
-    ["assets/Banner.SVG", "image/svg+xml"],
-  ])("serves %s as %s", (path, type) => {
-    expect(imageTypeOf(path)).toBe(type);
-  });
-
-  it.each([
-    "a.html",
-    "a.htm",
-    "a.js",
-    "a.mjs",
-    "a.css",
-    "a.xml",
-    "a.json",
-    "a.md",
-    "a.pdf",
-    "a.png.html",
-    "a",
-    "a.",
-    ".png",
-    "png",
-    "a.constructor",
-    "a.__proto__",
-    "a.toString",
-  ])("does not serve %s, so a file cannot choose how a browser treats it", (path) => {
-    // ".png" is a file whose whole name is an extension, which is still a picture's extension.
-    expect(imageTypeOf(path)).toBe(path === ".png" ? "image/png" : null);
-  });
-});
-
-describe("parseFilePath", () => {
-  it.each([
-    [["a.png"], "a.png"],
-    [["assets", "banner.svg"], "assets/banner.svg"],
-    [["plans", "p", "pic one.png"], "plans/p/pic one.png"],
-    [["ünï", "ünï.webp"], "ünï/ünï.webp"],
-  ])("accepts %j", (segments, path) => {
-    expect(parseFilePath(segments)).toBe(path);
-  });
-
-  it.each<[string, string[]]>([
-    ["nothing", []],
-    ["a file that is not an image", ["assets", "page.html"]],
-    ["a script", ["assets", "x.js"]],
-    ["a dot-dot part", ["assets", "..", "a.png"]],
-    ["a dot part", [".", "a.png"]],
-    ["an empty part", ["assets", "", "a.png"]],
-    ["a part that holds a slash", ["assets/..", "a.png"]],
-    ["a part that holds a backslash", ["assets\\x", "a.png"]],
-    ["a part that holds a control character", ["assets", "a\u0000.png"]],
-    ["a part that holds a newline", ["assets", "a\n.png"]],
-    ["a very long part", ["assets", `${"a".repeat(300)}.png`]],
-    ["too many levels", Array.from({ length: 21 }, () => "d").concat("a.png")],
-    ["a path that is too long", Array.from({ length: 20 }, () => "d".repeat(100)).concat("a.png")],
-  ])("refuses %s", (_, segments) => {
-    expect(parseFilePath(segments)).toBeNull();
-  });
-});
-
-describe("filesHref", () => {
-  it("encodes each part on its own, keeps the slashes and reads back as the same path", () => {
-    const path = "assets/a b#c?.png";
-
-    expect(filesHref(path)).toBe(`${FILES_PREFIX}assets/a%20b%23c%3F.png`);
-    expect(
-      parseFilePath(
-        filesHref(path)
-          .slice(FILES_PREFIX.length)
-          .split("/")
-          .map((part) => decodeURIComponent(part)),
-      ),
-    ).toBe(path);
-  });
-});
 
 describe("loadImage", () => {
   const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);

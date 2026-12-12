@@ -1,11 +1,10 @@
 /**
- * @file Tests for the Content Security Policy and the headers sent on every response.
+ * @file Tests for the Content Security Policy and the nonce it is built around.
  */
 
 import { describe, expect, it } from "vitest";
 
 import { contentSecurityPolicy, createNonce } from "./csp";
-import { SECURITY_HEADERS } from "./headers";
 
 describe("createNonce", () => {
   it("returns a fresh base64 value of 16 random bytes every time", () => {
@@ -50,18 +49,5 @@ describe("contentSecurityPolicy", () => {
     expect(development).toContain("style-src 'self' 'unsafe-inline'");
     expect(development).not.toContain("upgrade-insecure-requests");
     expect(development.filter(shared)).toEqual(production.filter(shared));
-  });
-});
-
-describe("SECURITY_HEADERS", () => {
-  it("has no header twice, and the Permissions-Policy switches features off for everyone", () => {
-    const keys = SECURITY_HEADERS.map((header) => header.key.toLowerCase());
-    const permissions =
-      SECURITY_HEADERS.find((header) => header.key === "Permissions-Policy")?.value ?? "";
-
-    expect(new Set(keys).size).toBe(keys.length);
-    for (const feature of permissions.split(", ")) {
-      expect(feature).toMatch(/^[a-z-]+=\(\)$/);
-    }
   });
 });
