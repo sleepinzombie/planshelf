@@ -7,6 +7,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { githubUrl } from "@/test/markdown";
+
 import type { RepoContext } from "./context";
 import { Markdown, renderMarkdown } from "./render";
 
@@ -16,14 +18,6 @@ import { Markdown, renderMarkdown } from "./render";
  * @returns The HTML.
  */
 const html = (source: string): string => renderToStaticMarkup(createElement(Markdown, { source }));
-
-/**
- * Where a file is on GitHub in the made-up repository.
- * @param path - The file's path.
- * @returns The address.
- */
-const githubUrl = (path: string): string =>
-  `https://github.com/example-owner/example-plans/blob/abc/${path}`;
 
 /**
  * A repository for a document to be rendered in. The document is `plans/p/doc.md`.

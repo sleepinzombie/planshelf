@@ -6,11 +6,11 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BASE, REPO } from "@/test/github";
+
 import { createReader, isGitHubError } from "./client";
 import { createFlights, createSizedCache } from "./lru";
 
-const REPO = { owner: "example-owner", name: "example-plans" };
-const BASE = "https://api.github.com/repos/example-owner/example-plans";
 const HEAD = "a".repeat(40);
 const PNG_SHA = "1".repeat(40);
 
