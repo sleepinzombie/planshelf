@@ -19,7 +19,7 @@
 
 import "server-only";
 
-import { API_BASE, API_VERSION, USER_AGENT } from "./api";
+import { API_BASE, API_VERSION, REQUEST_TIMEOUT_MS, USER_AGENT, logFailure } from "./api";
 import type { RepoConfig } from "./config";
 import { createFlights, createSizedCache } from "./lru";
 
@@ -167,7 +167,6 @@ const MAX_MESSAGE_LENGTH = 200;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 // Only the newest few trees are worth keeping: the head moves forward and older ones are not asked for.
 const MAX_TREES = 3;
-const TIMEOUT_MS = 10_000;
 // Git object names: 40 hex digits, or 64 for repositories that use SHA-256.
 const OBJECT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 // Regular files only. Symbolic links (120000) and submodules (160000) are not content.
@@ -203,15 +202,6 @@ const decodeBytes = async (response: Response): Promise<Uint8Array> =>
 const sizeOfBytes = (data: Uint8Array): number => data.byteLength;
 
 /**
- * Logs a failed GitHub call without anything secret in it.
- * @param step - Which call failed.
- * @param status - The HTTP status, if there was a response.
- */
-const logFailure = (step: string, status?: number): void => {
-  console.error(`Repository: ${step} failed${status === undefined ? "" : ` (${status})`}.`);
-};
-
-/**
  * Turns an unsuccessful response into the error a page can act on.
  * @param response - The response GitHub sent.
  * @param step - Which call it answered, for the log.
@@ -219,7 +209,7 @@ const logFailure = (step: string, status?: number): void => {
  */
 const errorFor = (response: Response, step: string): GitHubError => {
   const { status } = response;
-  logFailure(step, status);
+  logFailure("Repository", step, status);
   if (status === 401) {
     return githubError("unauthorized", "GitHub did not accept the token.");
   }
@@ -242,7 +232,7 @@ const errorFor = (response: Response, step: string): GitHubError => {
  * @returns The error to throw.
  */
 const invalid = (step: string, message: string): GitHubError => {
-  logFailure(step);
+  logFailure("Repository", step);
   return githubError("invalid", message);
 };
 
@@ -300,10 +290,10 @@ export const createReader = (options: ReaderOptions): Reader => {
           ...(etag ? { "If-None-Match": etag } : {}),
         },
         cache: "no-store",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
     } catch {
-      logFailure(step);
+      logFailure("Repository", step);
       throw githubError("unavailable", "GitHub could not be reached.");
     }
   };

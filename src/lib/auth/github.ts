@@ -8,11 +8,10 @@
 
 import "server-only";
 
-import { API_BASE, API_VERSION, USER_AGENT } from "../github/api";
+import { API_BASE, API_VERSION, REQUEST_TIMEOUT_MS, USER_AGENT, logFailure } from "../github/api";
 import { callbackUrl, type AuthConfig } from "./config";
 
 const OAUTH_BASE = "https://github.com/login/oauth";
-const TIMEOUT_MS = 10_000;
 
 /** The tokens GitHub returns for a signed-in user. */
 export type TokenSet = {
@@ -32,15 +31,6 @@ export type GitHubUser = {
   id: number;
   /** The login. */
   login: string;
-};
-
-/**
- * Logs a failed GitHub call without anything secret in it.
- * @param step - Which call failed.
- * @param detail - An HTTP status or GitHub error code, if there is one.
- */
-const logFailure = (step: string, detail?: string | number): void => {
-  console.error(`Sign-in: ${step} failed${detail === undefined ? "" : ` (${detail})`}.`);
 };
 
 /**
@@ -113,16 +103,16 @@ const requestTokens = async (
         ...grant,
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
-      logFailure(step, response.status);
+      logFailure("Sign-in", step, response.status);
       return null;
     }
     // GitHub reports a refused code or refresh token with a 200 status and an `error` field.
     const body = (await response.json()) as Record<string, unknown>;
     if (typeof body.access_token !== "string" || body.access_token === "") {
-      logFailure(step, errorCode(body.error));
+      logFailure("Sign-in", step, errorCode(body.error));
       return null;
     }
     return {
@@ -132,7 +122,7 @@ const requestTokens = async (
       refreshTokenExpiresAt: expiresAt(body.refresh_token_expires_in, now),
     };
   } catch {
-    logFailure(step);
+    logFailure("Sign-in", step);
     return null;
   }
 };
@@ -194,20 +184,20 @@ export const fetchUser = async (accessToken: string): Promise<GitHubUser | null>
         "X-GitHub-Api-Version": API_VERSION,
       },
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
-      logFailure("reading the user", response.status);
+      logFailure("Sign-in", "reading the user", response.status);
       return null;
     }
     const body = (await response.json()) as Record<string, unknown>;
     if (!Number.isSafeInteger(body.id) || typeof body.login !== "string") {
-      logFailure("reading the user", "unexpected response");
+      logFailure("Sign-in", "reading the user", "unexpected response");
       return null;
     }
     return { id: body.id as number, login: body.login };
   } catch {
-    logFailure("reading the user");
+    logFailure("Sign-in", "reading the user");
     return null;
   }
 };
@@ -236,17 +226,17 @@ export const revokeToken = async (config: AuthConfig, accessToken: string): Prom
         },
         body: JSON.stringify({ access_token: accessToken }),
         cache: "no-store",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       },
     );
     // 404 means the token was already invalid, which is the outcome revoking is for.
     if (response.status === 204 || response.status === 404) {
       return true;
     }
-    logFailure("revoking the token", response.status);
+    logFailure("Sign-in", "revoking the token", response.status);
     return false;
   } catch {
-    logFailure("revoking the token");
+    logFailure("Sign-in", "revoking the token");
     return false;
   }
 };

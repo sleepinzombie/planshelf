@@ -11,7 +11,7 @@ import { INDEX_PATH } from "@/lib/plans/index-file";
 import { viewHref } from "@/lib/plans/routes";
 import type { DriftGroup } from "@/lib/plans/summary";
 
-import { CARD } from "./card-styles";
+import { CARD } from "./styles";
 import { PageHeader } from "./page-header";
 
 /**

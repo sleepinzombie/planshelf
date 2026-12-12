@@ -5,7 +5,18 @@
 
 import { describe, expect, it } from "vitest";
 
-import { listEntries, locateEntry, readEntry } from "./entries";
+import { entryDate, entryLabel, listEntries, locateEntry, readEntry } from "./entries";
+
+describe("entryLabel and entryDate", () => {
+  const dates = { created: "2026-01-01", updated: "2026-02-03" };
+
+  it("name the type, and pick the date a plan or a doc is listed by", () => {
+    expect(entryLabel({ type: "plan" })).toBe("Plan");
+    expect(entryLabel({ type: "doc" })).toBe("Doc");
+    expect(entryDate({ type: "plan", ...dates })).toBe("2026-01-01");
+    expect(entryDate({ type: "doc", ...dates })).toBe("2026-02-03");
+  });
+});
 
 describe("locateEntry", () => {
   it.each([

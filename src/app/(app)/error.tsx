@@ -6,7 +6,7 @@
  * try again. Failures of GitHub are handled by the pages themselves, with a message of their own.
  */
 
-import { BUTTON } from "@/components/form-styles";
+import { BUTTON } from "@/components/styles";
 
 /**
  * Renders the fallback for an unexpected error.

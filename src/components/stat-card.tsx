@@ -5,7 +5,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { CARD, CARD_LINK } from "./card-styles";
+import { CARD, CARD_LINK } from "./styles";
 
 /**
  * One headline number, which links to the entries it counts.

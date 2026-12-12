@@ -9,23 +9,9 @@ import type { ReactElement, ReactNode } from "react";
 import { listHref, ALL_STATUSES } from "@/lib/plans/filters";
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/plans/summary";
 
-import { CARD } from "./card-styles";
-
-/**
- * The colour of each status, as the full class names Tailwind needs to see, once for a dot and
- * once for a part of the bar. Anything else is shown as the colour for a mistake.
- */
-const SWATCH: Readonly<Record<string, { dot: string; fill: string }>> = {
-  active: { dot: "bg-ok", fill: "fill-ok" },
-  draft: { dot: "bg-muted/60", fill: "fill-muted/60" },
-  done: { dot: "bg-info", fill: "fill-info" },
-  abandoned: { dot: "bg-line", fill: "fill-line" },
-  current: { dot: "bg-ok", fill: "fill-ok" },
-  outdated: { dot: "bg-warn", fill: "fill-warn" },
-  archived: { dot: "bg-line", fill: "fill-line" },
-};
-
-const OTHER_SWATCH = { dot: "bg-bad", fill: "fill-bad" };
+import { Chip } from "./chip";
+import { CARD } from "./styles";
+import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "./status-colours";
 
 /**
  * A link shaped like a pill, which is how a status shows on a project's card.
@@ -44,14 +30,10 @@ const Pill = ({
   dot: string;
   children: ReactNode;
 }): ReactElement => (
-  <Link
-    prefetch={false}
-    href={href}
-    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
-  >
+  <Chip href={href}>
     <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
     {children}
-  </Link>
+  </Chip>
 );
 
 /**
@@ -68,9 +50,9 @@ const Bar = ({ project }: { project: ProjectSummary }): ReactElement => {
     ...STATUS_COLUMNS.map((status) => ({
       key: status,
       count: project.counts[status] ?? 0,
-      fill: (SWATCH[status] ?? OTHER_SWATCH).fill,
+      fill: (STATUS_COLOURS[status] ?? UNKNOWN_STATUS_COLOUR).fill,
     })),
-    { key: "other", count: project.other, fill: OTHER_SWATCH.fill },
+    { key: "other", count: project.other, fill: UNKNOWN_STATUS_COLOUR.fill },
   ].filter((part) => part.count > 0);
   let start = 0;
   return (
@@ -130,7 +112,7 @@ export const ProjectCard = ({ project }: { project: ProjectSummary }): ReactElem
         <Pill
           key={status}
           href={listHref({ project: project.project, status })}
-          dot={(SWATCH[status] ?? OTHER_SWATCH).dot}
+          dot={(STATUS_COLOURS[status] ?? UNKNOWN_STATUS_COLOUR).dot}
         >
           {status}{" "}
           <b className="font-semibold text-foreground tabular-nums">{project.counts[status]}</b>
@@ -139,7 +121,7 @@ export const ProjectCard = ({ project }: { project: ProjectSummary }): ReactElem
       {project.other > 0 && (
         <Pill
           href={listHref({ project: project.project, status: ALL_STATUSES })}
-          dot={OTHER_SWATCH.dot}
+          dot={UNKNOWN_STATUS_COLOUR.dot}
         >
           other <b className="font-semibold text-foreground tabular-nums">{project.other}</b>
         </Pill>

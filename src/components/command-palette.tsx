@@ -18,6 +18,7 @@ import {
   type PalettePage,
   type PaletteResponse,
 } from "@/lib/plans/palette";
+import { entryLabel } from "@/lib/plans/entries";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/plans/search";
 
 import { StatusBadge } from "./status-badge";
@@ -132,7 +133,7 @@ export const CommandPalette = (): ReactElement => {
             <StatusBadge status={entry.status} known={entry.known} />
           </span>
           <span className="truncate text-xs text-muted">
-            {entry.type === "plan" ? "Plan" : "Doc"} in {entry.project}
+            {entryLabel(entry)} in {entry.project}
             {entry.snippet ? ` · ${entry.snippet}` : ""}
           </span>
         </span>

@@ -6,7 +6,14 @@
  * entries' own fields, so an unknown value matches nothing instead of failing.
  */
 
-import { DOC_ORDER, PLAN_ORDER, SHOWN_BY_DEFAULT, type Entry, type EntryType } from "./entries";
+import {
+  DOC_ORDER,
+  PLAN_ORDER,
+  SHOWN_BY_DEFAULT,
+  entryDate,
+  type Entry,
+  type EntryType,
+} from "./entries";
 
 /** What the list is narrowed to. An empty text means "no restriction". */
 export type Filters = {
@@ -138,8 +145,8 @@ const statusRank = (entry: Entry): number => {
  */
 export const sortForList = (entries: readonly Entry[]): Entry[] =>
   [...entries].sort((a, b) => {
-    const dateA = a.type === "plan" ? a.created : a.updated;
-    const dateB = b.type === "plan" ? b.created : b.updated;
+    const dateA = entryDate(a);
+    const dateB = entryDate(b);
     return (
       (a.project < b.project ? -1 : a.project > b.project ? 1 : 0) ||
       (a.type === b.type ? 0 : a.type === "plan" ? -1 : 1) ||

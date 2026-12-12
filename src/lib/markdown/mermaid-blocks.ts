@@ -8,27 +8,17 @@
  * as a code block until the diagram has been drawn, and keeps showing it when it cannot be.
  */
 
-import type { Element, ElementContent, Root } from "hast";
+import type { Element, Root } from "hast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
+
+import { textOf } from "./text";
 
 /** The name of the element that stands for a diagram. */
 export const MERMAID_TAG = "mermaid-diagram";
 
 /** The longest diagram source that is drawn, in characters. A longer one stays a code block. */
 export const MAX_DIAGRAM_SOURCE = 20_000;
-
-/**
- * Collects the text inside an element.
- * @param node - An element or one of its children.
- * @returns The text of every text node below it, joined.
- */
-const textOf = (node: ElementContent): string =>
-  node.type === "text"
-    ? node.value
-    : node.type === "element"
-      ? node.children.map((child) => textOf(child)).join("")
-      : "";
 
 /**
  * Whether a code element was fenced as Mermaid.

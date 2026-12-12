@@ -14,12 +14,12 @@ import {
   sortForList,
   type Filters,
 } from "@/lib/plans/filters";
-import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, type Entry } from "@/lib/plans/entries";
+import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, entryDate, type Entry } from "@/lib/plans/entries";
 import { formatDate } from "@/lib/plans/format-date";
 import { viewHref } from "@/lib/plans/routes";
 
-import { CARD } from "./card-styles";
-import { BUTTON, BUTTON_PRIMARY } from "./form-styles";
+import { BUTTON, BUTTON_PRIMARY, CARD } from "./styles";
+import { Chip } from "./chip";
 import { PageHeader } from "./page-header";
 import { SelectField } from "./select-field";
 import { StatusBadge } from "./status-badge";
@@ -168,15 +168,11 @@ export const EntryList = ({
           <ul aria-label="Filters that are set" className="flex flex-wrap gap-2">
             {chips.map((chip) => (
               <li key={chip.label}>
-                <Link
-                  prefetch={false}
-                  href={chip.without}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-xs text-muted transition-colors hover:text-foreground"
-                >
+                <Chip href={chip.without}>
                   {chip.label}
                   <span aria-hidden="true">×</span>
                   <span className="sr-only"> (remove this filter)</span>
-                </Link>
+                </Chip>
               </li>
             ))}
           </ul>
@@ -209,7 +205,7 @@ export const EntryList = ({
                   </span>
                   <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
                   <span className="whitespace-nowrap tabular-nums">
-                    {formatDate(entry.type === "plan" ? entry.created : entry.updated)}
+                    {formatDate(entryDate(entry))}
                     <span className="sr-only">
                       {entry.type === "plan" ? " (started)" : " (updated)"}
                     </span>

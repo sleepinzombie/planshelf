@@ -24,10 +24,8 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { HistoryButtons } from "@/components/history-buttons";
 import { Icon } from "@/components/icon";
 import { SidebarContext } from "@/components/sidebar-context";
+import { WIDE } from "@/lib/screen";
 import { sidebarCookie } from "@/lib/sidebar";
-
-/** The width from which the sidebar is always shown, as the same media query Tailwind's `lg` uses. */
-const WIDE = "(min-width: 64rem)";
 
 /**
  * Renders the frame.

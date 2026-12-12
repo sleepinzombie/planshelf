@@ -7,7 +7,7 @@
 import { ChevronDown } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactElement } from "react";
 
-import { FIELD } from "./form-styles";
+import { FIELD } from "./styles";
 import { Icon } from "./icon";
 
 /**

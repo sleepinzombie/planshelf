@@ -39,6 +39,28 @@ export type Entry = {
   related: string[];
 };
 
+/**
+ * The word for an entry's type, as a page names it.
+ * @param entry - Anything with an entry's type.
+ * @param entry.type - Whether it is a plan or a doc.
+ * @returns "Plan" or "Doc".
+ * @example
+ * entryLabel({ type: "doc" }); // "Doc"
+ */
+export const entryLabel = (entry: { type: EntryType }): "Plan" | "Doc" =>
+  entry.type === "plan" ? "Plan" : "Doc";
+
+/**
+ * The date an entry is listed and ordered by: when a plan was started, and when a doc was last
+ * updated, as in the repository's own tooling.
+ * @param entry - An entry, or anything with its type and dates.
+ * @returns The date, as written in the file.
+ * @example
+ * entryDate({ type: "plan", created: "2026-01-01", updated: "2026-02-01" }); // "2026-01-01"
+ */
+export const entryDate = (entry: Pick<Entry, "type" | "created" | "updated">): string =>
+  entry.type === "plan" ? entry.created : entry.updated;
+
 /** The statuses a plan can have, in the order they are shown. */
 export const PLAN_ORDER = ["active", "draft", "done", "abandoned"] as const;
 /** The statuses a doc can have, in the order they are shown. */

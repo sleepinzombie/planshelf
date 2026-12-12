@@ -6,7 +6,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { CARD } from "./card-styles";
+import { CARD } from "./styles";
 
 /** How many of the things that need attention the panel lists. The drift page lists them all. */
 const ATTENTION_SHOWN = 6;
