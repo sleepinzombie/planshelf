@@ -14,7 +14,7 @@ import {
   sortForList,
   type Filters,
 } from "@/lib/plans/filters";
-import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, type Entry } from "@/lib/plans/entries";
+import { DOC_KINDS, DOC_ORDER, PLAN_ORDER, entryDate, type Entry } from "@/lib/plans/entries";
 import { formatDate } from "@/lib/plans/format-date";
 import { viewHref } from "@/lib/plans/routes";
 
@@ -209,7 +209,7 @@ export const EntryList = ({
                   </span>
                   <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
                   <span className="whitespace-nowrap tabular-nums">
-                    {formatDate(entry.type === "plan" ? entry.created : entry.updated)}
+                    {formatDate(entryDate(entry))}
                     <span className="sr-only">
                       {entry.type === "plan" ? " (started)" : " (updated)"}
                     </span>

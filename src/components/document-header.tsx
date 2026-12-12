@@ -7,7 +7,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import type { Entry } from "@/lib/plans/entries";
+import { entryLabel, type Entry } from "@/lib/plans/entries";
 import { hasKnownStatus } from "@/lib/plans/filters";
 import { formatDate } from "@/lib/plans/format-date";
 import { viewHref } from "@/lib/plans/routes";
@@ -119,7 +119,7 @@ export const DocumentHeader = ({
           {entry && <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />}
           {entry && (
             <span>
-              {entry.type === "plan" ? "Plan" : "Doc"} in{" "}
+              {entryLabel(entry)} in{" "}
               <Link
                 prefetch={false}
                 href={`/entries?project=${encodeURIComponent(entry.project)}`}
