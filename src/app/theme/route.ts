@@ -8,12 +8,9 @@
 import { getAuthConfig } from "@/lib/auth/config";
 import { isSameOriginRequest, redirectResponse, textResponse } from "@/lib/auth/http";
 import { safeReturnTo } from "@/lib/auth/return-to";
-import { THEME_COOKIE, parseChoice } from "@/lib/theme";
+import { parseChoice, themeCookie } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
-
-/** A year, so the choice outlives the sign-in session. */
-const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /**
  * Stores the choice.
@@ -33,13 +30,7 @@ export const POST = async (request: Request): Promise<Response> => {
   const returnTo = form.get("returnTo");
 
   const headers = new Headers();
-  const secure = config.appOrigin.startsWith("https://") ? "; Secure" : "";
-  headers.append(
-    "Set-Cookie",
-    choice === "system"
-      ? `${THEME_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
-      : `${THEME_COOKIE}=${choice}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax${secure}`,
-  );
+  headers.append("Set-Cookie", themeCookie(choice, config.appOrigin.startsWith("https://")));
   return redirectResponse(
     `${config.appOrigin}${safeReturnTo(typeof returnTo === "string" ? returnTo : null)}`,
     headers,

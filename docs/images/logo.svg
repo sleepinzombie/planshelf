@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Planshelf">
+  <defs>
+    <linearGradient id="mark" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6d5efc" />
+      <stop offset="1" stop-color="#d946ef" />
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#mark)" />
+  <g fill="#ffffff">
+    <rect x="22" y="31" width="11" height="34" rx="3" opacity="0.92" />
+    <rect x="37" y="22" width="11" height="43" rx="3" />
+    <rect x="52" y="35" width="11" height="30" rx="3" opacity="0.92" />
+    <rect x="65.5" y="30" width="11" height="35" rx="3" opacity="0.78" transform="rotate(10 71 65)" />
+  </g>
+  <rect x="17" y="68" width="62" height="5" rx="2.5" fill="#ffffff" />
+</svg>

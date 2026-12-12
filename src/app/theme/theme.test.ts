@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { THEME_COOKIE, forcedTheme, nextChoice, parseChoice } from "@/lib/theme";
+import { THEME_COOKIE, forcedTheme, parseChoice, themeCookie } from "@/lib/theme";
 
 import { POST as setTheme } from "./route";
 
@@ -55,11 +55,23 @@ describe("the theme choice", () => {
     expect(forcedTheme("<script>")).toBeUndefined();
     expect(forcedTheme(undefined)).toBeUndefined();
   });
+});
 
-  it("cycles from the system's scheme to light, dark and back", () => {
-    expect(nextChoice(undefined)).toBe("light");
-    expect(nextChoice("light")).toBe("dark");
-    expect(nextChoice("dark")).toBe("system");
+describe("themeCookie", () => {
+  it("stores a forced scheme for a year, for every page, and not across sites", () => {
+    expect(themeCookie("dark", false)).toBe(
+      `${THEME_COOKIE}=dark; Path=/; Max-Age=31536000; SameSite=Lax`,
+    );
+    expect(themeCookie("light", false)).toContain(`${THEME_COOKIE}=light;`);
+  });
+
+  it("removes the cookie for the system's scheme, which is what no cookie means", () => {
+    expect(themeCookie("system", false)).toBe(`${THEME_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`);
+  });
+
+  it("is only sent over HTTPS when the page is served over it", () => {
+    expect(themeCookie("dark", true)).toMatch(/; Secure$/);
+    expect(themeCookie("dark", false)).not.toContain("Secure");
   });
 });
 

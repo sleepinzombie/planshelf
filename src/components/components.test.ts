@@ -8,9 +8,17 @@ import { createElement, Fragment, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+// The page the tests pretend to be on, for the components that read the address.
+const current = vi.hoisted(() => ({ path: null as string | null }));
+
 // The palette asks the router for navigation, which only exists inside a running app.
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * The address of the page the test is on.
+   * @returns The path, or null when none is set, as outside a running app.
+   */
+  usePathname: () => current.path,
   /**
    * A router that goes nowhere.
    * @returns The router.
@@ -21,6 +29,16 @@ vi.mock("next/navigation", async (importOriginal) => ({
      * @returns Nothing.
      */
     push: () => undefined,
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    back: () => undefined,
+    /**
+     * Does nothing.
+     * @returns Nothing.
+     */
+    forward: () => undefined,
   }),
 }));
 
@@ -37,8 +55,11 @@ import { DocumentView } from "./document-view";
 import { EntryList } from "./entry-list";
 import { DiffView } from "./diff-view";
 import { DriftReport } from "./drift-report";
+import { HistoryButtons } from "./history-buttons";
 import { HistoryList } from "./history-list";
 import { Sidebar } from "./sidebar";
+import { SidebarToggle } from "./sidebar-toggle";
+import { Tooltip } from "./tooltip";
 import { Skeleton, SkeletonStatus } from "./skeleton";
 import { VersionBanner } from "./version-banner";
 import { RepositoryError } from "./repository-error";
@@ -242,7 +263,7 @@ describe("EntryList", () => {
 
     expect(out).toContain('text-muted">docs/alpha/notes.md</span>');
     expect(out).toContain("doc, reference");
-    expect(out).toContain("2026-01-09");
+    expect(out).toContain("9 January 2026");
     expect(out).toContain(">current</span>");
   });
 
@@ -359,6 +380,45 @@ describe("Sidebar", () => {
     expect(out).toMatch(/<input[^>]*type="search"[^>]*class="[^"]*text-base[^"]*sm:text-sm/);
   });
 
+  it("gives each page link an icon that a screen reader skips, with the label still in the link", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    for (const label of ["Dashboard", "List", "Conventions", "Drift"]) {
+      expect(out).toMatch(
+        new RegExp(
+          `<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg><span [^>]*>${label}</span></a>`,
+        ),
+      );
+    }
+    expect(out).not.toMatch(/<svg(?![^>]*aria-hidden="true")/);
+  });
+
+  it("keeps every label as text when the sidebar is a rail, hiding it from sight but not from a screen reader", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    expect(out).toMatch(
+      /<span class="[^"]*lg:group-data-\[collapsed=true\]\/side:sr-only">Drift<\/span>/,
+    );
+    expect(out).toMatch(/<span class="[^"]*sr-only[^"]*">Planshelf\s*<\/span>/);
+  });
+
+  it("draws no tooltip until the pointer rests on something, and leaves the trigger as it is", () => {
+    const button = createElement("button", { type: "button" }, "Go");
+    const props = { label: "Go somewhere", children: button };
+    const out = html(createElement(Tooltip, props));
+
+    expect(out).toBe('<span class="contents"><button type="button">Go</button></span>');
+    expect(out).not.toContain("Go somewhere");
+  });
+
+  it("shows no button that collapses the sidebar until a script runs, and the rail needs none of it", () => {
+    const toggle = createElement(SidebarToggle);
+    const out = html(createElement(Sidebar, { login: "example-user", toggle }));
+
+    expect(out).not.toContain("Collapse the sidebar");
+    expect(out).not.toContain("Expand the sidebar");
+  });
+
   it("has a search field that works as a form without a script, and names the palette's shortcut", () => {
     const out = html(createElement(Sidebar, { login: "example-user" }));
 
@@ -366,11 +426,46 @@ describe("Sidebar", () => {
     expect(out).not.toContain("⌘K");
   });
 
-  it("has a theme button that posts the next choice", () => {
-    const out = html(createElement(Sidebar, { login: "example-user", theme: "light" }));
+  it("shows who is signed in on a button that opens the account menu", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
 
-    expect(out).toMatch(/<form [^>]*action="\/theme"/);
-    expect(out).toContain('name="theme" value="dark"');
+    expect(out).toMatch(/<button [^>]*popovertarget="[^"]+"[^>]*>/i);
+    expect(out).toContain(">example-user</span>");
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*">e<\/span>/);
+    expect(out).toMatch(/<div [^>]*popover="auto"[^>]*aria-label="Account"/);
+  });
+
+  it("offers System, Light and Dark as form posts to the theme route, and marks the one in force", () => {
+    const out = html(createElement(Sidebar, { login: "example-user", theme: "dark" }));
+    const group = out.slice(out.indexOf('role="group"'), out.indexOf("<hr"));
+
+    for (const choice of ["system", "light", "dark"]) {
+      expect(group).toContain(`name="theme" value="${choice}"`);
+    }
+    expect(group.match(/<form [^>]*action="\/theme"/g)).toHaveLength(3);
+    expect(group.match(/aria-current="true"/g)).toHaveLength(1);
+    /**
+     * Finds the form of one choice.
+     * @param markup - The HTML to search.
+     * @param choice - The choice the form posts.
+     * @returns The form's HTML.
+     */
+    const formOf = (markup: string, choice: string): string =>
+      markup.split("<form ").find((form) => form.includes(`name="theme" value="${choice}"`)) ?? "";
+
+    expect(formOf(group, "dark")).toContain('aria-current="true"');
+    expect(formOf(group, "light")).not.toContain("aria-current");
+    // With no scheme forced, the system's is the one in force.
+    const system = html(createElement(Sidebar, { login: "example-user" }));
+    expect(formOf(system, "system")).toContain('aria-current="true"');
+  });
+
+  it("signs out with a post to the sign-out route, from inside the menu", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+    const menu = out.slice(out.indexOf("popover="));
+
+    expect(menu).toMatch(/<form [^>]*action="\/auth\/logout"/);
+    expect(menu).toContain("Sign out");
   });
 
   it("shows a login as text, never as markup", () => {
@@ -394,6 +489,75 @@ describe("CommandPalette", () => {
       expect(href).toBeTruthy();
     }
     expect(out).not.toContain("See all results");
+  });
+});
+
+describe("HistoryButtons", () => {
+  /**
+   * Renders the buttons on a page.
+   * @param path - The page's path.
+   * @returns The HTML.
+   */
+  const on = (path: string): string => {
+    current.path = path;
+    try {
+      return html(createElement(HistoryButtons));
+    } finally {
+      current.path = null;
+    }
+  };
+
+  it("is a link to the page one step up that says where it goes, so it works without a script", () => {
+    const doc = on("/view/plans/example-project/a.md");
+    const history = on("/history/plans/example-project/a.md");
+
+    /**
+     * Checks that the page has a link to an address with a label, whatever order its attributes are in.
+     * @param markup - The HTML.
+     * @param href - Where the link goes.
+     * @param label - What the link is called.
+     * @returns Whether it is there.
+     */
+    const goesTo = (markup: string, href: string, label: string): boolean =>
+      markup
+        .split("<a ")
+        .some((tag) => tag.includes(`href="${href}"`) && tag.includes(`aria-label="${label}"`));
+
+    expect(goesTo(doc, "/entries?project=example-project", "Back to example-project")).toBe(true);
+    expect(goesTo(history, "/view/plans/example-project/a.md", "Back to a.md")).toBe(true);
+    expect(goesTo(on("/entries"), "/", "Back to Dashboard")).toBe(true);
+  });
+
+  it("has nothing to go back to on the dashboard before the browser says there is history", () => {
+    const out = on("/");
+
+    expect(out).not.toContain("<a ");
+    expect(out).toMatch(/<button [^>]*aria-label="Back"[^>]*aria-disabled="true"/);
+  });
+
+  it("has a Forward button that is disabled until there is somewhere to go forward to, and is left out on a phone", () => {
+    const out = on("/entries");
+
+    expect(out).toMatch(/<button [^>]*aria-label="Forward"[^>]*aria-disabled="true"/);
+    expect(out).toContain('class="hidden sm:contents"');
+  });
+});
+
+describe("AppFrame sidebar width", () => {
+  /**
+   * Renders the frame.
+   * @param collapsed - Whether it starts collapsed.
+   * @returns The HTML.
+   */
+  const frame = (collapsed?: boolean): string => {
+    const props = { sidebar: "SIDEBAR", children: "PAGE", collapsed };
+    return html(createElement(AppFrame, props));
+  };
+
+  it("starts open unless the server says the sidebar was collapsed, so the first response is the right width", () => {
+    expect(frame()).toContain('data-collapsed="false"');
+    expect(frame(true)).toContain('data-collapsed="true"');
+    expect(frame(true)).toContain("lg:data-[collapsed=true]:grid-cols-[4rem_minmax(0,1fr)]");
   });
 });
 
@@ -482,8 +646,8 @@ describe("DocumentView", () => {
     expect(out).toContain("Plan B: the second");
     expect(out).toContain(">active</span>");
     expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
-    expect(out).toContain("2026-01-02");
-    expect(out).toContain("2026-01-05");
+    expect(out).toContain("2 January 2026");
+    expect(out).toContain("5 January 2026");
     expect(out).toContain("example/one, example/two");
     expect(hasLink(out, githubUrl, "View on GitHub")).toBe(true);
     expect(out).toContain('rel="noopener noreferrer nofollow"');
@@ -518,6 +682,14 @@ describe("DocumentView", () => {
 
   it("shows no table of contents for a document with no headings to jump to", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
+  });
+
+  it("has a marker for the back to top button, a title it can move focus to, and no button until a script runs", () => {
+    const out = view();
+
+    expect(out).toMatch(/<span aria-hidden="true" class="block h-px"><\/span>/);
+    expect(out).toMatch(/<h1 id="page-title" tabindex="-1"/);
+    expect(out).not.toContain("Back to top");
   });
 
   it("has tabs for the document's other pages, and marks Read as the current one", () => {
@@ -693,7 +865,7 @@ describe("the history pages", () => {
     expect(out).toContain(`href="/version/plans/p/a.md?at=${OLD}"`);
     expect(out).toContain(`href="/compare/plans/p/a.md?from=${OLD}&amp;to=${NEW}"`);
     expect(out).toMatch(/<form [^>]*action="\/compare\/plans\/p\/a\.md"/);
-    expect(out).toContain("2026-01-02 03:04 UTC");
+    expect(out).toContain("2 January 2026, 03:04 UTC");
     expect(out).not.toContain("<b>First</b>");
   });
 

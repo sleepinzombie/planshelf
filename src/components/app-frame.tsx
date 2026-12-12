@@ -8,10 +8,23 @@
 
 "use client";
 
+import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { HistoryButtons } from "@/components/history-buttons";
+import { Icon } from "@/components/icon";
+import { SidebarContext } from "@/components/sidebar-context";
+import { sidebarCookie } from "@/lib/sidebar";
 
 /** The width from which the sidebar is always shown, as the same media query Tailwind's `lg` uses. */
 const WIDE = "(min-width: 64rem)";
@@ -19,6 +32,8 @@ const WIDE = "(min-width: 64rem)";
 /**
  * Renders the frame.
  * @param props - The component's props.
+ * @param props.collapsed - Whether the sidebar starts as a rail of icons, as the server read it from
+ * the cookie, so the first response is already the right width.
  * @param props.sidebar - The sidebar, rendered on the server.
  * @param props.children - The page.
  * @returns The sidebar, the header and the page.
@@ -26,9 +41,11 @@ const WIDE = "(min-width: 64rem)";
  * <AppFrame sidebar={<Sidebar login="example-user" />}>{page}</AppFrame>
  */
 export const AppFrame = ({
+  collapsed: startsCollapsed = false,
   sidebar,
   children,
 }: {
+  collapsed?: boolean;
   sidebar: ReactNode;
   children: ReactNode;
 }): ReactElement => {
@@ -40,6 +57,15 @@ export const AppFrame = ({
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const wasOpen = useRef(false);
+  const [collapsed, setCollapsed] = useState(startsCollapsed);
+
+  const toggle = useCallback((): void => {
+    const next = !collapsed;
+    setCollapsed(next);
+    // The server reads this on the next page, so the sidebar keeps its width without a flash.
+    document.cookie = sidebarCookie(next, window.location.protocol === "https:");
+  }, [collapsed]);
+  const state = useMemo(() => ({ collapsed, toggle }), [collapsed, toggle]);
 
   useEffect(() => {
     if (open) {
@@ -88,52 +114,48 @@ export const AppFrame = ({
   }, [open]);
 
   return (
-    <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      {open && (
-        <div
-          aria-hidden="true"
-          onClick={() => setOpenOn(null)}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
-        />
-      )}
-      <aside
-        id="sidebar"
-        ref={panel}
-        tabIndex={-1}
-        aria-label="Sidebar"
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-surface p-3 shadow-card transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:bg-surface/70 lg:shadow-none lg:backdrop-blur ${
-          open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full"
-        }`}
+    <SidebarContext value={state}>
+      <div
+        data-collapsed={collapsed ? "true" : "false"}
+        className="group/side lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 lg:data-[collapsed=true]:grid-cols-[4rem_minmax(0,1fr)]"
       >
-        {sidebar}
-      </aside>
-      <div inert={open} className="flex min-h-screen min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-background/75 px-4 backdrop-blur sm:px-6 lg:px-10">
-          <button
-            ref={button}
-            type="button"
-            aria-expanded={open}
-            aria-controls="sidebar"
-            onClick={() => setOpenOn(pathname)}
-            className="-ml-2 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-foreground lg:hidden"
-          >
-            <span className="sr-only">Menu</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
+        {open && (
+          <div
+            aria-hidden="true"
+            onClick={() => setOpenOn(null)}
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+          />
+        )}
+        <aside
+          id="sidebar"
+          ref={panel}
+          tabIndex={-1}
+          aria-label="Sidebar"
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-surface p-3 shadow-card transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:bg-surface/70 lg:shadow-none lg:backdrop-blur ${
+            open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full"
+          }`}
+        >
+          {sidebar}
+        </aside>
+        <div inert={open} className="flex min-h-screen min-w-0 flex-col">
+          <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-line bg-background/75 px-4 backdrop-blur sm:px-6 lg:px-10">
+            <button
+              ref={button}
+              type="button"
+              aria-expanded={open}
+              aria-controls="sidebar"
+              onClick={() => setOpenOn(pathname)}
+              className="-ml-2 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-foreground lg:hidden"
             >
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-          <Breadcrumbs />
-        </header>
-        <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>
+              <span className="sr-only">Menu</span>
+              <Icon icon={Menu} className="size-5" />
+            </button>
+            <HistoryButtons />
+            <Breadcrumbs />
+          </header>
+          <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>
+        </div>
       </div>
-    </div>
+    </SidebarContext>
   );
 };

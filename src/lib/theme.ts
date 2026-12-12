@@ -18,6 +18,23 @@ export type ForcedTheme = "light" | "dark";
 
 const CHOICES: readonly ThemeChoice[] = ["light", "dark", "system"];
 
+/** A year, so the choice outlives the sign-in session. */
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+/**
+ * Builds the cookie that stores a choice. The server sets it for the form post and the browser sets
+ * it when the choice is made without a reload, so both write exactly the same cookie. The system's
+ * scheme removes the cookie, since that is what no cookie means.
+ * @param choice - The choice made.
+ * @param secure - Whether the page is served over HTTPS, so the cookie is only sent over it.
+ * @returns The cookie, as a `Set-Cookie` header or `document.cookie` takes it.
+ * @example
+ * themeCookie("dark", false); // "planshelf-theme=dark; Path=/; Max-Age=31536000; SameSite=Lax"
+ * themeCookie("system", false); // "planshelf-theme=; Path=/; Max-Age=0; SameSite=Lax"
+ */
+export const themeCookie = (choice: ThemeChoice, secure: boolean): string =>
+  `${THEME_COOKIE}=${choice === "system" ? "" : choice}; Path=/; Max-Age=${choice === "system" ? 0 : ONE_YEAR}; SameSite=Lax${secure ? "; Secure" : ""}`;
+
 /**
  * Checks a submitted value against the choices.
  * @param value - The raw value, such as a form field.
@@ -39,14 +56,3 @@ export const parseChoice = (value: unknown): ThemeChoice | null =>
  */
 export const forcedTheme = (value: string | undefined): ForcedTheme | undefined =>
   value === "light" || value === "dark" ? value : undefined;
-
-/**
- * Picks the next choice when the toggle is pressed: from the system's scheme to light, then dark,
- * then back.
- * @param current - What is stored now.
- * @returns The choice the button submits.
- * @example
- * nextChoice(undefined); // "light"
- */
-export const nextChoice = (current: ForcedTheme | undefined): ThemeChoice =>
-  current === undefined ? "light" : current === "light" ? "dark" : "system";
