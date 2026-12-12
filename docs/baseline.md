@@ -189,7 +189,8 @@ repository Planshelf reads is renamed or moved, update all four values.
 - Its Status field has four options: Todo, In Progress, In Review and Done. Sessions set them with
   `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
   issue is closed.
-- Three milestones: "Scaffold, sign-in and security baseline", "Read path" and "Finding and history".
-- Labels: the GitHub defaults plus `security`.
+- Milestones group the issues: "Scaffold, sign-in and security baseline", "Read path", "Finding and history", "Modern UI",
+  "Modern UI refinements" and "Documentation".
+- Labels: the GitHub defaults plus `security` and `accessibility`.
 - Each pull request closes one issue with `Closes #N` and targets `main`. Release pull requests, from `main` into
   `release`, are the exception.
