@@ -5,17 +5,7 @@
 
 import type { ReactElement } from "react";
 
-const COLOURS: Record<string, string> = {
-  active: "bg-ok/15 text-ok",
-  draft: "bg-raised text-muted",
-  done: "bg-info/15 text-info",
-  abandoned: "bg-raised text-muted",
-  current: "bg-ok/15 text-ok",
-  outdated: "bg-warn/15 text-warn",
-  archived: "bg-raised text-muted",
-};
-
-const UNKNOWN = "bg-bad/15 text-bad";
+import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "./status-colours";
 
 /**
  * Renders a status as a badge. A status the repository does not use, or none at all, is red, so
@@ -36,7 +26,7 @@ export const StatusBadge = ({
 }): ReactElement => (
   <span
     className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-      known ? (COLOURS[status] ?? UNKNOWN) : UNKNOWN
+      (known ? (STATUS_COLOURS[status] ?? UNKNOWN_STATUS_COLOUR) : UNKNOWN_STATUS_COLOUR).badge
     }`}
   >
     {status || "no status"}
