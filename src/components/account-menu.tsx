@@ -16,6 +16,8 @@ import type { LucideIcon } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useId, useRef, type ReactElement } from "react";
 
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { WIDE } from "@/lib/screen";
 import { THEME_PATH, type ForcedTheme, type ThemeChoice } from "@/lib/theme";
 
 import { Icon } from "./icon";
@@ -35,9 +37,6 @@ const GAP = 8;
 
 /** The menu's width, which is `w-64`, used to keep it inside the window. */
 const MENU_WIDTH = 256;
-
-/** The `lg` width, from which the sidebar can be a rail. */
-const WIDE = "(min-width: 64rem)";
 
 const ITEM =
   "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-raised";
@@ -62,6 +61,7 @@ export const AccountMenu = ({
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const { collapsed } = useSidebar();
+  const wide = useMediaQuery(WIDE);
   const pathname = usePathname() ?? "/";
   const query = useSearchParams()?.toString() ?? "";
   const returnTo = query ? `${pathname}?${query}` : pathname;
@@ -82,7 +82,7 @@ export const AccountMenu = ({
       return;
     }
     const box = trigger.getBoundingClientRect();
-    const rail = collapsed && window.matchMedia(WIDE).matches;
+    const rail = collapsed && wide;
     // Beside the rail, the menu starts at the sidebar's edge, not the button's, so it clears the border.
     const edge = trigger.closest("aside")?.getBoundingClientRect().right ?? box.right;
     const left = rail ? edge + GAP : box.left;

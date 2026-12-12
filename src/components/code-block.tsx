@@ -13,10 +13,11 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactElement,
 } from "react";
+
+import { useHydrated } from "@/hooks/use-hydrated";
 
 /** How long the button says it has copied, in milliseconds. */
 const COPIED_FOR = 1500;
@@ -41,12 +42,6 @@ const languageOf = (children: ComponentPropsWithoutRef<"pre">["children"]): stri
 };
 
 /**
- * Subscribes to nothing. It is only here so a value can differ between the server and the browser.
- * @returns A function that unsubscribes, which does nothing.
- */
-const subscribe = (): (() => void) => () => undefined;
-
-/**
  * Renders a code block.
  * @param props - The props of the `pre` element.
  * @param props.children - The `code` element inside the block.
@@ -58,11 +53,7 @@ export const CodeBlock = ({ children }: ComponentPropsWithoutRef<"pre">): ReactE
   const block = useRef<HTMLPreElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [copied, setCopied] = useState(false);
-  const interactive = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const interactive = useHydrated();
   const language = languageOf(children);
 
   useEffect(() => () => clearTimeout(timer.current), []);

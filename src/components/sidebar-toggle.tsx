@@ -7,17 +7,13 @@
 "use client";
 
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { useSyncExternalStore, type ReactElement } from "react";
+import type { ReactElement } from "react";
+
+import { useHydrated } from "@/hooks/use-hydrated";
 
 import { Icon } from "./icon";
 import { useSidebar } from "./sidebar-context";
 import { Tooltip } from "./tooltip";
-
-/**
- * Subscribes to nothing. It only lets a value differ between the server and the browser.
- * @returns A function that unsubscribes, which does nothing.
- */
-const subscribe = (): (() => void) => () => undefined;
 
 /**
  * Renders the button.
@@ -27,11 +23,7 @@ const subscribe = (): (() => void) => () => undefined;
  */
 export const SidebarToggle = (): ReactElement | null => {
   const { collapsed, toggle } = useSidebar();
-  const scripted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const scripted = useHydrated();
   if (!scripted) {
     return null;
   }

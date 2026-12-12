@@ -7,19 +7,14 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useSyncExternalStore, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
+import { useHydrated } from "@/hooks/use-hydrated";
 import { MAX_QUERY_LENGTH } from "@/lib/plans/search";
 
 import { OPEN_PALETTE } from "./command-palette";
 import { Icon } from "./icon";
 import { Tooltip } from "./tooltip";
-
-/**
- * Subscribes to nothing. It only lets a value differ between the server and the browser.
- * @returns A function that unsubscribes, which does nothing.
- */
-const subscribe = (): (() => void) => () => undefined;
 
 /**
  * Renders the field.
@@ -28,11 +23,7 @@ const subscribe = (): (() => void) => () => undefined;
  * <SearchLauncher />
  */
 export const SearchLauncher = (): ReactElement => {
-  const scripted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
+  const scripted = useHydrated();
   return (
     <>
       {scripted && (
