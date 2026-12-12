@@ -1,66 +1,295 @@
-# Planshelf
+<div align="center">
 
-A private, sign-in only web viewer for a Markdown repository of engineering plans and docs.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.svg">
+  <img alt="Planshelf: your private plans and docs, read like GitHub does." src="docs/images/banner-light.svg" width="560">
+</picture>
 
-Planshelf reads plans and docs from a private GitHub repository through the GitHub API and renders them as a
-browsable, searchable site. It is read-only for now. Only allowlisted GitHub accounts can sign in, and content is
-fetched with the signed-in user's own GitHub token, so GitHub itself confirms access to the private repository.
+<br>
+
+A private, sign-in only web viewer for a Markdown repository of engineering plans and docs.<br>
+It reads the repository through the GitHub API with **your own token** and renders it like GitHub does.
+
+<br>
+
+[![CI](https://github.com/sleepinzombie/planshelf/actions/workflows/ci.yml/badge.svg)](https://github.com/sleepinzombie/planshelf/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sleepinzombie/planshelf?sort=semver)](https://github.com/sleepinzombie/planshelf/releases)
+[![License: MIT](https://img.shields.io/github/license/sleepinzombie/planshelf)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/sleepinzombie/planshelf)](https://github.com/sleepinzombie/planshelf/commits/main)
+
+[![Next.js](https://img.shields.io/github/package-json/dependency-version/sleepinzombie/planshelf/next?logo=nextdotjs&label=Next.js&color=000000)](https://nextjs.org)
+[![React](https://img.shields.io/github/package-json/dependency-version/sleepinzombie/planshelf/react?logo=react&label=React&logoColor=white&color=20232a)](https://react.dev)
+[![TypeScript](https://img.shields.io/github/package-json/dependency-version/sleepinzombie/planshelf/dev/typescript?logo=typescript&label=TypeScript&logoColor=white&color=3178c6)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/github/package-json/dependency-version/sleepinzombie/planshelf/dev/tailwindcss?logo=tailwindcss&label=Tailwind%20CSS&logoColor=white&color=06b6d4)](https://tailwindcss.com)
+[![Bun](https://img.shields.io/badge/Bun-packages%20and%20scripts-fbf0df?logo=bun&logoColor=black)](https://bun.com)
+[![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+
+[Live site](https://planshelf.vercel.app) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Releasing](docs/releasing.md) · [Contributing](#contributing)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/dashboard-dark.webp">
+  <img alt="The Planshelf dashboard: a card for each project with its entries spread over their statuses, and a panel of what needs attention." src="docs/images/screenshots/dashboard-light.webp" width="900">
+</picture>
+
+<sub>Every screenshot here shows made-up sample content, never a real repository.</sub>
+
+</div>
+
+## Why Planshelf
+
+Plans and docs belong next to the code, in Markdown, in a repository. A repository is a poor place to read them: there is no overview, no search that understands them, and no way to see at a glance which plans are active.
+
+Planshelf puts a reading layer over that repository without copying it anywhere. It is **private** (only accounts you list can sign in), **safe** (content is fetched with the signed-in user's own GitHub token, so GitHub itself decides who may read it) and **read-only** (it can show, search and compare files, and never changes them).
 
 The repository it reads is configured through environment variables, never in the code.
 
-## Status
+## Features
 
-Early development.
+| | |
+| --- | --- |
+| **Overview** | A dashboard with a card per project, a bar of how its entries are spread over their statuses, and a panel of what needs attention. Every number is a link to exactly those entries. |
+| **Reading** | A document reader with a header, a details card, a contents list that follows you down the page, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
+| **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
+| **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
+| **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
+| **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
+| **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
+| **Safe by default** | Sign-in with a GitHub App, an allowlist of numeric user IDs, an encrypted session cookie, sanitised Markdown, a nonce based Content Security Policy and nothing cached publicly. See [the security model](#security-model). |
 
-## Development
+### Screenshots
 
-Planshelf uses [Bun](https://bun.com) to install packages and run scripts. Next.js itself runs on Node 24.
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/reader-dark.webp">
+        <img alt="A document in the reader, with its status, details, a contents list on the right and a highlighted code block." src="docs/images/screenshots/reader-light.webp">
+      </picture>
+      <br><sub><b>The reader</b>: details, contents that follow you, copyable code.</sub>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/palette-dark.webp">
+        <img alt="The command palette over the dashboard, showing three results for the word retry with their status and a snippet." src="docs/images/screenshots/palette-light.webp">
+      </picture>
+      <br><sub><b>The command palette</b>: jump to any page, plan or doc.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/compare-dark.webp">
+        <img alt="A side by side comparison of two versions of a document, with removed lines in red and added lines in green." src="docs/images/screenshots/compare-light.webp">
+      </picture>
+      <br><sub><b>Comparisons</b>: unified or side by side.</sub>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/list-dark.webp">
+        <img alt="The list page with the sidebar collapsed to a rail of icons, filters at the top and a row for each plan and doc." src="docs/images/screenshots/list-light.webp">
+      </picture>
+      <br><sub><b>The list</b>: filters, chips and a collapsed sidebar.</sub>
+    </td>
+  </tr>
+</table>
 
-```sh
-bun install
-bun run dev        # http://localhost:3000
-bun run format
-bun run format:check
-bun run lint
-bun run typecheck
-bun run test
-bun run build
-bun run smoke <origin>  # checks every route on a running server, such as http://localhost:3000
-bun run bump            # sets the version for the next release
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/phone-dark.webp">
+    <img alt="A document on a phone, with the menu button, back button and breadcrumbs in the header and the contents folded away." src="docs/images/screenshots/phone-light.webp" width="260">
+  </picture>
+  <br><sub><b>On a phone</b>: the sidebar becomes a drawer, and the contents fold away.</sub>
+</div>
+
+<br>
+
+## How it works
+
+Every page is rendered on the server, on request, for the signed-in user. A request gate checks the session first, then the page reads the repository through the GitHub API with that user's token and sends back sanitised HTML. Nothing is generated at build time and nothing is stored on disk.
+
+```mermaid
+flowchart LR
+  B["Browser"] -->|"HTTPS request"| P["Request gate<br/>session, allowlist,<br/>Content Security Policy nonce"]
+  P --> S["Server rendering<br/>Next.js App Router"]
+  S -->|"your own token"| G[("GitHub API")]
+  G --- R[("Your private<br/>Markdown repository")]
+  S -->|"sanitised page<br/>Cache-Control: private, no-store"| B
 ```
 
-`bunfig.toml` pins the public npm registry, so `bun.lock` never points at a private mirror.
+Signing in uses a GitHub App's user authorisation flow with PKCE. The token never reaches the browser, and a user who cannot read the repository on GitHub cannot read it here either.
 
-Copy `.env.example` to `.env.local` and fill in the values; [docs/baseline.md](docs/baseline.md) describes each one.
+```mermaid
+sequenceDiagram
+  actor U as You
+  participant A as Planshelf
+  participant G as GitHub
+  U->>A: Open a page
+  A-->>U: No session, so redirect to sign in
+  U->>G: Authorise the Planshelf GitHub App
+  G-->>A: Send the browser back with a code
+  A->>G: Exchange the code for your token
+  A->>A: Check your user ID is on the allowlist
+  A-->>U: Encrypted session cookie, back to the page
+  U->>A: Request a page
+  A->>G: Read the repository with your token
+  G-->>A: The files, or a 404 if you have no access
+  A-->>U: The rendered page
+```
 
-How versions and releases work is in [docs/releasing.md](docs/releasing.md).
+Reads are kept in the memory of one server instance only, keyed by file hash, and each request first asks GitHub whether the branch moved with a conditional request. The details, and every setting around the code, are in [docs/baseline.md](docs/baseline.md).
 
-Every route is rendered on request. Nothing is generated at build time or cached by a CDN.
+## Security model
 
-## Conventions
+Planshelf is built to be pointed at a private repository, so the rules are strict and tested.
 
-The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md). What is set up around the code
-(repository settings, CI and its secrets, hosting, rendering and caching, tracking) is described in
-[docs/baseline.md](docs/baseline.md).
+| Concern | What it does |
+| --- | --- |
+| Who can sign in | Only GitHub accounts whose numeric ID is in `ALLOWED_GITHUB_USER_IDS`. The request gate checks on every request, and every page and route checks again. |
+| Whose access is used | The signed-in user's own token, never an app installation token, so GitHub checks access on every read. |
+| Tokens | They live only in an encrypted, `HttpOnly` session cookie with the `__Host-` prefix, expire, and are revoked on GitHub when you sign out. They are never sent to the browser or logged. |
+| Repository content | Treated as untrusted. Markdown and HTML are parsed, sanitised against a GitHub-like allowlist and rendered as React elements, never inserted as an HTML string. An XSS test suite attacks the pipeline on every change. |
+| Scripts and styles | A Content Security Policy with a fresh nonce on every response and `strict-dynamic`. Inline styles from a file are removed. Diagrams are checked against an allowlist and shown as images that can run nothing. |
+| Caching | Every route renders on request and answers `Cache-Control: private, no-store`. Only the framework's static files may be cached. |
+| Images and links | A relative link or image is resolved from the repository's own file list, never copied from the file, and other sites' images are never requested. |
+| The public repository | A CI job fails on any mention of the private repository, so this code can stay public. |
 
+## Getting started
 
-- Branches are `<type>/<slug>` and commit subjects are `<type>: <summary>`, following
-  [Conventional Commits](https://www.conventionalcommits.org) (`feat`, `fix`, `chore`, `docs`, `refactor`,
-  `test`, `ci`).
-- Every file opens with a JSDoc block tagged `@file`, and every function has a JSDoc block. Exported helpers
-  include an `@example` when their use is not obvious. TypeScript files leave types to TypeScript; JavaScript
-  files declare them in JSDoc.
-- Functions are arrow functions bound with `const`. Next.js pages and layouts are written as
-  `const Page = () => ...` followed by `export default Page`.
-- ESLint enforces the last two points, so `bun run lint` fails when they are not followed.
-- Work is tracked as issues on the repository's GitHub project, moved through Todo, In Progress, In Review and Done
-  with `bun run status <issue> <status>`. Each pull request finishes one issue and says so
-  with a line such as `Closes #12`; CI fails without one. Merging into `main` closes the issue and moves it to Done
-  on the board.
-- Every pull request for an issue targets `main`. Work that builds on an open pull request waits until it is merged,
-  so the closing reference always takes effect.
-- `main` deploys to a preview address behind Vercel sign-in, and `release` to production. A release is a pull
-  request from `main` to `release`, merged with a merge commit; [AGENTS.md](AGENTS.md) has the details.
+### Prerequisites
+
+- [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
+- A private GitHub repository of Markdown plans and docs that you can read.
+- A GitHub account, to create the GitHub App that handles sign-in.
+
+### 1. Create the GitHub App
+
+Planshelf uses a GitHub App for **user sign-in only**. In your account's developer settings, create an app with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Callback URL | `http://localhost:3000/auth/callback` (add your deployed origin's callback too) |
+| Expire user authorisation tokens | On |
+| Request user authorisation during installation | Off |
+| Webhook | Inactive |
+| Repository permissions | Contents: read-only, Metadata: read-only. Nothing else. |
+| Where it can be installed | Only on your account |
+
+Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
+
+### 2. Install and configure
+
+```sh
+git clone https://github.com/sleepinzombie/planshelf.git
+cd planshelf
+bun install
+cp .env.example .env.local
+```
+
+Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
+
+| Variable | Holds |
+| --- | --- |
+| `GITHUB_APP_CLIENT_ID` | The GitHub App's client ID |
+| `GITHUB_APP_CLIENT_SECRET` | The GitHub App's client secret |
+| `SESSION_SECRET` | The key for the session cookie: at least 32 random characters, such as the output of `openssl rand -base64 48` |
+| `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Yours is `gh api user -q .id` |
+| `PLANS_REPO_OWNER` | The owner of the repository Planshelf reads |
+| `PLANS_REPO_NAME` | The name of the repository Planshelf reads |
+| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000` |
+
+### 3. Run it
+
+```sh
+bun run dev
+```
+
+Open <http://localhost:3000> and sign in with GitHub. Without the variables above the app shows nothing: every page answers `503` with "Sign-in is not set up", which is the safe default.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | Starts the development server on port 3000 |
+| `bun run build` | Builds the app |
+| `bun run start` | Serves the built app |
+| `bun run format` / `bun run format:check` | Formats the code with Prettier, or only checks it |
+| `bun run lint` | ESLint, including the documentation and function style rules |
+| `bun run typecheck` | Generates the route types and runs TypeScript in strict mode |
+| `bun run test` | Runs the Vitest suite |
+| `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
+| `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
+| `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
+| `bun run bump` | Sets the version for the next release |
+| `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
+
+Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before a change is done.
+
+## Project layout
+
+```text
+src/
+  app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
+  components/     The interface: sidebar, header, dashboard, reader, palette, diff and the rest
+  lib/
+    auth/         Sign-in, PKCE, the encrypted session and the allowlist check
+    github/       The GitHub client: snapshots, history and failures
+    markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
+    plans/        Reading the repository: entries, search, history, diffs and dates
+    security/     The Content Security Policy and the response headers
+  proxy.ts        The request gate that runs before every request
+scripts/          Checks that run in CI, the release helpers and the screenshot tooling
+docs/             The baseline, the release guide and the README's images
+.github/          CI, the release workflow, Dependabot and the pull request template
+```
+
+## Quality and CI
+
+Every pull request runs four jobs, and `main` only accepts a pull request when they pass.
+
+| Job | What it checks |
+| --- | --- |
+| `checks` | Formatting, lint, types, tests and the build, then a smoke test of every route on the built app |
+| `leak-check` | That no file, commit message or pull request text mentions the repository Planshelf reads |
+| `linked-issue` | That the pull request closes an issue, such as `Closes #12` |
+| `release-version` | On a release, that the version is new and higher than the last |
+
+CodeQL, secret scanning with push protection and Dependabot are on as well. [docs/baseline.md](docs/baseline.md#ci) describes them.
+
+## Releasing
+
+`main` is what is being worked on and `release` is what is live. A release is a pull request from `main` into `release`, merged with a merge commit. A workflow then tags the version and publishes the release notes, and Vercel deploys production.
+
+```mermaid
+flowchart LR
+  A["Work merges to main"] --> B["bun run bump"]
+  B --> C["Bump PR into main"]
+  C --> D["Release PR, main into release"]
+  D --> E["Vercel deploys production"]
+  D --> F["Workflow tags and publishes the release"]
+  E --> G["bun run smoke against production"]
+```
+
+[docs/releasing.md](docs/releasing.md) is the full guide, with the version rules and what to do when something goes wrong.
+
+## Contributing
+
+Work is planned as [issues](https://github.com/sleepinzombie/planshelf/issues), grouped by milestone. The full rules for contributors and coding agents are in [AGENTS.md](AGENTS.md). In short:
+
+- Branches are `<type>/<slug>` and commit subjects are `<type>: <summary>`, following [Conventional Commits](https://www.conventionalcommits.org) (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`).
+- One pull request finishes one issue and says so with `Closes #<number>`, and it targets `main`. Pull requests are squash merged, so the title is the commit.
+- Every file opens with a JSDoc block tagged `@file`, every function has a JSDoc block, and functions are arrow functions bound with `const`. ESLint enforces both.
+- Tests and fixtures use made-up content. Never commit a real plan or doc, a secret or an `.env` value.
+- Treat everything from the repository as untrusted, and keep every route rendered on request.
+
+## Documentation
+
+| Document | What it covers |
+| --- | --- |
+| [docs/baseline.md](docs/baseline.md) | The setup around the code: repository settings, CI and its secrets, hosting, the GitHub App, environment variables, and how rendering and caching work |
+| [docs/releasing.md](docs/releasing.md) | How versions are chosen and how a release goes from `main` to production |
+| [AGENTS.md](AGENTS.md) | The rules every contributor and coding agent follows |
 
 ## License
 
