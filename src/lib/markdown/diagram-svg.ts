@@ -10,6 +10,8 @@
  * instruction, a stray `<` and a tag that does not close are all refusals.
  */
 
+import { ALLOWED_ELEMENTS, allowedAttribute } from "./svg-allowlist";
+
 /** What the page needs to show a checked picture. */
 export type SvgInfo = {
   /** The picture's width in pixels, from its view box. */
@@ -23,147 +25,6 @@ export const MAX_SVG_CHARS = 2_000_000;
 /** The largest width or height of a picture that is accepted, in pixels. */
 export const MAX_SVG_SIZE = 10_000;
 
-// The elements the diagrams Mermaid draws are made of. `div` and a few inline elements are the
-// labels inside `foreignObject`, which some diagram types use even without HTML labels.
-const ALLOWED_ELEMENTS = new Set([
-  "svg",
-  "g",
-  "defs",
-  "style",
-  "title",
-  "desc",
-  "switch",
-  "symbol",
-  "marker",
-  "path",
-  "rect",
-  "circle",
-  "ellipse",
-  "line",
-  "polyline",
-  "polygon",
-  "text",
-  "tspan",
-  "a",
-  "foreignObject",
-  "linearGradient",
-  "radialGradient",
-  "stop",
-  "filter",
-  "feDropShadow",
-  "feGaussianBlur",
-  "feOffset",
-  "feBlend",
-  "feMerge",
-  "feMergeNode",
-  "feFlood",
-  "feComposite",
-  "feColorMatrix",
-  "clipPath",
-  "mask",
-  "pattern",
-  "div",
-  "span",
-  "p",
-  "br",
-  "b",
-  "i",
-  "u",
-  "em",
-  "strong",
-  "code",
-  "sub",
-  "sup",
-  "small",
-]);
-
-// Presentation and geometry only. There is no `href`, no `xlink:href`, no `src` and nothing that
-// starts with `on`: a name that is not listed is refused, whatever it is.
-const ALLOWED_ATTRIBUTES = new Set([
-  "alignment-baseline",
-  "baseline-shift",
-  "class",
-  "clip-path",
-  "clip-rule",
-  "clipPathUnits",
-  "color",
-  "cx",
-  "cy",
-  "d",
-  "dominant-baseline",
-  "dx",
-  "dy",
-  "fill",
-  "fill-opacity",
-  "fill-rule",
-  "filter",
-  "flood-color",
-  "flood-opacity",
-  "font-family",
-  "font-size",
-  "font-style",
-  "font-weight",
-  "fx",
-  "fy",
-  "gradientTransform",
-  "gradientUnits",
-  "height",
-  "id",
-  "in",
-  "in2",
-  "letter-spacing",
-  "marker-end",
-  "marker-mid",
-  "marker-start",
-  "markerHeight",
-  "markerUnits",
-  "markerWidth",
-  "mask",
-  "mode",
-  "name",
-  "offset",
-  "opacity",
-  "orient",
-  "overflow",
-  "patternUnits",
-  "points",
-  "preserveAspectRatio",
-  "r",
-  "refX",
-  "refY",
-  "result",
-  "role",
-  "rx",
-  "ry",
-  "stdDeviation",
-  "stop-color",
-  "stop-opacity",
-  "stroke",
-  "stroke-dasharray",
-  "stroke-dashoffset",
-  "stroke-linecap",
-  "stroke-linejoin",
-  "stroke-opacity",
-  "stroke-width",
-  "style",
-  "text-anchor",
-  "text-decoration",
-  "transform",
-  "transform-origin",
-  "type",
-  "values",
-  "viewBox",
-  "width",
-  "x",
-  "x1",
-  "x2",
-  "xml:space",
-  "xmlns",
-  "y",
-  "y1",
-  "y2",
-]);
-
 const NAMESPACES = new Set(["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xhtml"]);
 
 // A start or end tag, with every attribute quoted. A value cannot hold `<`, so a tag cannot be
@@ -175,14 +36,6 @@ const VIEW_BOX =
   /^\s*-?\d+(?:\.\d+)?[\s,]+-?\d+(?:\.\d+)?[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)\s*$/;
 // Void elements have no end tag.
 const VOID = new Set(["br"]);
-
-/**
- * Whether an attribute name is one a diagram may have.
- * @param name - The attribute's name.
- * @returns True for the listed names and for `data-` and `aria-` ones.
- */
-const allowedAttribute = (name: string): boolean =>
-  ALLOWED_ATTRIBUTES.has(name) || /^(?:data|aria)-[a-z0-9-]+$/i.test(name);
 
 /**
  * Decides whether a piece of CSS can only style things. A stylesheet cannot run script, but it can
