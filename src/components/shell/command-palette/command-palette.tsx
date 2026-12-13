@@ -11,33 +11,15 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from "react";
 
-import {
-  PALETTE_PAGES,
-  matchingPages,
-  type PaletteEntry,
-  type PalettePage,
-  type PaletteResponse,
-} from "./palette";
-import { entryLabel } from "@/lib/catalog/entries";
+import { useHotkey } from "@/hooks/use-hotkey";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/catalog/search";
 
-import { StatusBadge } from "@/components/ui/status-badge";
+import { paletteRows } from "./palette";
+import { PaletteRow } from "./palette-row";
+import { usePaletteSearch } from "./use-palette-search";
 
 /** The event the sidebar sends to open the palette. */
 export const OPEN_PALETTE = "planshelf:open-palette";
-
-/** How long to wait after a key press before asking, in milliseconds. */
-const PAUSE = 200;
-
-/** What the palette knows about the question it last asked. */
-type Found =
-  | { state: "idle" }
-  | { state: "loading" }
-  | { state: "failed" }
-  | ({ state: "done" } & PaletteResponse);
-
-/** One row the arrow keys can land on. */
-type Row = { key: string; href: string; node: ReactElement };
 
 /**
  * Renders the palette. It is always in the page and closed until opened.
@@ -51,7 +33,7 @@ export const CommandPalette = (): ReactElement => {
   const field = useRef<HTMLInputElement>(null);
   const list = useId();
   const [query, setQuery] = useState("");
-  const [found, setFound] = useState<Found>({ state: "idle" });
+  const { found, clear } = usePaletteSearch(query);
   const [chosen, setChosen] = useState(0);
 
   const open = useCallback((): void => {
@@ -61,96 +43,23 @@ export const CommandPalette = (): ReactElement => {
     field.current?.select();
   }, []);
 
+  // Cmd+K or Ctrl+K opens the palette, and closes it again on the same keys.
+  const toggle = useCallback((): void => {
+    if (dialog.current?.open) {
+      dialog.current.close();
+    } else {
+      open();
+    }
+  }, [open]);
+  useHotkey("k", toggle);
+
   useEffect(() => {
-    /**
-     * Opens the palette on Cmd+K or Ctrl+K, and closes it again on the same keys.
-     * @param event - The key press.
-     */
-    const onKey = (event: KeyboardEvent): void => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        if (dialog.current?.open) {
-          dialog.current.close();
-        } else {
-          open();
-        }
-      }
-    };
-    document.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_PALETTE, open);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener(OPEN_PALETTE, open);
-    };
+    return () => window.removeEventListener(OPEN_PALETTE, open);
   }, [open]);
 
-  useEffect(() => {
-    if (parseQuery(query).length === 0) {
-      return undefined;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      setFound({ state: "loading" });
-      fetch(`/api/search?q=${encodeURIComponent(query.slice(0, MAX_QUERY_LENGTH))}`, {
-        signal: controller.signal,
-        credentials: "same-origin",
-      })
-        .then(async (response) => {
-          if (!response.ok) {
-            throw new Error("search failed");
-          }
-          return (await response.json()) as PaletteResponse;
-        })
-        .then((body) => setFound({ state: "done", results: body.results, total: body.total }))
-        .catch((error: unknown) => {
-          if (!(error instanceof DOMException && error.name === "AbortError")) {
-            setFound({ state: "failed" });
-          }
-        });
-    }, PAUSE);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [query]);
-
-  const searching = parseQuery(query).length > 0;
-  const pages: readonly PalettePage[] = searching ? matchingPages(query) : PALETTE_PAGES;
-  const entries: readonly PaletteEntry[] = searching && found.state === "done" ? found.results : [];
-  const rows: Row[] = [
-    ...pages.map((page) => ({
-      key: `page:${page.href}`,
-      href: page.href,
-      node: <span>{page.label}</span>,
-    })),
-    ...entries.map((entry) => ({
-      key: `entry:${entry.href}`,
-      href: entry.href,
-      node: (
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-medium">{entry.title}</span>
-            <StatusBadge status={entry.status} known={entry.known} />
-          </span>
-          <span className="truncate text-xs text-muted">
-            {entryLabel(entry)} in {entry.project}
-            {entry.snippet ? ` · ${entry.snippet}` : ""}
-          </span>
-        </span>
-      ),
-    })),
-    ...(searching
-      ? [
-          {
-            key: "all",
-            href: `/search?q=${encodeURIComponent(query.trim())}`,
-            node: (
-              <span className="text-accent">See all results for &ldquo;{query.trim()}&rdquo;</span>
-            ),
-          },
-        ]
-      : []),
-  ];
+  const entries = found.state === "done" ? found.results : [];
+  const rows = paletteRows(query, entries);
   const current = Math.min(chosen, Math.max(rows.length - 1, 0));
 
   /**
@@ -186,7 +95,7 @@ export const CommandPalette = (): ReactElement => {
       aria-label="Command palette"
       onClose={() => {
         setQuery("");
-        setFound({ state: "idle" });
+        clear();
         setChosen(0);
       }}
       onClick={(event) => {
@@ -213,7 +122,7 @@ export const CommandPalette = (): ReactElement => {
             setQuery(event.target.value);
             setChosen(0);
             if (parseQuery(event.target.value).length === 0) {
-              setFound({ state: "idle" });
+              clear();
             }
           }}
           className="w-full rounded-t-2xl border-b border-line bg-transparent px-4 py-4 text-base outline-none"
@@ -234,7 +143,7 @@ export const CommandPalette = (): ReactElement => {
               onClick={() => go(row.href)}
               className="flex cursor-pointer items-center rounded-lg px-3 py-2.5 text-sm aria-selected:bg-accent-soft aria-selected:text-foreground"
             >
-              {row.node}
+              <PaletteRow content={row.content} />
             </li>
           ))}
         </ul>

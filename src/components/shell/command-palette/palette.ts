@@ -7,7 +7,7 @@
 import type { Entry } from "@/lib/catalog/entries";
 import { hasKnownStatus } from "@/lib/catalog/statuses";
 import { CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
-import type { SearchResult } from "@/lib/catalog/search";
+import { parseQuery, type SearchResult } from "@/lib/catalog/search";
 
 /** How many results the palette lists. The search page lists more. */
 export const PALETTE_RESULTS = 8;
@@ -85,4 +85,55 @@ export const matchingPages = (query: string): readonly PalettePage[] => {
   return needle === ""
     ? PALETTE_PAGES
     : PALETTE_PAGES.filter((page) => page.label.toLowerCase().includes(needle));
+};
+
+/** What one row of the palette's list stands for. */
+export type PaletteRowContent =
+  | { kind: "page"; label: string }
+  | { kind: "entry"; entry: PaletteEntry }
+  | { kind: "all"; query: string };
+
+/** One row the arrow keys can land on. */
+export type PaletteRowData = {
+  /** A stable key for the list. */
+  key: string;
+  /** Where the row goes. */
+  href: string;
+  /** What the row says. */
+  content: PaletteRowContent;
+};
+
+/**
+ * Builds the rows of the palette's list: the pages that match what was typed, the plans and docs
+ * a search found, and, once something is typed, a last row that leads to the search page.
+ * @param query - The text typed so far.
+ * @param results - The plans and docs the search found for it, or none while it has not answered.
+ * @returns The rows, in the order the arrow keys move through them.
+ * @example
+ * paletteRows("", []).map((row) => row.key); // ["page:/", "page:/entries", ...]
+ */
+export const paletteRows = (query: string, results: readonly PaletteEntry[]): PaletteRowData[] => {
+  const searching = parseQuery(query).length > 0;
+  const pages = searching ? matchingPages(query) : PALETTE_PAGES;
+  return [
+    ...pages.map((page): PaletteRowData => ({
+      key: `page:${page.href}`,
+      href: page.href,
+      content: { kind: "page", label: page.label },
+    })),
+    ...(searching ? results : []).map((entry): PaletteRowData => ({
+      key: `entry:${entry.href}`,
+      href: entry.href,
+      content: { kind: "entry", entry },
+    })),
+    ...(searching
+      ? [
+          {
+            key: "all",
+            href: `/search?q=${encodeURIComponent(query.trim())}`,
+            content: { kind: "all", query: query.trim() },
+          } satisfies PaletteRowData,
+        ]
+      : []),
+  ];
 };
