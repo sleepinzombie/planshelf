@@ -1,15 +1,15 @@
 /**
  * @file Tests for reading a file's history and its earlier versions. GitHub is replaced by a fake
- * `fetch`, and the repository is made up. What matters is what is asked of GitHub: only a file the
- * snapshot lists and a commit SHA are ever sent, and nothing is asked twice.
+ * `fetch`, and the repository is made up. What matters is what is asked of GitHub: only a file
+ * the snapshot lists and a commit SHA are ever sent, and nothing is asked twice.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BASE, REPO } from "@/test/github";
 
-import { createReader } from "./reader/reader";
-import { isGitHubError } from "./reader/errors";
+import { isGitHubError } from "./errors";
+import { createReader } from "./reader";
 
 const HEAD = "a".repeat(40);
 const FILE_SHA = "1".repeat(40);
