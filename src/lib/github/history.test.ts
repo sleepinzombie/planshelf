@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BASE, REPO } from "@/test/github";
 
-import { createReader, isGitHubError } from "./client";
+import { createReader } from "./reader/reader";
+import { isGitHubError } from "./reader/errors";
 
 const HEAD = "a".repeat(40);
 const FILE_SHA = "1".repeat(40);

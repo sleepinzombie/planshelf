@@ -8,7 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BASE, REPO } from "@/test/github";
 
-import { createReader, isGitHubError, type GitHubErrorKind, type TreeEntry } from "./client";
+import { createReader } from "./reader/reader";
+import { isGitHubError, type GitHubErrorKind } from "./reader/errors";
+import { type TreeEntry } from "./reader/types";
 import { getRepoConfig } from "./config";
 
 const TOKEN = "ghu_madeUpUserToken";

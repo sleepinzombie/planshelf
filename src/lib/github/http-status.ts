@@ -3,7 +3,7 @@
  * the repository for a script on the page.
  */
 
-import type { GitHubErrorKind } from "./client";
+import type { GitHubErrorKind } from "./reader/errors";
 
 /**
  * GitHub's failures, as the status the browser is told. Anything that is not the user's own

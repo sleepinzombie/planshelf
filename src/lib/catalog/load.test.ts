@@ -5,7 +5,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { GitHubErrorKind } from "@/lib/github/client";
+import type { GitHubErrorKind } from "@/lib/github/reader/errors";
 
 const mocks = vi.hoisted(() => ({
   openSnapshot: vi.fn(),

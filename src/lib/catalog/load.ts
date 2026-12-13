@@ -11,7 +11,8 @@ import "server-only";
 
 import { cache } from "react";
 
-import { isGitHubError, type GitHubErrorKind, type Snapshot } from "@/lib/github/client";
+import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
+import { type Snapshot } from "@/lib/github/reader/types";
 import { openSnapshot } from "@/lib/github/repository";
 
 import { loadCatalog, type Catalog } from "./catalog";

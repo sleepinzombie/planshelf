@@ -6,7 +6,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import type { HistoryCommit } from "@/lib/github/client";
+import type { HistoryCommit } from "@/lib/github/reader/types";
 import { splitRows, type DiffLine, type DiffRow } from "./diff";
 import { formatWhen } from "@/lib/format/date";
 import { compareHref, historyHref, versionHref } from "@/lib/navigation/hrefs";

@@ -10,7 +10,7 @@
 
 import "server-only";
 
-import { isGitHubError, type GitHubErrorKind } from "@/lib/github/client";
+import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
 import type { RepoContext } from "@/lib/markdown/context";
 
 import type { Entry } from "@/lib/catalog/entries";

@@ -8,7 +8,7 @@
  * the current user's token, so it is never handed out without GitHub having checked their access.
  */
 
-import type { Snapshot, TreeEntry } from "@/lib/github/client";
+import type { Snapshot, TreeEntry } from "@/lib/github/reader/types";
 
 import { listEntries, locateEntry, type Entry } from "./entries";
 import { INDEX_PATH, findDrift, parseIndexRows, type Drift } from "./index-file";

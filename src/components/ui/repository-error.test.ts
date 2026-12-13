@@ -6,7 +6,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import type { GitHubErrorKind } from "@/lib/github/client";
+import type { GitHubErrorKind } from "@/lib/github/reader/errors";
 import { html } from "@/test/render";
 
 import { RepositoryError } from "./repository-error";

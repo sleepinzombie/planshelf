@@ -8,7 +8,8 @@ import "server-only";
 
 import { requireAccessToken } from "@/lib/auth/viewer";
 
-import { createReader, type Reader, type Snapshot } from "./client";
+import { createReader } from "./reader/reader";
+import { type Reader, type Snapshot } from "./reader/types";
 import { getRepoConfig } from "./config";
 
 let reader: Reader | undefined;

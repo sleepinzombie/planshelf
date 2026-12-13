@@ -5,7 +5,7 @@
 
 import type { ReactElement } from "react";
 
-import type { HistoryCommit } from "@/lib/github/client";
+import type { HistoryCommit } from "@/lib/github/reader/types";
 import { formatWhen } from "@/lib/format/date";
 import { compareHref, historyHref } from "@/lib/navigation/hrefs";
 

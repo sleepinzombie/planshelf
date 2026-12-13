@@ -5,7 +5,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createReader } from "@/lib/github/client";
+import { createReader } from "@/lib/github/reader/reader";
 
 describe("loadCatalog", () => {
   const REPO = { owner: "example-owner", name: "example-plans" };
