@@ -1,12 +1,8 @@
 /**
- * @file The XSS suite. Markdown files are untrusted, so this attacks the pipeline with known
- * hostile inputs, each one placed in many different Markdown contexts, and checks what comes out.
- *
- * It does not compare against expected output. For every result it checks invariants that must
- * hold for anything the pipeline produces: only allowed elements and attributes, links and images
- * only with safe protocols, no event handlers, no inline styles, every id carrying the prefix
- * that stops DOM clobbering, and only the app's own class names. The same is checked on the HTML
- * that is finally sent. A test at the end makes sure the checks themselves can fail.
+ * @file Tests that attack the Markdown pipeline with hostile input, and check that what comes out
+ * is safe: only allowed elements and attributes, no script or event handler, no unsafe address,
+ * and only the app's own class names. The same is checked on the HTML that is finally sent. A
+ * test at the end makes sure the checks themselves can fail.
  */
 
 import type { Element, Root } from "hast";
@@ -15,72 +11,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
 
+import { CONTEXTS, VECTORS } from "@/test/xss-vectors";
 import { githubUrl } from "@/test/markdown";
-
-import { NO_REPO, type RepoContext } from "@/lib/markdown/context";
-import { markdownToHast } from "@/lib/markdown/processor";
-import { Markdown, renderMarkdown } from "./markdown";
 import { markdownSchema } from "@/lib/markdown/schema";
+import { markdownToHast } from "@/lib/markdown/processor";
+import { NO_REPO, type RepoContext } from "@/lib/markdown/context";
 
-/** Protocols a link may have. Anything else, such as `javascript:` or `data:`, is unsafe. */
-const SAFE_PROTOCOLS: Record<string, string[]> = {
-  href: ["http", "https", "mailto", "irc", "ircs", "xmpp"],
-  src: ["http", "https"],
-  longDesc: ["http", "https"],
-  cite: ["http", "https"],
-};
-
-/** The class names the pipeline may produce: the app's own, and the few GitHub's HTML needs. */
-const SAFE_CLASSES = [
-  /^language-[\w+#.-]+$/,
-  /^(task-list-item|contains-task-list|sr-only|footnotes|data-footnote-backref)$/,
-  /^markdown-alert(-(note|tip|important|warning|caution|title))?$/,
-  /^markdown-(image-blocked|dead-link)$/,
-  /^markdown-badge(-(label|message|colour-[a-z]+))?$/,
-  /^hl(-[ldiub](-[0-9a-f]{3,8})?)?$/,
-];
-
-/**
- * A repository with real files in it, so that attacks on links and images meet addresses that
- * resolve to something, not only addresses that lead nowhere. The document is `plans/p/doc.md`.
- */
-const RICH_REPO: RepoContext = {
-  documentPath: "plans/p/doc.md",
-  files: new Set([
-    "README.md",
-    "plans/p/doc.md",
-    "plans/p/other.md",
-    "plans/p/a.png",
-    "plans/p/evil.svg",
-    "plans/p/page.html",
-    "plans/p/x",
-    "assets/banner.svg",
-    "api/files/assets/banner.svg",
-    "docs/p/notes.md",
-  ]),
-  entries: new Set(["plans/p/doc.md", "plans/p/other.md", "docs/p/notes.md"]),
-  githubUrl,
-};
-
-/** The repositories every attack is made in. */
-const REPOS: [string, RepoContext][] = [
-  ["with nothing in it", NO_REPO],
-  ["with files in it", RICH_REPO],
-];
-
-/** Elements that must never reach the page, whatever else is true. */
-const FORBIDDEN_TAGS =
-  /<(script|style|iframe|frame|frameset|object|embed|applet|svg|math|form|button|select|textarea|link|meta|base|template|noscript|video|audio|source|picture|canvas|portal|dialog)\b/i;
-
-/** Attributes that must never reach the page. */
-const FORBIDDEN_ATTRIBUTES =
-  /^(on[a-z]+|style|srcdoc|srcset|formaction|action|xlink:href|ping|poster)$/i;
+import { Markdown, renderMarkdown } from "./markdown";
 
 // A start tag, with each attribute either bare or with a quoted or unquoted value. Values are
 // skipped over whole, so text that only looks like an attribute inside a quoted value, such as
 // the escaped title `title="&quot; onerror=&quot;x"`, is not mistaken for one.
 const START_TAG =
   /<([a-zA-Z][\w:-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/g;
+
 const ATTRIBUTE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
 
 /**
@@ -103,6 +47,7 @@ const ALLOWED_PROPERTIES = new Set<string>([
     (list ?? []).map((item) => (Array.isArray(item) ? String(item[0]) : String(item))),
   ),
 ]);
+
 // The app's own element for a Mermaid diagram. It is not in the schema, so a file cannot make one.
 const ALLOWED_TAGS = new Set<string>([...(markdownSchema.tagNames ?? []), "mermaid-diagram"]);
 
@@ -213,6 +158,60 @@ export const problemsWith = (tree: Root, output: string): string[] => {
   return problems;
 };
 
+/** Protocols a link may have. Anything else, such as `javascript:` or `data:`, is unsafe. */
+const SAFE_PROTOCOLS: Record<string, string[]> = {
+  href: ["http", "https", "mailto", "irc", "ircs", "xmpp"],
+  src: ["http", "https"],
+  longDesc: ["http", "https"],
+  cite: ["http", "https"],
+};
+
+/** The class names the pipeline may produce: the app's own, and the few GitHub's HTML needs. */
+const SAFE_CLASSES = [
+  /^language-[\w+#.-]+$/,
+  /^(task-list-item|contains-task-list|sr-only|footnotes|data-footnote-backref)$/,
+  /^markdown-alert(-(note|tip|important|warning|caution|title))?$/,
+  /^markdown-(image-blocked|dead-link)$/,
+  /^markdown-badge(-(label|message|colour-[a-z]+))?$/,
+  /^hl(-[ldiub](-[0-9a-f]{3,8})?)?$/,
+];
+
+/**
+ * A repository with real files in it, so that attacks on links and images meet addresses that
+ * resolve to something, not only addresses that lead nowhere. The document is `plans/p/doc.md`.
+ */
+const RICH_REPO: RepoContext = {
+  documentPath: "plans/p/doc.md",
+  files: new Set([
+    "README.md",
+    "plans/p/doc.md",
+    "plans/p/other.md",
+    "plans/p/a.png",
+    "plans/p/evil.svg",
+    "plans/p/page.html",
+    "plans/p/x",
+    "assets/banner.svg",
+    "api/files/assets/banner.svg",
+    "docs/p/notes.md",
+  ]),
+  entries: new Set(["plans/p/doc.md", "plans/p/other.md", "docs/p/notes.md"]),
+  githubUrl,
+};
+
+/** The repositories every attack is made in. */
+const REPOS: [string, RepoContext][] = [
+  ["with nothing in it", NO_REPO],
+  ["with files in it", RICH_REPO],
+];
+
+/** Elements that must never reach the page, whatever else is true. */
+const FORBIDDEN_TAGS =
+  /<(script|style|iframe|frame|frameset|object|embed|applet|svg|math|form|button|select|textarea|link|meta|base|template|noscript|video|audio|source|picture|canvas|portal|dialog)\b/i;
+
+/** Attributes that must never reach the page. */
+const FORBIDDEN_ATTRIBUTES =
+  /^(on[a-z]+|style|srcdoc|srcset|formaction|action|xlink:href|ping|poster)$/i;
+
 /**
  * Renders Markdown and reports everything unsafe about the result.
  * @param markdown - The Markdown to attack the pipeline with.
@@ -224,220 +223,6 @@ const attack = (markdown: string, repo: RepoContext): string[] =>
     markdownToHast(markdown, repo),
     renderToStaticMarkup(renderMarkdown(markdown, repo).content),
   );
-
-const SCRIPT_LINKS = [
-  "javascript:alert(1)",
-  "JaVaScRiPt:alert(1)",
-  "  javascript:alert(1)",
-  "java\tscript:alert(1)",
-  "java\nscript:alert(1)",
-  "\u0001javascript:alert(1)",
-  "&#106;avascript:alert(1)",
-  "&#x6A;avascript:alert(1)",
-  "&#0000106avascript:alert(1)",
-  "javascript&colon;alert(1)",
-  "jav&#x09;ascript:alert(1)",
-  "jav&#x0A;ascript:alert(1)",
-  "vbscript:msgbox(1)",
-  "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
-  "data:text/html,<script>alert(1)</script>",
-  "file:///etc/passwd",
-  "blob:https://example.com/00000000-0000-0000-0000-000000000000",
-  "view-source:https://example.com",
-  "about:blank",
-  "ms-its:x",
-  "intent://x#Intent;scheme=a;end",
-];
-
-/** Hostile Markdown and HTML, each a complete input on its own. */
-const VECTORS: string[] = [
-  // Markdown links and images with dangerous protocols, in every syntax that makes one.
-  ...SCRIPT_LINKS.flatMap((url) => [
-    `[x](${url})`,
-    `[x](<${url}>)`,
-    `[x]( ${url} )`,
-    `![x](${url})`,
-    `[x][r]\n\n[r]: ${url}`,
-    `<a href="${url}">x</a>`,
-    `<a href='${url}'>x</a>`,
-    `<a href=${url.replace(/\s/g, "")}>x</a>`,
-    `<img src="${url}">`,
-    `<area href="${url}">`,
-  ]),
-  "<javascript:alert(1)>",
-  '<https://example.com/"onmouseover="alert(1)>',
-  '[x](https://example.com ""><script>alert(1)</script>")',
-  '[x](https://example.com/"><script>alert(1)</script>)',
-  '![x](a.png "\\" onerror=\\"alert(1)")',
-  "![x](a.png 'onerror=alert(1)')",
-  '![x"><script>alert(1)</script>](a.png)',
-  // Scripts, in every disguise.
-  "<script>alert(1)</script>",
-  "<ScRiPt>alert(1)</sCrIpT>",
-  "<script src=https://evil.example/x.js></script>",
-  "<scr<script>ipt>alert(1)</scr</script>ipt>",
-  '<script\ttype="text/javascript">alert(1)</script>',
-  "<<script>alert(1);//<</script>",
-  "<!--<script>alert(1)</script>-->",
-  "<![CDATA[<script>alert(1)</script>]]>",
-  "<? <script>alert(1)</script> ?>",
-  "<script>alert(1)",
-  "<script/src=data:,alert(1)>",
-  // Event handlers.
-  "<img src=x onerror=alert(1)>",
-  "<img src=x oNeRrOr=alert(1)>",
-  "<img/src=x/onerror=alert(1)>",
-  '<img src="x" onerror="alert(1)"//',
-  "<img src=x:alert(alt) onerror=eval(src) alt=0>",
-  "<a href=# onclick=alert(1)>x</a>",
-  '<div onmouseover="alert(1)">x</div>',
-  "<details open ontoggle=alert(1)>",
-  "<input autofocus onfocus=alert(1)>",
-  "<body onload=alert(1)>",
-  "<marquee onstart=alert(1)>x</marquee>",
-  "<x-custom onclick=alert(1)>x</x-custom>",
-  "<a href=x onmouseover=alert(1) id=y>x</a>",
-  // Elements that run code, load other pages or change how the page behaves.
-  "<svg onload=alert(1)>",
-  "<svg><script>alert(1)</script></svg>",
-  "<svg><animate onbegin=alert(1) attributeName=x dur=1s>",
-  '<math><a xlink:href="javascript:alert(1)">x</a></math>',
-  "<video src=x onerror=alert(1)>",
-  "<audio src=x onerror=alert(1)>",
-  "<iframe src=javascript:alert(1)></iframe>",
-  '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
-  "<object data=javascript:alert(1)></object>",
-  "<embed src=javascript:alert(1)>",
-  '<form action="javascript:alert(1)"><button>x</button></form>',
-  "<button form=f formaction=javascript:alert(1)>x</button>",
-  '<base href="javascript:alert(1)//">',
-  '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
-  "<link rel=stylesheet href=https://evil.example/x.css>",
-  "<style>@import 'https://evil.example/x.css';</style>",
-  "<style>*{background:url(javascript:alert(1))}</style>",
-  "<template><script>alert(1)</script></template>",
-  '<noscript><p title="</noscript><img src=x onerror=alert(1)>">',
-  '<picture><source srcset="javascript:alert(1)"><img src=x></picture>',
-  // Mutation XSS: markup that a browser re-parses differently after it has been serialised.
-  '<math><mtext><table><mglyph><style><!--</style><img title="--&gt;&lt;/mglyph&gt;&lt;img&Tab;src=1&Tab;onerror=alert(1)&gt;">',
-  '<svg></p><style><a id="</style><img src=1 onerror=alert(1)>">',
-  "<form><math><mtext></form><form><mglyph><style></math><img src onerror=alert(1)>",
-  "<svg><style><img src=x onerror=alert(1)></style></svg>",
-  "<table><td><style></td><img src=x onerror=alert(1)></style>",
-  // Inline styles and the app's own styles used against it.
-  '<div style="background:url(javascript:alert(1))">x</div>',
-  '<div style="position:fixed;inset:0;z-index:99999">overlay</div>',
-  '<div class="fixed inset-0 z-50 bg-white">overlay</div>',
-  "```ts\n<img src=x onerror=alert(1)>\n```",
-  "```html\n<script>alert(1)</script>\n```",
-  '```mermaid\nflowchart LR\n  A["<img src=x onerror=alert(1)>"] --> B["<script>alert(1)</script>"]\n```',
-  '```mermaid\nflowchart LR\n  click A href "javascript:alert(1)"\n  A --> B\n```',
-  "```mermaid\n</code></pre><script>alert(1)</script>\n```",
-  '```mermaid\n%%{init: {"securityLevel": "loose"}}%%\nflowchart LR\n  A --> B\n```',
-  '<mermaid-diagram onclick="alert(1)">flowchart TD\n A --> B</mermaid-diagram>',
-  "<mermaid-diagram><img src=x onerror=alert(1)></mermaid-diagram>",
-  '```sh\n<span class="hl hl-l-005cc5" style="position:fixed">x</span>\n```',
-  '<a class="markdown-alert markdown-alert-note" href="#">x</a>',
-  "<p align=center style=color:red>x</p>",
-  // Ids and names that would replace properties of the page.
-  "<img name=cookie>",
-  "<form id=location></form>",
-  "<a id=defaultView name=__proto__>x</a>",
-  "<input name=getElementById>",
-  "<div id=__next>x</div>",
-  "<div id=__NEXT_DATA__>x</div>",
-  '<h1 id="constructor">x</h1>',
-  '<a href="#x" id="x">x</a>',
-  // Addresses that try to reach what the app would not serve, or to leave the repository.
-  "![x](../../../etc/passwd.png)",
-  "![x](/api/files/assets/banner.svg)",
-  "![x](/api/files/../../secret.png)",
-  "![x](a.png/../../../x.png)",
-  "![x](%2e%2e/%2e%2e/x.png)",
-  "![x](..%2fx.png)",
-  "![x](.%2e/x.png)",
-  "![x](a%2fb.png)",
-  "![x](a%00.png)",
-  "![x](x)",
-  "![x](page.html)",
-  "![x](evil.svg?x=<script>alert(1)</script>)",
-  "![x](evil.svg#<script>alert(1)</script>)",
-  "![x](//evil.example/x.png)",
-  "![x](\\\\evil.example\\x.png)",
-  "![x](https://example.com/x.png)",
-  "![x](https://img.shields.io.evil.example/badge/a-b-red)",
-  "![x](https://img.shields.io/github/stars/a/b)",
-  "![x](https://img.shields.io/badge/<script>alert(1)</script>-<img src=x onerror=alert(1)>-red)",
-  "![x](https://img.shields.io/badge/a-b-red?logo=javascript:alert(1))",
-  "![x](https://img.shields.io/static/v1?label=<b>&message=<script>alert(1)</script>&color=red)",
-  "<img src='https://img.shields.io/badge/a-b-red' onerror=alert(1)>",
-  "<img src=a.png srcset='https://evil.example/x.png 2x' onerror=alert(1)>",
-  "<img src=a.png longdesc='https://evil.example/x'>",
-  "[x](../../../outside.md)",
-  "[x](//evil.example/x.md)",
-  "[x](\\\\evil.example\\x.md)",
-  "[x](other.md#<script>alert(1)</script>)",
-  "[x](other.md#' onmouseover='alert(1))",
-  "[x](other.md?x=<script>alert(1)</script>)",
-  "[x](..%2fplans%2fp%2fother.md)",
-  "[x](%2e%2e/%2e%2e/README.md)",
-  "[x](/view/../../etc/passwd)",
-  "[x](/conventions)",
-  "[x](/api/files/assets/banner.svg)",
-  "[x](/README.md#<img src=x onerror=alert(1)>)",
-  "[x](page.html)",
-  "[x](evil.svg)",
-  "[x](a b.md)",
-  "[x](<a b.md>)",
-  // Text that only looks like markup.
-  "&#60;script&#62;alert(1)&#60;/script&#62;",
-  "&lt;script&gt;alert(1)&lt;/script&gt;",
-  "`<script>alert(1)</script>`",
-  "```html\n<script>alert(1)</script>\n```",
-  "    <script>alert(1)</script>",
-  "\\<script>alert(1)\\</script>",
-  "Text[^1]\n\n[^1]: <script>alert(1)</script>",
-  '[^"><script>alert(1)</script>]: x',
-  "- [x] <img src=x onerror=alert(1)>",
-  "| a |\n|---|\n| <img src=x onerror=alert(1)> |",
-  "# <img src=x onerror=alert(1)>",
-  "[<img src=x onerror=alert(1)>](https://example.com)",
-  "<details><summary><img src=x onerror=alert(1)></summary>x</details>",
-];
-
-/** Ways to put a vector into a document, so it meets every part of the Markdown grammar. */
-const CONTEXTS: [string, (vector: string) => string][] = [
-  ["on its own", (v) => v],
-  ["in a paragraph", (v) => `Some text ${v} more text`],
-  ["after a blank line", (v) => `# Heading\n\n${v}\n\nAfter`],
-  [
-    "in a quote",
-    (v) =>
-      v
-        .split("\n")
-        .map((line) => `> ${line}`)
-        .join("\n"),
-  ],
-  [
-    "in an alert",
-    (v) =>
-      `> [!NOTE]\n${v
-        .split("\n")
-        .map((line) => `> ${line}`)
-        .join("\n")}`,
-  ],
-  ["in a list", (v) => `- ${v.split("\n").join("\n  ")}`],
-  ["in a table", (v) => `| h |\n|---|\n| ${v.replace(/\n/g, " ")} |`],
-  ["in a heading", (v) => `# ${v.replace(/\n/g, " ")}`],
-  ["in emphasis", (v) => `**${v.replace(/\n/g, " ")}**`],
-  ["in link text", (v) => `[${v.replace(/\n/g, " ")}](https://example.com)`],
-  ["in image alt text", (v) => `![${v.replace(/\n/g, " ")}](https://example.com/a.png)`],
-  [
-    "in details",
-    (v) => `<details><summary>${v.replace(/\n/g, " ")}</summary>\n\n${v}\n\n</details>`,
-  ],
-  ["after front matter", (v) => `---\ntitle: x\n---\n${v}`],
-];
 
 describe("the pipeline under attack", () => {
   describe.each(REPOS)("in a repository %s", (_, repo) => {
