@@ -166,6 +166,37 @@ const eslintConfig = defineConfig([
     },
   },
   ...layers,
+  // Size budgets, counted in lines of code: every function carries a JSDoc block, so comments and
+  // blank lines would push a well documented file over for the wrong reason. A file with more
+  // than one reason to change should be split before it reaches these limits.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.{ts,tsx}"],
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  // A test file is long when it has many cases. A `describe` is one long function, so it is not
+  // limited, and the file limit is a little higher.
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    rules: { "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }] },
+  },
+  // These functions are longer than 80 lines for a reason that splitting would not remove:
+  // a component whose length is its markup and the effects that belong together, or a check that
+  // reads one list in order. Each was weighed when the limit was added. Add a file here only with
+  // a reason, and prefer splitting it.
+  {
+    files: [
+      "src/components/shell/account-menu.tsx",
+      "src/components/shell/app-frame.tsx",
+      "src/components/shell/command-palette/command-palette.tsx",
+      "src/features/history/history-list.tsx",
+      "src/lib/markdown/diagram-svg.ts",
+    ],
+    rules: { "max-lines-per-function": "off" },
+  },
   // Last, so it overrides any formatting rule enabled above.
   prettier,
 ]);

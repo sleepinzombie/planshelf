@@ -88,6 +88,13 @@ src/
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - ESLint enforces the first two points (`eslint-plugin-jsdoc`, `func-style`, `prefer-arrow-callback`).
+- Size is counted in lines of code, without blank lines and comments, because every function carries a JSDoc
+  block. ESLint fails a source file over 300, a test file over 400 and a function over 80 (`max-lines`,
+  `max-lines-per-function`). Aim lower: about 150 for a component file, 80 for a component, 200 for a module
+  and 40 for a function. Split a file when it has more than one reason to change, when a component works things
+  out as well as draws them (move that into a pure function), or when it has several effects (move them into
+  hooks), not only when it is long. A file with long data tables, such as the SVG allowlist, may be longer.
+  `eslint.config.mjs` lists the few functions exempted from the function limit, each with the reason.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
   documents that live outside this repository.
 
