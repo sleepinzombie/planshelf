@@ -10,9 +10,9 @@
 
 import { isGitHubError } from "@/lib/github/client";
 import { STATUS_FOR } from "@/lib/github/http-status";
-import { loadRepository } from "@/lib/plans/load";
-import { toPaletteResponse } from "@/lib/plans/palette";
-import { MAX_QUERY_LENGTH, parseQuery, searchEntries } from "@/lib/plans/search";
+import { loadRepository } from "@/lib/catalog/load";
+import { toPaletteResponse } from "@/components/shell/command-palette/palette";
+import { MAX_QUERY_LENGTH, parseQuery, searchEntries } from "@/lib/catalog/search";
 
 export const dynamic = "force-dynamic";
 

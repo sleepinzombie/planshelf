@@ -2,7 +2,7 @@
  * @file Made-up entries for tests, built the way the app reads them from front matter.
  */
 
-import { readEntry, type Entry } from "@/lib/plans/entries";
+import { readEntry, type Entry } from "@/lib/catalog/entries";
 
 /**
  * Builds an entry from a path and some front matter fields.

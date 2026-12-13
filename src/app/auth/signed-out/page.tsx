@@ -4,7 +4,7 @@
  * them straight back in. It shows nothing private, only a way to sign in again.
  */
 
-import { BUTTON_PRIMARY } from "@/components/styles";
+import { BUTTON_PRIMARY } from "@/components/ui/styles";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
 
 /**

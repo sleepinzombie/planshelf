@@ -3,10 +3,10 @@
  * every file with a status nobody knows.
  */
 
-import { DriftReport } from "@/components/drift-report";
-import { RepositoryError } from "@/components/repository-error";
-import { loadRepository } from "@/lib/plans/load";
-import { driftReport } from "@/lib/plans/drift";
+import { DriftReport } from "@/features/drift/drift-report";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { loadRepository } from "@/lib/catalog/load";
+import { driftReport } from "@/features/drift/drift";
 
 /**
  * Renders the problems, or says why the repository could not be read.

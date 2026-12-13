@@ -3,9 +3,9 @@
  * attention. It is the page people land on after signing in.
  */
 
-import { Dashboard } from "@/components/dashboard";
-import { RepositoryError } from "@/components/repository-error";
-import { loadRepository } from "@/lib/plans/load";
+import { Dashboard } from "@/features/dashboard/dashboard";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { loadRepository } from "@/lib/catalog/load";
 
 /**
  * Renders the dashboard, or says why the repository could not be read.

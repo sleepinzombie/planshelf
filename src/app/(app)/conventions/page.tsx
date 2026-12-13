@@ -3,12 +3,12 @@
  * written and filed.
  */
 
-import { DocumentView } from "@/components/document-view";
-import { RepositoryError } from "@/components/repository-error";
+import { DocumentView } from "@/features/document/document-view";
+import { RepositoryError } from "@/components/ui/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
-import { loadDocument, repoContextFor } from "@/lib/plans/document";
-import { README_PATH } from "@/lib/plans/entries";
-import { githubFileUrl, historyHref } from "@/lib/plans/hrefs";
+import { loadDocument, repoContextFor } from "@/features/document/load-document";
+import { README_PATH } from "@/lib/catalog/entries";
+import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
 
 /**
  * Renders the README, or says why it could not be shown.

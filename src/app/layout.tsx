@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 
-import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
+import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 import "./globals.css";
 
 // Every route renders on request. Nothing is generated at build time or cached by the CDN,
