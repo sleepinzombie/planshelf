@@ -10,7 +10,7 @@
 
 import "server-only";
 
-import { isGitHubError, type GitHubErrorKind } from "@/lib/github/client";
+import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
 import { openSnapshot } from "@/lib/github/repository";
 
 import { imageTypeOf } from "./image-types";

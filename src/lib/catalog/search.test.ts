@@ -5,7 +5,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import type { Snapshot } from "@/lib/github/client";
+import type { Snapshot } from "@/lib/github/reader/types";
 
 import { readEntry, type Entry } from "./entries";
 import {

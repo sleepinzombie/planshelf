@@ -6,7 +6,7 @@
 import type { ReactElement } from "react";
 
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
-import type { GitHubErrorKind } from "@/lib/github/client";
+import type { GitHubErrorKind } from "@/lib/github/reader/errors";
 
 import { BUTTON } from "./styles";
 

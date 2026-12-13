@@ -8,7 +8,7 @@
  * search itself and is only ever matched as plain text. Nothing is stored by a browser or a cache.
  */
 
-import { isGitHubError } from "@/lib/github/client";
+import { isGitHubError } from "@/lib/github/reader/errors";
 import { STATUS_FOR } from "@/lib/github/http-status";
 import { loadRepository } from "@/lib/catalog/load";
 import { toPaletteResponse } from "@/components/shell/command-palette/palette";

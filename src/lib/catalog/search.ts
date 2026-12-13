@@ -8,7 +8,7 @@
  * never as an expression, and the number of words and of results is capped.
  */
 
-import type { Snapshot } from "@/lib/github/client";
+import type { Snapshot } from "@/lib/github/reader/types";
 
 import { readAll } from "./catalog";
 import type { Entry } from "./entries";

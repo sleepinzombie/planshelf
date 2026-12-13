@@ -10,7 +10,8 @@
 
 import "server-only";
 
-import { isGitHubError, type GitHubErrorKind, type HistoryCommit } from "@/lib/github/client";
+import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
+import { type HistoryCommit } from "@/lib/github/reader/types";
 
 import { diffLines, withContext, type DiffRow } from "./diff";
 import { readEntry, type Entry, README_PATH } from "@/lib/catalog/entries";

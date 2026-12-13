@@ -6,7 +6,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { GitHubErrorKind } from "@/lib/github/client";
+import type { GitHubErrorKind } from "@/lib/github/reader/errors";
 
 import { readEntry, README_PATH } from "@/lib/catalog/entries";
 import { loadDocument, repoContextFor } from "./load-document";
