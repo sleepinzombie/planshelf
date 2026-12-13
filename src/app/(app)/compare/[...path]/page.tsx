@@ -7,7 +7,7 @@
 
 import { notFound } from "next/navigation";
 
-import { DiffView } from "@/features/history/diff-view";
+import { DiffView } from "@/features/history/diff-view/diff-view";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { loadComparison } from "@/features/history/load-history";
 import { README_PATH } from "@/lib/catalog/entries";
