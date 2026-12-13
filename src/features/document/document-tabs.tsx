@@ -1,0 +1,48 @@
+/**
+ * @file The tabs under a document's title that lead to its other pages: reading it, its history,
+ * and the file on GitHub.
+ */
+
+import Link from "next/link";
+import type { ReactElement } from "react";
+
+const TAB = "border-b-2 px-3 py-2.5 text-sm transition-colors sm:py-2";
+const TAB_IDLE = `${TAB} border-transparent text-muted hover:text-foreground`;
+const TAB_CURRENT = `${TAB} border-accent font-medium text-foreground`;
+
+/**
+ * Renders the tabs.
+ * @param props - The component's props.
+ * @param props.githubUrl - Where the file is on GitHub.
+ * @param props.historyHref - Where the file's history is, if it has a page.
+ * @param props.readingCurrent - Whether the page shows the current version, which is what the Read
+ * tab stands for. An earlier version has a note above it and no such tab.
+ * @returns The tabs.
+ * @example
+ * <DocumentTabs githubUrl={url} historyHref="/history/README.md" readingCurrent />
+ */
+export const DocumentTabs = ({
+  githubUrl,
+  historyHref,
+  readingCurrent,
+}: {
+  githubUrl: string;
+  historyHref?: string;
+  readingCurrent: boolean;
+}): ReactElement => (
+  <nav aria-label="This document" className="flex gap-1 border-b border-line">
+    {readingCurrent && (
+      <span aria-current="page" className={TAB_CURRENT}>
+        Read
+      </span>
+    )}
+    {historyHref && (
+      <Link prefetch={false} href={historyHref} className={TAB_IDLE}>
+        History
+      </Link>
+    )}
+    <a href={githubUrl} target="_blank" rel="noopener noreferrer nofollow" className={TAB_IDLE}>
+      View on GitHub
+    </a>
+  </nav>
+);
