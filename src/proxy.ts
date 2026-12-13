@@ -18,7 +18,7 @@ import { getAuthConfig, type AuthConfig } from "@/lib/auth/config";
 import { checkSession } from "@/lib/auth/gate";
 import { NO_STORE } from "@/lib/auth/http";
 import { SIGN_IN_PATH, safeReturnTo } from "@/lib/auth/return-to";
-import { FILES_PREFIX } from "@/lib/plans/routes";
+import { FILES_PREFIX } from "@/lib/plans/hrefs";
 import { MEDIA_POLICY, contentSecurityPolicy, createNonce } from "@/lib/security/csp";
 
 /** A cookie the gate wants the response to set or clear, as iron-session hands it over. */

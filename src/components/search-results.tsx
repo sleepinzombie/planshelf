@@ -7,8 +7,8 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { hasKnownStatus } from "@/lib/plans/filters";
-import { viewHref } from "@/lib/plans/routes";
+import { hasKnownStatus } from "@/lib/plans/statuses";
+import { viewHref } from "@/lib/plans/hrefs";
 import { MAX_QUERY_LENGTH, MAX_RESULTS, type SearchResult, type Segment } from "@/lib/plans/search";
 
 import { BUTTON_PRIMARY, CARD, FIELD } from "./styles";

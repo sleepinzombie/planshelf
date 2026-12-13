@@ -8,9 +8,9 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { entryLabel, type Entry } from "@/lib/plans/entries";
-import { hasKnownStatus } from "@/lib/plans/filters";
+import { hasKnownStatus } from "@/lib/plans/statuses";
 import { formatDate } from "@/lib/plans/format-date";
-import { viewHref } from "@/lib/plans/routes";
+import { viewHref } from "@/lib/plans/hrefs";
 
 import { TITLE_ID } from "./back-to-top";
 import { StatusBadge } from "./status-badge";

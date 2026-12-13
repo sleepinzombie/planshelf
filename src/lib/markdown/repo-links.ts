@@ -11,7 +11,8 @@ import type { Root } from "hast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
-import { CONVENTIONS_HREF, README_PATH, viewHref } from "@/lib/plans/routes";
+import { CONVENTIONS_HREF, viewHref } from "@/lib/plans/hrefs";
+import { README_PATH } from "@/lib/plans/entries";
 
 import { ID_PREFIX } from "./anchors";
 import type { RepoContext } from "./context";

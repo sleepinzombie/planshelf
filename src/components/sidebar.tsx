@@ -13,9 +13,8 @@ import { Icon } from "@/components/icon";
 import { NavLink } from "@/components/nav-link";
 import { SearchLauncher } from "@/components/search-launcher";
 import { Skeleton } from "@/components/skeleton";
-import { listHref } from "@/lib/plans/filters";
+import { listHref, CONVENTIONS_HREF } from "@/lib/plans/hrefs";
 import { loadRepository } from "@/lib/plans/load";
-import { CONVENTIONS_HREF } from "@/lib/plans/routes";
 import { summarise } from "@/lib/plans/summary";
 import type { ForcedTheme } from "@/lib/theme";
 

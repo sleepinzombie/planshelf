@@ -6,8 +6,9 @@
 
 import type { ReactElement } from "react";
 
-import { listHref } from "@/lib/plans/filters";
-import { attentionItems, summarise } from "@/lib/plans/summary";
+import { listHref } from "@/lib/plans/hrefs";
+import { attentionItems } from "@/lib/plans/attention";
+import { summarise } from "@/lib/plans/summary";
 import type { Catalog } from "@/lib/plans/catalog";
 
 import { AttentionPanel } from "./attention-panel";

@@ -13,7 +13,7 @@ import "server-only";
 import { isGitHubError, type GitHubErrorKind } from "@/lib/github/client";
 import { openSnapshot } from "@/lib/github/repository";
 
-import { imageTypeOf } from "./routes";
+import { imageTypeOf } from "./image-types";
 
 /** What loading an image came to. */
 export type ImageResult =

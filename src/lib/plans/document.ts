@@ -15,7 +15,8 @@ import type { RepoContext } from "@/lib/markdown/context";
 
 import type { Entry } from "./entries";
 import { loadRepository } from "./load";
-import { README_PATH, githubFileUrl } from "./routes";
+import { README_PATH } from "./entries";
+import { githubFileUrl } from "./hrefs";
 
 /** What loading a document came to. */
 export type DocumentResult =

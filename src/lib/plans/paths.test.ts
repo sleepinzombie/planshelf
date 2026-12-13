@@ -1,29 +1,15 @@
 /**
- * @file Tests for the addresses of the app's pages and for turning an address back into a file of
- * the repository: documents, history, versions, comparisons and images. Nothing in an address is
- * trusted, so most of what is checked here is what is refused.
+ * @file Tests for getting from the path in a request back to a file of the repository. Nothing in
+ * a path is trusted, so most of what is checked here is what is refused.
  */
 
 import { describe, expect, it } from "vitest";
 
-import {
-  FILES_PREFIX,
-  README_PATH,
-  compareHref,
-  filesHref,
-  githubFileUrl,
-  historyHref,
-  imageTypeOf,
-  parseCommitParam,
-  parseFilePath,
-  parseHistoryPath,
-  parseViewPath,
-  versionHref,
-  viewHref,
-} from "./routes";
+import { README_PATH } from "./entries";
+import { parseCommitParam, parseFilePath, parseHistoryPath, parseViewPath } from "./paths";
 
-const NEW = "c".repeat(40);
 const MID = "b".repeat(40);
+
 const OLD = "a".repeat(40);
 
 describe("parseViewPath", () => {
@@ -52,25 +38,6 @@ describe("parseViewPath", () => {
     ["a very long part", ["plans", "p", `${"a".repeat(300)}.md`]],
   ])("refuses %s", (_, segments) => {
     expect(parseViewPath(segments)).toBeNull();
-  });
-});
-
-describe("viewHref and githubFileUrl", () => {
-  it("encode each part of a path on its own and keep the slashes", () => {
-    expect(viewHref("plans/a b/c#d?.md")).toBe("/view/plans/a%20b/c%23d%3F.md");
-    expect(
-      githubFileUrl({ owner: "example-owner", name: "example-plans" }, "abc123", "plans/a b/c.md"),
-    ).toBe("https://github.com/example-owner/example-plans/blob/abc123/plans/a%20b/c.md");
-  });
-
-  it("make addresses that parseViewPath reads back as the same path", () => {
-    const path = "docs/ünï project/a #1.md";
-    const segments = viewHref(path)
-      .slice("/view/".length)
-      .split("/")
-      .map((part) => decodeURIComponent(part));
-
-    expect(parseViewPath(segments)).toBe(path);
   });
 });
 
@@ -108,62 +75,6 @@ describe("parseHistoryPath", () => {
   });
 });
 
-describe("history addresses", () => {
-  it("encode each part of the path on its own and carry the commits as they are", () => {
-    expect(historyHref("plans/a b/c#d.md")).toBe("/history/plans/a%20b/c%23d.md");
-    expect(versionHref("plans/a b/c.md", OLD)).toBe(`/version/plans/a%20b/c.md?at=${OLD}`);
-    expect(compareHref("README.md", OLD, NEW)).toBe(`/compare/README.md?from=${OLD}&to=${NEW}`);
-  });
-
-  it("make addresses that parseHistoryPath reads back as the same path", () => {
-    const path = "docs/ünï project/a #1.md";
-    const segments = historyHref(path)
-      .slice("/history/".length)
-      .split("/")
-      .map((part) => decodeURIComponent(part));
-
-    expect(parseHistoryPath(segments)).toBe(path);
-  });
-});
-
-describe("imageTypeOf", () => {
-  it.each([
-    ["a.png", "image/png"],
-    ["a.PNG", "image/png"],
-    ["dir/a.b.jpeg", "image/jpeg"],
-    ["a.jpg", "image/jpeg"],
-    ["a.gif", "image/gif"],
-    ["a.webp", "image/webp"],
-    ["a.avif", "image/avif"],
-    ["assets/Banner.SVG", "image/svg+xml"],
-  ])("serves %s as %s", (path, type) => {
-    expect(imageTypeOf(path)).toBe(type);
-  });
-
-  it.each([
-    "a.html",
-    "a.htm",
-    "a.js",
-    "a.mjs",
-    "a.css",
-    "a.xml",
-    "a.json",
-    "a.md",
-    "a.pdf",
-    "a.png.html",
-    "a",
-    "a.",
-    ".png",
-    "png",
-    "a.constructor",
-    "a.__proto__",
-    "a.toString",
-  ])("does not serve %s, so a file cannot choose how a browser treats it", (path) => {
-    // ".png" is a file whose whole name is an extension, which is still a picture's extension.
-    expect(imageTypeOf(path)).toBe(path === ".png" ? "image/png" : null);
-  });
-});
-
 describe("parseFilePath", () => {
   it.each([
     [["a.png"], "a.png"],
@@ -190,21 +101,5 @@ describe("parseFilePath", () => {
     ["a path that is too long", Array.from({ length: 20 }, () => "d".repeat(100)).concat("a.png")],
   ])("refuses %s", (_, segments) => {
     expect(parseFilePath(segments)).toBeNull();
-  });
-});
-
-describe("filesHref", () => {
-  it("encodes each part on its own, keeps the slashes and reads back as the same path", () => {
-    const path = "assets/a b#c?.png";
-
-    expect(filesHref(path)).toBe(`${FILES_PREFIX}assets/a%20b%23c%3F.png`);
-    expect(
-      parseFilePath(
-        filesHref(path)
-          .slice(FILES_PREFIX.length)
-          .split("/")
-          .map((part) => decodeURIComponent(part)),
-      ),
-    ).toBe(path);
   });
 });

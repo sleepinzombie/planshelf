@@ -6,7 +6,7 @@
 import Link from "next/link";
 import type { ReactElement, ReactNode } from "react";
 
-import { listHref, ALL_STATUSES } from "@/lib/plans/filters";
+import { listHref, ALL_STATUSES } from "@/lib/plans/hrefs";
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/plans/summary";
 
 import { Chip } from "./chip";

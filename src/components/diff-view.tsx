@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 import type { HistoryCommit } from "@/lib/github/client";
 import { splitRows, type DiffLine, type DiffRow } from "@/lib/plans/diff";
 import { formatWhen } from "@/lib/plans/format-date";
-import { compareHref, historyHref, versionHref } from "@/lib/plans/routes";
+import { compareHref, historyHref, versionHref } from "@/lib/plans/hrefs";
 
 import { PageHeader } from "./page-header";
 

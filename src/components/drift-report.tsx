@@ -8,8 +8,8 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { INDEX_PATH } from "@/lib/plans/index-file";
-import { viewHref } from "@/lib/plans/routes";
-import type { DriftGroup } from "@/lib/plans/summary";
+import { viewHref } from "@/lib/plans/hrefs";
+import type { DriftGroup } from "@/lib/plans/drift";
 
 import { CARD } from "./styles";
 import { PageHeader } from "./page-header";

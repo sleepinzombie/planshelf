@@ -9,8 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GitHubErrorKind } from "@/lib/github/client";
 
-import { readEntry } from "./entries";
-import { README_PATH } from "./routes";
+import { readEntry, README_PATH } from "./entries";
 import { loadComparison, loadHistory, loadVersion } from "./history";
 
 const mocks = vi.hoisted(() => ({ loadRepository: vi.fn() }));

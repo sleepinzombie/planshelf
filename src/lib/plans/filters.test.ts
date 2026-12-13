@@ -5,9 +5,10 @@
 
 import { describe, expect, it } from "vitest";
 
-import { entry, everyStatusEntries as entries } from "@/test/entries";
+import { everyStatusEntries as entries } from "@/test/entries";
 
-import { applyFilters, hasKnownStatus, listHref, parseFilters, sortForList } from "./filters";
+import { applyFilters, parseFilters, sortForList } from "./filters";
+import { listHref } from "./hrefs";
 
 describe("parseFilters", () => {
   it("reads each filter, takes the first of a repeated one and ignores a type it does not know", () => {
@@ -98,25 +99,7 @@ describe("sortForList", () => {
   });
 });
 
-describe("hasKnownStatus", () => {
-  it("is true only for a status the entry's own type can have", () => {
-    expect(hasKnownStatus(entry("plans/p/a.md", "status: active"))).toBe(true);
-    expect(hasKnownStatus(entry("docs/p/a.md", "status: current"))).toBe(true);
-    expect(hasKnownStatus(entry("plans/p/a.md", "status: current"))).toBe(false);
-    expect(hasKnownStatus(entry("docs/p/a.md", "status: active"))).toBe(false);
-    expect(hasKnownStatus(entry("docs/p/a.md", "title: No status"))).toBe(false);
-  });
-});
-
 describe("listHref", () => {
-  it("leaves out empty filters and escapes the rest", () => {
-    expect(listHref({})).toBe("/entries");
-    expect(listHref({ project: "alpha", status: "" })).toBe("/entries?project=alpha");
-    expect(listHref({ project: "a&b=c d", status: "all" })).toBe(
-      "/entries?project=a%26b%3Dc+d&status=all",
-    );
-  });
-
   it("makes links that parseFilters reads back as the same filters", () => {
     const filters = {
       project: "a b/c",

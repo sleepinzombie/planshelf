@@ -1,19 +1,51 @@
 /**
  * @file The filters of the entry list, read from the query string and applied to the entries.
- *
  * Filters live in the URL, so a filtered view can be linked and survives a reload. Nothing in a
  * query string is trusted: a value is cut to a sensible length and only ever compared with the
  * entries' own fields, so an unknown value matches nothing instead of failing.
  */
 
-import {
-  DOC_ORDER,
-  PLAN_ORDER,
-  SHOWN_BY_DEFAULT,
-  entryDate,
-  type Entry,
-  type EntryType,
-} from "./entries";
+import { entryDate, type Entry, type EntryType } from "./entries";
+import { ALL_STATUSES } from "./hrefs";
+import { DOC_ORDER, PLAN_ORDER, SHOWN_BY_DEFAULT, hasKnownStatus } from "./statuses";
+
+const MAX_VALUE_LENGTH = 100;
+
+/**
+ * Takes one value out of a query parameter, which may be given more than once.
+ * @param value - The parameter as Next.js hands it over.
+ * @returns The first value, trimmed and cut to a sensible length, or empty text.
+ */
+const single = (value: string | string[] | undefined): string =>
+  (Array.isArray(value) ? (value[0] ?? "") : (value ?? "")).trim().slice(0, MAX_VALUE_LENGTH);
+
+/**
+ * Whether an entry matches the status filter. Without one, the statuses worth reading are shown,
+ * and so is anything with a status nobody knows, because hiding it would hide the mistake.
+ * @param entry - An entry.
+ * @param status - The status filter.
+ * @returns Whether the entry passes it.
+ */
+const matchesStatus = (entry: Entry, status: string): boolean => {
+  if (status === ALL_STATUSES) {
+    return true;
+  }
+  if (status === "") {
+    return SHOWN_BY_DEFAULT.has(entry.status) || !hasKnownStatus(entry);
+  }
+  return entry.status === status;
+};
+
+/**
+ * The rank of a status within its type's list, so the list reads active first.
+ * @param entry - An entry.
+ * @returns The rank. Unknown statuses come last.
+ */
+const statusRank = (entry: Entry): number => {
+  const order = (entry.type === "plan" ? PLAN_ORDER : DOC_ORDER) as readonly string[];
+  const index = order.indexOf(entry.status);
+  return index === -1 ? order.length : index;
+};
 
 /** What the list is narrowed to. An empty text means "no restriction". */
 export type Filters = {
@@ -27,21 +59,8 @@ export type Filters = {
   kind: string;
 };
 
-/** The `status` value that shows every entry, finished and retired ones included. */
-export const ALL_STATUSES = "all";
-
 /** Query parameters as Next.js hands them to a page. */
 export type SearchParams = Record<string, string | string[] | undefined>;
-
-const MAX_VALUE_LENGTH = 100;
-
-/**
- * Takes one value out of a query parameter, which may be given more than once.
- * @param value - The parameter as Next.js hands it over.
- * @returns The first value, trimmed and cut to a sensible length, or empty text.
- */
-const single = (value: string | string[] | undefined): string =>
-  (Array.isArray(value) ? (value[0] ?? "") : (value ?? "")).trim().slice(0, MAX_VALUE_LENGTH);
 
 /**
  * Reads the filters from a page's query parameters.
@@ -62,35 +81,6 @@ export const parseFilters = (params: SearchParams): Filters => {
 };
 
 /**
- * Whether an entry's status is one its type can have. A plan that says `current`, or an entry
- * with no status at all, is not.
- * @param entry - An entry.
- * @returns Whether its status is a known one for its type.
- */
-export const hasKnownStatus = (entry: Entry): boolean =>
-  (entry.type === "plan"
-    ? (PLAN_ORDER as readonly string[])
-    : (DOC_ORDER as readonly string[])
-  ).includes(entry.status);
-
-/**
- * Whether an entry matches the status filter. Without one, the statuses worth reading are shown,
- * and so is anything with a status nobody knows, because hiding it would hide the mistake.
- * @param entry - An entry.
- * @param status - The status filter.
- * @returns Whether the entry passes it.
- */
-const matchesStatus = (entry: Entry, status: string): boolean => {
-  if (status === ALL_STATUSES) {
-    return true;
-  }
-  if (status === "") {
-    return SHOWN_BY_DEFAULT.has(entry.status) || !hasKnownStatus(entry);
-  }
-  return entry.status === status;
-};
-
-/**
  * Narrows the entries to the ones that pass every filter.
  * @param entries - Every entry.
  * @param filters - The filters.
@@ -106,35 +96,6 @@ export const applyFilters = (entries: readonly Entry[], filters: Filters): Entry
       (filters.kind === "" || entry.kind === filters.kind) &&
       matchesStatus(entry, filters.status),
   );
-
-/**
- * Builds the link to the list with some filters set.
- * @param filters - The filters to set. Empty ones are left out of the link.
- * @returns A path with a query string, or just the path when no filter is set.
- * @example
- * listHref({ project: "example", status: "active" }); // "/entries?project=example&status=active"
- */
-export const listHref = (filters: Partial<Filters>): string => {
-  const query = new URLSearchParams();
-  for (const [name, value] of Object.entries(filters)) {
-    if (value) {
-      query.set(name, value);
-    }
-  }
-  const text = query.toString();
-  return text ? `/entries?${text}` : "/entries";
-};
-
-/**
- * The rank of a status within its type's list, so the list reads active first.
- * @param entry - An entry.
- * @returns The rank. Unknown statuses come last.
- */
-const statusRank = (entry: Entry): number => {
-  const order = (entry.type === "plan" ? PLAN_ORDER : DOC_ORDER) as readonly string[];
-  const index = order.indexOf(entry.status);
-  return index === -1 ? order.length : index;
-};
 
 /**
  * Orders entries for the list: by project, plans before docs, the most useful status first, then

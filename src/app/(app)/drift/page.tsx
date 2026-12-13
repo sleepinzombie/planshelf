@@ -6,7 +6,7 @@
 import { DriftReport } from "@/components/drift-report";
 import { RepositoryError } from "@/components/repository-error";
 import { loadRepository } from "@/lib/plans/load";
-import { driftReport } from "@/lib/plans/summary";
+import { driftReport } from "@/lib/plans/drift";
 
 /**
  * Renders the problems, or says why the repository could not be read.

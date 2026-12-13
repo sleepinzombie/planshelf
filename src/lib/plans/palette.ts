@@ -5,8 +5,8 @@
  */
 
 import type { Entry } from "./entries";
-import { hasKnownStatus } from "./filters";
-import { CONVENTIONS_HREF, viewHref } from "./routes";
+import { hasKnownStatus } from "./statuses";
+import { CONVENTIONS_HREF, viewHref } from "./hrefs";
 import type { SearchResult } from "./search";
 
 /** How many results the palette lists. The search page lists more. */

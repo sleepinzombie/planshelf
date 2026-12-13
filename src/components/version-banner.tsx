@@ -7,7 +7,7 @@ import type { ReactElement } from "react";
 
 import type { HistoryCommit } from "@/lib/github/client";
 import { formatWhen } from "@/lib/plans/format-date";
-import { compareHref, historyHref } from "@/lib/plans/routes";
+import { compareHref, historyHref } from "@/lib/plans/hrefs";
 
 import { TextLink } from "./text-link";
 

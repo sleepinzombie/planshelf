@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 
 import type { HistoryCommit } from "@/lib/github/client";
 import { formatWhen } from "@/lib/plans/format-date";
-import { compareAction, compareHref, versionHref } from "@/lib/plans/routes";
+import { compareAction, compareHref, versionHref } from "@/lib/plans/hrefs";
 
 import { BUTTON_PRIMARY, CARD } from "./styles";
 import { PageHeader } from "./page-header";

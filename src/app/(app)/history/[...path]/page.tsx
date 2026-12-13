@@ -10,7 +10,9 @@ import { notFound } from "next/navigation";
 import { HistoryList } from "@/components/history-list";
 import { RepositoryError } from "@/components/repository-error";
 import { loadHistory } from "@/lib/plans/history";
-import { CONVENTIONS_HREF, README_PATH, parseHistoryPath, viewHref } from "@/lib/plans/routes";
+import { CONVENTIONS_HREF, viewHref } from "@/lib/plans/hrefs";
+import { README_PATH } from "@/lib/plans/entries";
+import { parseHistoryPath } from "@/lib/plans/paths";
 
 /**
  * Renders the history, or a 404 when the repository has no such file.

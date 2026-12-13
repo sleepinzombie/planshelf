@@ -7,7 +7,8 @@ import { DocumentView } from "@/components/document-view";
 import { RepositoryError } from "@/components/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
 import { loadDocument, repoContextFor } from "@/lib/plans/document";
-import { README_PATH, githubFileUrl, historyHref } from "@/lib/plans/routes";
+import { README_PATH } from "@/lib/plans/entries";
+import { githubFileUrl, historyHref } from "@/lib/plans/hrefs";
 
 /**
  * Renders the README, or says why it could not be shown.

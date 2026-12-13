@@ -61,20 +61,11 @@ export const entryLabel = (entry: { type: EntryType }): "Plan" | "Doc" =>
 export const entryDate = (entry: Pick<Entry, "type" | "created" | "updated">): string =>
   entry.type === "plan" ? entry.created : entry.updated;
 
-/** The statuses a plan can have, in the order they are shown. */
-export const PLAN_ORDER = ["active", "draft", "done", "abandoned"] as const;
-/** The statuses a doc can have, in the order they are shown. */
-export const DOC_ORDER = ["current", "outdated", "archived"] as const;
 /** The kinds a doc can have. */
 export const DOC_KINDS = ["write-up", "reference", "decision"] as const;
 
-/** The statuses worth reading, which pages show unless asked for everything. */
-export const SHOWN_BY_DEFAULT: ReadonlySet<string> = new Set([
-  "active",
-  "draft",
-  "current",
-  "outdated",
-]);
+/** The path of the repository's README, which the Conventions page shows. */
+export const README_PATH = "README.md";
 
 // One level of project folder and one Markdown file below it: nothing deeper is an entry.
 const ENTRY_PATH = /^(plans|docs)\/([^/]+)\/([^/]+)\.md$/;

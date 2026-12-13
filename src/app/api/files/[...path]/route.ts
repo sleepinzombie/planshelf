@@ -10,7 +10,7 @@
 
 import { STATUS_FOR } from "@/lib/github/http-status";
 import { loadImage } from "@/lib/plans/image";
-import { parseFilePath } from "@/lib/plans/routes";
+import { parseFilePath } from "@/lib/plans/paths";
 import { MEDIA_POLICY } from "@/lib/security/csp";
 
 export const dynamic = "force-dynamic";

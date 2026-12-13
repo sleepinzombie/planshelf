@@ -13,9 +13,8 @@ import "server-only";
 import { isGitHubError, type GitHubErrorKind, type HistoryCommit } from "@/lib/github/client";
 
 import { diffLines, withContext, type DiffRow } from "./diff";
-import { readEntry, type Entry } from "./entries";
+import { readEntry, type Entry, README_PATH } from "./entries";
 import { loadRepository } from "./load";
-import { README_PATH } from "./routes";
 
 /** What a history page needs to know about the file, wherever it came from. */
 type Base = {

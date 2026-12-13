@@ -5,8 +5,8 @@
  * links they build use the app's own helpers.
  */
 
-import { listHref } from "./filters";
-import { README_PATH, CONVENTIONS_HREF, viewHref } from "./routes";
+import { listHref, CONVENTIONS_HREF, viewHref } from "./hrefs";
+import { README_PATH } from "./entries";
 
 /** One step of the trail. The last one is the page itself and has no link. */
 export type Crumb = {
