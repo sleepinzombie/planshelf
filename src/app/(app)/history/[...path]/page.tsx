@@ -7,10 +7,12 @@
 
 import { notFound } from "next/navigation";
 
-import { HistoryList } from "@/components/history-list";
-import { RepositoryError } from "@/components/repository-error";
-import { loadHistory } from "@/lib/plans/history";
-import { CONVENTIONS_HREF, README_PATH, parseHistoryPath, viewHref } from "@/lib/plans/routes";
+import { HistoryList } from "@/features/history/history-list";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { loadHistory } from "@/features/history/load-history";
+import { CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
+import { README_PATH } from "@/lib/catalog/entries";
+import { parseHistoryPath } from "@/lib/navigation/paths";
 
 /**
  * Renders the history, or a 404 when the repository has no such file.

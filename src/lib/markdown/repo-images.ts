@@ -13,7 +13,8 @@ import type { Element, ElementContent, Root } from "hast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
-import { filesHref, imageTypeOf } from "@/lib/plans/routes";
+import { filesHref } from "@/lib/navigation/hrefs";
+import { imageTypeOf } from "@/lib/catalog/image-types";
 
 import { parseBadge, type Badge } from "./badges";
 import type { RepoContext } from "./context";

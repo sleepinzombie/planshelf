@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { THEME_COOKIE, forcedTheme, parseChoice, themeCookie } from "@/lib/theme";
+import { THEME_COOKIE, forcedTheme, parseChoice, themeCookie } from "@/lib/preferences/theme";
 
 import { POST as setTheme } from "./route";
 

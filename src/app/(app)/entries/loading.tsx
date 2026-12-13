@@ -2,7 +2,7 @@
  * @file What shows while the list reads the repository: its title, the filter bar and a few rows.
  */
 
-import { Skeleton, SkeletonStatus } from "@/components/skeleton";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 /**
  * Renders the waiting state.

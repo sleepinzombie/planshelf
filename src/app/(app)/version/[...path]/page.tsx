@@ -7,21 +7,15 @@
 
 import { notFound } from "next/navigation";
 
-import { DocumentView } from "@/components/document-view";
-import { RepositoryError } from "@/components/repository-error";
-import { VersionBanner } from "@/components/version-banner";
+import { DocumentView } from "@/features/document/document-view";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { VersionBanner } from "@/features/history/version-banner";
 import { getRepoConfig } from "@/lib/github/config";
-import { repoContextFor } from "@/lib/plans/document";
-import { loadVersion } from "@/lib/plans/history";
-import {
-  CONVENTIONS_HREF,
-  README_PATH,
-  githubFileUrl,
-  historyHref,
-  parseCommitParam,
-  parseHistoryPath,
-  viewHref,
-} from "@/lib/plans/routes";
+import { repoContextFor } from "@/features/document/load-document";
+import { loadVersion } from "@/features/history/load-history";
+import { CONVENTIONS_HREF, githubFileUrl, historyHref, viewHref } from "@/lib/navigation/hrefs";
+import { README_PATH } from "@/lib/catalog/entries";
+import { parseCommitParam, parseHistoryPath } from "@/lib/navigation/paths";
 
 /**
  * Renders the version, or a 404 when the file or the commit is not one the repository has.

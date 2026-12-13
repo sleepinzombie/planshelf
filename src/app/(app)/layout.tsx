@@ -7,14 +7,14 @@
 
 import { cookies } from "next/headers";
 
-import { AppFrame } from "@/components/app-frame";
-import { CommandPalette } from "@/components/command-palette";
-import { Sidebar } from "@/components/sidebar";
-import { SidebarToggle } from "@/components/sidebar-toggle";
-import { ThemeProvider } from "@/components/theme-provider";
+import { AppFrame } from "@/components/shell/app-frame";
+import { CommandPalette } from "@/components/shell/command-palette/command-palette";
+import { Sidebar } from "@/components/shell/sidebar/sidebar";
+import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
+import { ThemeProvider } from "@/components/shell/theme-provider";
 import { requireUser } from "@/lib/auth/viewer";
-import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/sidebar";
-import { THEME_COOKIE, forcedTheme } from "@/lib/theme";
+import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/preferences/sidebar";
+import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 
 /**
  * Wraps a page in the sidebar and header, with the command palette beside it.

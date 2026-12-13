@@ -5,14 +5,14 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { readEntry, type Entry } from "@/lib/plans/entries";
-import type { SearchResult } from "@/lib/plans/search";
+import { readEntry, type Entry } from "@/lib/catalog/entries";
+import type { SearchResult } from "@/lib/catalog/search";
 
 const mocks = vi.hoisted(() => ({ loadRepository: vi.fn(), searchEntries: vi.fn() }));
 
-vi.mock("@/lib/plans/load", () => ({ loadRepository: mocks.loadRepository }));
-vi.mock("@/lib/plans/search", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/plans/search")>()),
+vi.mock("@/lib/catalog/load", () => ({ loadRepository: mocks.loadRepository }));
+vi.mock("@/lib/catalog/search", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/catalog/search")>()),
   searchEntries: mocks.searchEntries,
 }));
 

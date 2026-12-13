@@ -3,7 +3,7 @@
  * block of changed lines.
  */
 
-import { Skeleton, SkeletonStatus } from "@/components/skeleton";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 /**
  * Renders the waiting state.

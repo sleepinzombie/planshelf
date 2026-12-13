@@ -8,7 +8,13 @@
 
 import "server-only";
 
-import { API_BASE, API_VERSION, REQUEST_TIMEOUT_MS, USER_AGENT, logFailure } from "../github/api";
+import {
+  API_BASE,
+  API_VERSION,
+  REQUEST_TIMEOUT_MS,
+  USER_AGENT,
+  logFailure,
+} from "@/lib/github/api";
 import { callbackUrl, type AuthConfig } from "./config";
 
 const OAUTH_BASE = "https://github.com/login/oauth";

@@ -116,7 +116,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
-  suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
+  suite (`src/components/markdown/xss.test.ts`) attacks the pipeline on every change.
 - The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
   `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most
@@ -134,7 +134,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
-  text of the block is unchanged. The classes are defined in `src/lib/markdown/highlight.css`, generated from the
+  text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the
   two themes with `bun run highlight:css`, served from the app's own origin, and checked by a test so it cannot go
   out of date. The page's colour scheme picks light or dark. An unknown language, a block over 50,000 characters or
   a grammar that runs over its time limit is shown plain.

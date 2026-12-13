@@ -2,10 +2,10 @@
  * @file The list of every plan and doc, narrowed by the filters in the query string.
  */
 
-import { EntryList } from "@/components/entry-list";
-import { RepositoryError } from "@/components/repository-error";
-import { parseFilters } from "@/lib/plans/filters";
-import { loadRepository } from "@/lib/plans/load";
+import { EntryList } from "@/features/entries/entry-list";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { parseFilters } from "@/features/entries/filters";
+import { loadRepository } from "@/lib/catalog/load";
 
 /**
  * Renders the list, or says why the repository could not be read.

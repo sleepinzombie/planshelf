@@ -3,7 +3,7 @@
  * the contents beside it from the `lg` width, so the page does not jump when the document arrives.
  */
 
-import { Skeleton, SkeletonStatus } from "@/components/skeleton";
+import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
 
 /**
  * Renders the waiting state.
