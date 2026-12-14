@@ -2,7 +2,7 @@
  * @file Finds the headings of a rendered document, for its table of contents.
  */
 
-import type { Root } from "hast";
+import type { Element, Root } from "hast";
 import { visit } from "unist-util-visit";
 
 import { textOf } from "./text";
@@ -18,8 +18,24 @@ export type Heading = {
 };
 
 /**
- * Lists the headings of a sanitised tree, in the order they appear. A heading with no id, or no
- * text, cannot be linked to and is left out.
+ * Reads one element as a heading. A heading with no id, or no text, cannot be linked to and is
+ * not one as far as the page is concerned.
+ * @param node - An element of the sanitised tree.
+ * @returns The heading, or null when the element is not a heading that can be linked to.
+ * @example
+ * headingOf(h2Element); // { level: 2, id: "user-content-two", text: "Two" }
+ */
+export const headingOf = (node: Element): Heading | null => {
+  const match = /^h([1-6])$/.exec(node.tagName);
+  const id = node.properties.id;
+  const text = textOf(node).trim();
+  return match?.[1] && typeof id === "string" && text !== ""
+    ? { level: Number(match[1]), id, text }
+    : null;
+};
+
+/**
+ * Lists the headings of a sanitised tree, in the order they appear.
  * @param tree - The sanitised tree.
  * @returns The headings.
  * @example
@@ -28,11 +44,9 @@ export type Heading = {
 export const headingsOf = (tree: Root): Heading[] => {
   const headings: Heading[] = [];
   visit(tree, "element", (node) => {
-    const match = /^h([1-6])$/.exec(node.tagName);
-    const id = node.properties.id;
-    const text = textOf(node).trim();
-    if (match?.[1] && typeof id === "string" && text !== "") {
-      headings.push({ level: Number(match[1]), id, text });
+    const heading = headingOf(node);
+    if (heading) {
+      headings.push(heading);
     }
   });
   return headings;
