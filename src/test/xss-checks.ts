@@ -9,7 +9,8 @@ import type { Element, Root } from "hast";
 import { renderToStaticMarkup } from "react-dom/server";
 import { visit } from "unist-util-visit";
 
-import { renderMarkdown } from "@/components/markdown/markdown";
+import { markdownBody, treeToElements } from "@/components/markdown/markdown";
+import { stripFrontMatter } from "@/lib/catalog/front-matter";
 import { githubUrl } from "@/test/markdown";
 import { markdownSchema } from "@/lib/markdown/schema";
 import { markdownToHast } from "@/lib/markdown/processor";
@@ -203,13 +204,13 @@ export const RICH_REPO: RepoContext = {
 };
 
 /**
- * Renders Markdown and reports everything unsafe about the result.
+ * Renders Markdown and reports everything unsafe about the result. The text is processed once,
+ * and both the tree checks and the HTML checks use that tree, the way a page is rendered.
  * @param markdown - The Markdown to attack the pipeline with.
  * @param repo - The repository the document is in.
  * @returns The problems. Empty when the result is safe.
  */
-export const attack = (markdown: string, repo: RepoContext): string[] =>
-  problemsWith(
-    markdownToHast(markdown, repo),
-    renderToStaticMarkup(renderMarkdown(markdown, repo).content),
-  );
+export const attack = (markdown: string, repo: RepoContext): string[] => {
+  const tree = markdownToHast(stripFrontMatter(markdown), repo);
+  return problemsWith(tree, renderToStaticMarkup(markdownBody(treeToElements(tree))));
+};

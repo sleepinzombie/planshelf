@@ -7,6 +7,7 @@
 
 import "server-only";
 
+import type { Root } from "hast";
 import { toJsxRuntime } from "hast-util-to-jsx-runtime";
 import type { ReactElement, ReactNode } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -31,6 +32,35 @@ export type RenderedMarkdown = {
 };
 
 /**
+ * Turns a sanitised tree into React elements.
+ * @param tree - The tree made by the Markdown pipeline.
+ * @returns The elements.
+ * @example
+ * const elements = treeToElements(markdownToHast(body, context));
+ */
+export const treeToElements = (tree: Root): ReactNode =>
+  toJsxRuntime(tree, {
+    Fragment,
+    jsx,
+    jsxs,
+    // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
+    // Content Security Policy does not allow.
+    tableCellAlignToStyle: false,
+    // A diagram is the only element the app adds that is more than HTML. It is drawn in the
+    // browser. A code block gets a header with its language and a button that copies it.
+    components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock },
+  });
+
+/**
+ * Wraps elements in the element the Markdown styles apply to.
+ * @param children - The document's elements.
+ * @returns The wrapped document.
+ */
+export const markdownBody = (children: ReactNode): ReactElement => (
+  <div className="markdown-body">{children}</div>
+);
+
+/**
  * Turns Markdown into React elements, and finds the headings in the same pass.
  * @param body - The Markdown text, without front matter.
  * @param context - The repository the document is in.
@@ -42,20 +72,7 @@ const convert = (
 ): { elements: ReactNode; headings: Heading[] } | null => {
   try {
     const tree = markdownToHast(body, context);
-    return {
-      elements: toJsxRuntime(tree, {
-        Fragment,
-        jsx,
-        jsxs,
-        // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
-        // Content Security Policy does not allow.
-        tableCellAlignToStyle: false,
-        // A diagram is the only element the app adds that is more than HTML. It is drawn in the
-        // browser. A code block gets a header with its language and a button that copies it.
-        components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock },
-      }),
-      headings: headingsOf(tree),
-    };
+    return { elements: treeToElements(tree), headings: headingsOf(tree) };
   } catch {
     // The log says nothing about the file.
     console.error("Markdown: a file could not be rendered, so it is shown as plain text.");
@@ -78,15 +95,13 @@ export const renderMarkdown = (source: string, context?: RepoContext): RenderedM
   const converted = convert(body, context);
   return {
     headings: converted?.headings ?? [],
-    content: (
-      <div className="markdown-body">
-        {converted?.elements ?? (
-          <>
-            <p>This file could not be rendered. Its text is shown as it is.</p>
-            <pre>{body}</pre>
-          </>
-        )}
-      </div>
+    content: markdownBody(
+      converted?.elements ?? (
+        <>
+          <p>This file could not be rendered. Its text is shown as it is.</p>
+          <pre>{body}</pre>
+        </>
+      ),
     ),
   };
 };
