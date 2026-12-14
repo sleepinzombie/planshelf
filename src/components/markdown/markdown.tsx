@@ -19,6 +19,7 @@ import { stripFrontMatter } from "@/lib/catalog/front-matter";
 import type { RepoContext } from "@/lib/markdown/context";
 import "./highlight.css";
 import "./markdown.css";
+import { digestOf, type Digest } from "@/lib/markdown/digest";
 import { MERMAID_TAG } from "@/lib/markdown/mermaid-blocks";
 import { markdownToHast } from "@/lib/markdown/processor";
 import { headingsOf, type Heading } from "@/lib/markdown/toc";
@@ -29,7 +30,17 @@ export type RenderedMarkdown = {
   content: ReactElement;
   /** The document's headings, in order. Empty when the text could not be processed. */
   headings: Heading[];
+  /** What the document's digest shows. Empty when the text could not be processed. */
+  digest: RenderedDigest;
 };
+
+/** A document's digest, with its Summary section already turned into elements. */
+export type RenderedDigest = Omit<Digest, "summary"> & {
+  /** The content of the Summary section, or null when the document has none. */
+  summary: ReactElement | null;
+};
+
+const NO_DIGEST: RenderedDigest = { done: 0, open: 0, sections: [], summary: null };
 
 /**
  * Turns a sanitised tree into React elements.
@@ -61,7 +72,7 @@ export const markdownBody = (children: ReactNode): ReactElement => (
 );
 
 /**
- * Turns Markdown into React elements, and finds the headings in the same pass.
+ * Turns Markdown into React elements, and finds the headings and the digest in the same pass.
  * @param body - The Markdown text, without front matter.
  * @param context - The repository the document is in.
  * @returns The elements and headings, or null when the text cannot be processed.
@@ -69,10 +80,15 @@ export const markdownBody = (children: ReactNode): ReactElement => (
 const convert = (
   body: string,
   context: RepoContext | undefined,
-): { elements: ReactNode; headings: Heading[] } | null => {
+): { elements: ReactNode; headings: Heading[]; digest: RenderedDigest } | null => {
   try {
     const tree = markdownToHast(body, context);
-    return { elements: treeToElements(tree), headings: headingsOf(tree) };
+    const { summary, ...progress } = digestOf(tree);
+    return {
+      elements: treeToElements(tree),
+      headings: headingsOf(tree),
+      digest: { ...progress, summary: summary && markdownBody(treeToElements(summary)) },
+    };
   } catch {
     // The log says nothing about the file.
     console.error("Markdown: a file could not be rendered, so it is shown as plain text.");
@@ -86,7 +102,7 @@ const convert = (
  * @param source - The whole file, front matter included.
  * @param context - The repository the document is in. Without one, no relative link or image
  * points anywhere.
- * @returns The rendered file and its headings.
+ * @returns The rendered file, its headings and its digest.
  * @example
  * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
  */
@@ -95,6 +111,7 @@ export const renderMarkdown = (source: string, context?: RepoContext): RenderedM
   const converted = convert(body, context);
   return {
     headings: converted?.headings ?? [],
+    digest: converted?.digest ?? NO_DIGEST,
     content: markdownBody(
       converted?.elements ?? (
         <>

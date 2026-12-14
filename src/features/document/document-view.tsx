@@ -1,6 +1,6 @@
 /**
- * @file One document: a header with what the front matter says, a table of contents, and the
- * rendered body. Everything that comes from the file is rendered as text or through the Markdown
+ * @file One document: a header with what the front matter says, a digest, a table of contents, and
+ * the rendered body. Everything that comes from the file is rendered as text or through the Markdown
  * pipeline, never as markup of its own.
  */
 
@@ -11,6 +11,7 @@ import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
 
 import { BackToTop } from "./back-to-top";
+import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
 import { TableOfContents } from "./table-of-contents";
 
@@ -53,7 +54,7 @@ export const DocumentView = ({
   historyHref?: string;
   banner?: ReactNode;
 }): ReactElement => {
-  const { content, headings } = renderMarkdown(text, context);
+  const { content, headings, digest } = renderMarkdown(text, context);
   return (
     <article className="flex flex-col gap-8">
       <BackToTop />
@@ -67,6 +68,7 @@ export const DocumentView = ({
         historyHref={historyHref}
         readingCurrent={banner === undefined}
       />
+      <DocumentDigest digest={digest} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0">{content}</div>
         <div className="order-first lg:order-none">
