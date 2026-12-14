@@ -3,7 +3,7 @@
  * exist only in CI secrets.
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   buildPattern,
@@ -47,12 +47,28 @@ describe("findLeakLines", () => {
 });
 
 describe("run", () => {
+  /** @type {import("vitest").MockInstance} */
+  let errorLog;
+  /** @type {import("vitest").MockInstance} */
+  let infoLog;
+
+  // The script reports on the console, which would clutter the test output.
+  beforeEach(() => {
+    errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    infoLog = vi.spyOn(console, "log").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("fails closed when either variable is missing", () => {
     expect(run({ PLANS_REPO_OWNER: "example-owner" })).toBe(EXIT_MISCONFIGURED);
     expect(run({ PLANS_REPO_NAME: "secret.notes" })).toBe(EXIT_MISCONFIGURED);
     expect(run({ PLANS_REPO_OWNER: " ", PLANS_REPO_NAME: "secret.notes" })).toBe(
       EXIT_MISCONFIGURED,
     );
+    expect(errorLog).toHaveBeenCalledWith(expect.stringContaining("must both be set"));
   });
 
   // `run` also scans the tracked files, including this one, so the pair used below is only ever
@@ -64,11 +80,13 @@ describe("run", () => {
     expect(
       run({ PLANS_REPO_OWNER: owner, PLANS_REPO_NAME: name, PR_TITLE: `Reads ${owner}/${name}` }),
     ).toBe(EXIT_LEAK);
+    expect(errorLog).toHaveBeenCalledWith("  pull request title");
   });
 
   it("passes when nothing mentions the pair", () => {
     expect(
       run({ PLANS_REPO_OWNER: owner, PLANS_REPO_NAME: name, PR_TITLE: "feat: something else" }),
     ).toBe(EXIT_CLEAN);
+    expect(infoLog).toHaveBeenCalledWith("check-leaks: no mentions found.");
   });
 });

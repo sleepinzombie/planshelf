@@ -4,7 +4,7 @@
 
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXIT_LINKED, EXIT_UNLINKED, hasClosingReference, run } from "./check-linked-issue.mjs";
 
@@ -40,8 +40,18 @@ describe("hasClosingReference", () => {
 });
 
 describe("run", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The script reports on the console, which would clutter the test output.
   it("maps the result to an exit code", () => {
+    const infoLog = vi.spyOn(console, "log").mockImplementation(() => {});
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+
     expect(run({ PR_BODY: "Fixes #3" })).toBe(EXIT_LINKED);
+    expect(infoLog).toHaveBeenCalledTimes(1);
     expect(run({})).toBe(EXIT_UNLINKED);
+    expect(errorLog).toHaveBeenCalledWith(expect.stringContaining("Closes #12"));
   });
 });
