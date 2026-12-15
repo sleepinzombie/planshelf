@@ -44,14 +44,29 @@ const navigationApi = (): NavigationApi | undefined =>
   (window as unknown as { navigation?: NavigationApi }).navigation;
 
 /**
- * Listens for the reader moving through the history.
+ * Listens for the reader moving through the history. Next.js writes to the history from inside an
+ * insertion effect, and the Navigation API reports that write at once, so telling React then would
+ * schedule an update while the effect is still running. The change is passed on a moment later,
+ * which is safe because the snapshot is read live and cannot go stale.
  * @param notify - Called when the current entry changes.
  * @returns A function that stops listening.
  */
-const subscribe = (notify: () => void): (() => void) => {
+export const subscribe = (notify: () => void): (() => void) => {
   const api = navigationApi();
-  api?.addEventListener("currententrychange", notify);
-  return () => api?.removeEventListener("currententrychange", notify);
+  let listening = true;
+  /** Passes the change on once the code that caused it has finished. */
+  const onChange = (): void => {
+    queueMicrotask(() => {
+      if (listening) {
+        notify();
+      }
+    });
+  };
+  api?.addEventListener("currententrychange", onChange);
+  return () => {
+    listening = false;
+    api?.removeEventListener("currententrychange", onChange);
+  };
 };
 
 /**

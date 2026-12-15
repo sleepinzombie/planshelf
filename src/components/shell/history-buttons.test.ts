@@ -4,12 +4,12 @@
  */
 
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { current } from "@/test/next-navigation";
 import { html } from "@/test/render";
 
-import { HistoryButtons } from "./history-buttons";
+import { HistoryButtons, subscribe } from "./history-buttons";
 
 vi.mock("next/navigation", async (importOriginal) =>
   (await import("@/test/next-navigation")).navigationMock(
@@ -65,5 +65,68 @@ describe("HistoryButtons", () => {
 
     expect(out).toMatch(/<button [^>]*aria-label="Forward"[^>]*aria-disabled="true"/);
     expect(out).toContain('class="hidden sm:contents"');
+  });
+});
+
+describe("subscribe", () => {
+  /**
+   * Puts a stand-in for the Navigation API on the window, which tests run without.
+   * @returns A function that fires the event, as the browser does when the history changes.
+   */
+  const withNavigation = (): (() => void) => {
+    const listeners = new Set<() => void>();
+    vi.stubGlobal("window", {
+      navigation: {
+        /**
+         * Records a listener.
+         * @param _type - The event name, which is not needed here.
+         * @param listener - The listener.
+         * @returns Nothing that matters to the caller.
+         */
+        addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+        /**
+         * Forgets a listener.
+         * @param _type - The event name, which is not needed here.
+         * @param listener - The listener.
+         * @returns Nothing that matters to the caller.
+         */
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+      },
+    });
+    return () => listeners.forEach((listener) => listener());
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("does not tell React about a change until the code that caused it has finished", async () => {
+    const fire = withNavigation();
+    const notify = vi.fn();
+    subscribe(notify);
+
+    fire();
+
+    expect(notify).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it("says nothing about a change that was reported before it stopped listening", async () => {
+    const fire = withNavigation();
+    const notify = vi.fn();
+    const stop = subscribe(notify);
+
+    fire();
+    stop();
+    await Promise.resolve();
+    fire();
+    await Promise.resolve();
+
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("does nothing in a browser without the Navigation API", () => {
+    vi.stubGlobal("window", {});
+
+    expect(() => subscribe(vi.fn())()).not.toThrow();
   });
 });
