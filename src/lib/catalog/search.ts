@@ -1,10 +1,10 @@
 /**
- * @file Searches the titles and the text of the plans and docs. It reads the files through the
+ * @file Searches the titles, summaries and text of the plans and docs. It reads the files through the
  * snapshot, which keeps each blob in memory, so after the catalog is built a search reads from
  * memory and asks GitHub for nothing.
  *
- * A search is every word, in any order, in the title, the path or the text of a file, ignoring
- * case. A query is untrusted: it is cut to a sensible size, its words are matched as plain text and
+ * A search is every word, in any order, in the title, the path, the summary or the text of a file,
+ * ignoring case. A query is untrusted: it is cut to a sensible size, its words are matched as plain text and
  * never as an expression, and the number of words and of results is capped.
  */
 
@@ -28,7 +28,10 @@ export type SearchResult = {
   entry: Entry;
   /** The entry's title, split so the matched words can be marked. */
   title: Segment[];
-  /** A short piece of the text around the first match, or null when only the title or path matched. */
+  /**
+   * A short piece of the text around the first match. When no word is in the text, the entry's
+   * summary instead, so a result still says what it is. Null when it has neither.
+   */
   snippet: Segment[] | null;
   /** How well it matched. Higher is better. */
   score: number;
@@ -155,18 +158,20 @@ export const searchEntries = async (
   for (const { path, text } of texts) {
     const entry = byPath.get(path) as Entry;
     const body = stripFrontMatter(text);
-    const where = `${entry.title}\n${path}\n${body}`;
+    const where = `${entry.title}\n${path}\n${entry.summary}\n${body}`;
     if (!wordPatterns.every((word) => word.test(where))) {
       continue;
     }
     const inTitle = countIn(entry.title, pattern);
     const inPath = countIn(path, pattern);
+    const inSummary = Math.min(countIn(entry.summary, pattern), 2);
     const inBody = Math.min(countIn(body, pattern), 5);
     results.push({
       entry,
       title: segmentsOf(entry.title, pattern),
-      snippet: snippetOf(body, pattern),
-      score: Math.min(inTitle, 3) * 10 + Math.min(inPath, 3) * 3 + inBody,
+      snippet:
+        snippetOf(body, pattern) ?? (entry.summary ? segmentsOf(entry.summary, pattern) : null),
+      score: Math.min(inTitle, 3) * 10 + Math.min(inPath, 3) * 3 + inSummary * 5 + inBody,
     });
   }
   return results
