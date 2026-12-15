@@ -50,6 +50,10 @@ describe("entrySummary", () => {
     expect(out).not.toContain("onerror");
   });
 
+  it("removes a tag that only forms once another one is taken out", () => {
+    expect(entrySummary(undefined, "## Summary\n\nA <<b>script>alert(1) B\n")).toBe("A alert(1) B");
+  });
+
   it("keeps a less-than sign that does not start a tag", () => {
     expect(entrySummary(undefined, "## Summary\n\nWhen a < b and 2<3 holds.\n")).toBe(
       "When a < b and 2<3 holds.",

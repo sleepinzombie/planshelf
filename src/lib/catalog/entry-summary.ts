@@ -48,19 +48,49 @@ export const shorten = (text: string): string => {
   return `${(wordEnd > 0 ? head.slice(0, wordEnd) : head).replace(/[\s,;:.-]+$/, "")}…`;
 };
 
+// What follows a "<" when it opens a tag, a closing tag, a comment or a declaration.
+const TAG_START = /[a-zA-Z/!?]/;
+
+/**
+ * Takes the tags out of a text in one pass, from each opener to the next ">", or to the end when
+ * a tag is never closed. It reads the text character by character instead of replacing a pattern,
+ * so the text it leaves is only ever what lay outside a tag.
+ * @param text - Any text.
+ * @returns The text outside the tags.
+ */
+const skipTags = (text: string): string => {
+  let kept = "";
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] === "<" && TAG_START.test(text[index + 1] ?? "")) {
+      const close = text.indexOf(">", index + 1);
+      if (close === -1) {
+        break;
+      }
+      index = close + 1;
+    } else {
+      kept += text[index];
+      index += 1;
+    }
+  }
+  return kept;
+};
+
 /**
  * Removes HTML tags from a text, including one that is never closed, so nothing that starts a tag
  * is left in the summary. It runs until nothing changes, because removing a tag can join the text
  * around it into a new one.
  * @param text - Any text, on one line or more.
  * @returns The text without anything that reads as a tag.
+ * @example
+ * withoutTags("a <b>bold</b> <<i>script>"); // "a bold "
  */
 const withoutTags = (text: string): string => {
   let previous: string;
   let current = text;
   do {
     previous = current;
-    current = previous.replace(/<[^>]*>/g, "").replace(/<[a-zA-Z/!?][^>]*$/, "");
+    current = skipTags(previous);
   } while (current !== previous);
   return current;
 };
