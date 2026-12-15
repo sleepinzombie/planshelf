@@ -53,13 +53,21 @@ const Progress = ({
  * Renders the digest.
  * @param props - The component's props.
  * @param props.digest - What the digest shows.
- * @returns The digest, or nothing when the document has neither a summary nor any task.
+ * @param props.summary - The entry's summary as plain text, shown when the document has no Summary
+ * section of its own, such as one that only has a `summary` field in its front matter.
+ * @returns The digest, or nothing when the document has no summary and no task.
  * @example
- * <DocumentDigest digest={renderMarkdown(text).digest} />
+ * <DocumentDigest digest={renderMarkdown(text).digest} summary={entry.summary} />
  */
-export const DocumentDigest = ({ digest }: { digest: RenderedDigest }): ReactElement | null => {
+export const DocumentDigest = ({
+  digest,
+  summary = "",
+}: {
+  digest: RenderedDigest;
+  summary?: string;
+}): ReactElement | null => {
   const total = digest.done + digest.open;
-  if (digest.summary === null && total === 0) {
+  if (digest.summary === null && summary === "" && total === 0) {
     return null;
   }
   return (
@@ -78,7 +86,7 @@ export const DocumentDigest = ({ digest }: { digest: RenderedDigest }): ReactEle
         </span>
       }
     >
-      {digest.summary}
+      {digest.summary ?? (summary !== "" && <p className="break-words">{summary}</p>)}
       {digest.sections.length > 0 && (
         <section aria-label="Progress by section">
           <h2 className="mb-2 text-xs font-medium tracking-wider text-muted uppercase">

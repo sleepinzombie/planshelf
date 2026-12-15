@@ -68,7 +68,7 @@ export const DocumentView = ({
         historyHref={historyHref}
         readingCurrent={banner === undefined}
       />
-      <DocumentDigest digest={digest} />
+      <DocumentDigest digest={digest} summary={entry?.summary} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0">{content}</div>
         <div className="order-first lg:order-none">

@@ -77,3 +77,34 @@ describe("DocumentDigest", () => {
     expect(digestIds).toEqual([]);
   });
 });
+
+describe("DocumentDigest with a summary from the front matter", () => {
+  /**
+   * Renders the digest of some Markdown with a summary from the front matter.
+   * @param markdown - The document.
+   * @param summary - The entry's summary.
+   * @returns The HTML.
+   */
+  const withSummary = (markdown: string, summary: string): string =>
+    html(createElement(DocumentDigest, { digest: renderMarkdown(markdown).digest, summary }));
+
+  it("shows it when the document has no Summary section, and nothing else is needed", () => {
+    const out = withSummary("# Title\n\nJust text.\n", "A short note.");
+
+    expect(out).toContain("A short note.");
+  });
+
+  it("leaves it to the Summary section when the document has one", () => {
+    const out = withSummary("## Summary\n\nFrom the section.\n", "From the field.");
+
+    expect(out).toContain("From the section.");
+    expect(out).not.toContain("From the field.");
+  });
+
+  it("shows it as text, never as markup", () => {
+    const out = withSummary("# Title\n", '<img src=x onerror="alert(1)">');
+
+    expect(out).not.toContain("<img");
+    expect(out).toContain("&lt;img");
+  });
+});

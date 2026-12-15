@@ -25,7 +25,7 @@ export type PaletteEntry = {
   known: boolean;
   /** Where its page is. */
   href: string;
-  /** A short piece of its text around the first match, as plain text, or null. */
+  /** A short piece of its text around the first match, or its summary when none is in the text, as plain text. Null when it has neither. */
   snippet: string | null;
 };
 

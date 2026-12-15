@@ -27,6 +27,8 @@ const FILES: Record<string, string> = {
   "docs/alpha/notes.md":
     "---\ntitle: Notes\nstatus: current\nkind: reference\n---\n\nNothing to see, except naïve café text.\n",
   "docs/beta/regex.md": "---\ntitle: Regex\nstatus: current\n---\n\nUse a.*b and (x|y) and [z].\n",
+  "docs/alpha/described.md":
+    "---\ntitle: Described\nsummary: Covers the zebra migration.\nstatus: current\n---\n\nNothing else here.\n",
   "README.md": "# The repository\n\nDeploy everything here.\n",
 };
 
@@ -134,6 +136,16 @@ describe("searchEntries", () => {
   it("matches text with accents as written, and does not guess", async () => {
     expect(await find("café")).toEqual(["docs/alpha/notes.md"]);
     expect(await find("cafe")).toEqual([]);
+  });
+
+  it("finds a word that is only in the summary, and shows the summary for a result with no match in the text", async () => {
+    const { entries, snapshot } = setup();
+
+    const results = await searchEntries(snapshot, entries, parseQuery("zebra"));
+
+    expect(results.map((r) => r.entry.path)).toEqual(["docs/alpha/described.md"]);
+    expect(textOf(results[0]!.snippet!)).toBe("Covers the zebra migration.");
+    expect(hits(results[0]!.snippet!)).toEqual(["zebra"]);
   });
 
   it("marks the words in the title and in a snippet around the first match", async () => {
