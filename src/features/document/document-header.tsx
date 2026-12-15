@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 
 import { entryLabel, type Entry } from "@/lib/catalog/entries";
 import { hasKnownStatus } from "@/lib/catalog/statuses";
+import { changesHref } from "@/lib/navigation/hrefs";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 import { TITLE_ID } from "./back-to-top";
@@ -75,7 +76,12 @@ export const DocumentHeader = ({
       </div>
     </div>
 
-    <DocumentTabs githubUrl={githubUrl} historyHref={historyHref} readingCurrent={readingCurrent} />
+    <DocumentTabs
+      githubUrl={githubUrl}
+      historyHref={historyHref}
+      changesHref={historyHref ? changesHref(path) : undefined}
+      readingCurrent={readingCurrent}
+    />
 
     {entry && hasDetails(entry) && <FrontMatterCard entry={entry} titles={titles} />}
   </header>
