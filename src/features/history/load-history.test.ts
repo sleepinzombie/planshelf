@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitHubErrorKind } from "@/lib/github/reader/errors";
 
 import { readEntry, README_PATH } from "@/lib/catalog/entries";
-import { loadComparison, loadHistory, loadVersion } from "./load-history";
+import { loadChanges, loadComparison, loadHistory, loadVersion } from "./load-history";
 
 const mocks = vi.hoisted(() => ({ loadRepository: vi.fn() }));
 
@@ -139,5 +139,71 @@ describe("the history loaders", () => {
     readAt.mockRejectedValue(failure);
 
     await expect(loadVersion("plans/alpha/a.md", OLD)).rejects.toBe(failure);
+  });
+
+  describe("loadChanges", () => {
+    const path = "plans/alpha/a.md";
+    const none = { since: null, date: null };
+
+    beforeEach(() => {
+      readAt.mockImplementation(async (_: string, commit: string) =>
+        commit === NEW ? "## A\n\nnew\n" : "## A\n\nold\n",
+      );
+    });
+
+    it("compares the latest version with the one before it when nothing is asked", async () => {
+      const result = await loadChanges(path, none);
+
+      expect(result).toMatchObject({
+        status: "ok",
+        latest: { sha: NEW },
+        since: { sha: MID },
+        beforeFirst: false,
+        comparison: { tooLarge: false, changes: [{ status: "edited", title: "A" }] },
+      });
+      expect(readAt.mock.calls.map((call) => call[1])).toEqual([MID, NEW]);
+    });
+
+    it("compares with a named version of the file", async () => {
+      expect(await loadChanges(path, { since: OLD, date: null })).toMatchObject({
+        since: { sha: OLD },
+      });
+    });
+
+    it("reads nothing when there is nothing to compare, and says so", async () => {
+      expect(await loadChanges(path, { since: NEW, date: null })).toMatchObject({
+        comparison: { changes: [] },
+      });
+      history.mockResolvedValue(commits.slice(0, 1));
+      expect(await loadChanges(path, none)).toMatchObject({ since: null, comparison: null });
+      expect(readAt).not.toHaveBeenCalled();
+    });
+
+    it("uses the first version for a date before it, and says so", async () => {
+      history.mockResolvedValue(
+        commits.map((commit, index) => ({ ...commit, date: `2026-0${3 - index}-15T00:00:00Z` })),
+      );
+
+      expect(await loadChanges(path, { since: null, date: "2026-01-01" })).toMatchObject({
+        since: { sha: OLD },
+        beforeFirst: true,
+      });
+    });
+
+    it("reads a commit only when it changed the file, and asks about nothing else", async () => {
+      expect(await loadChanges(path, { since: "e".repeat(40), date: null })).toEqual({
+        status: "not-found",
+      });
+      expect(await loadChanges("INDEX.md", none)).toEqual({ status: "not-found" });
+      expect(readAt).not.toHaveBeenCalled();
+    });
+
+    it("turns a failure of GitHub into a result", async () => {
+      readAt.mockRejectedValue(
+        Object.assign(new Error("fixed"), { name: "GitHubError", kind: "rate-limited" }),
+      );
+
+      expect(await loadChanges(path, none)).toEqual({ status: "error", kind: "rate-limited" });
+    });
   });
 });

@@ -6,7 +6,13 @@
 import { describe, expect, it } from "vitest";
 
 import { README_PATH } from "@/lib/catalog/entries";
-import { parseCommitParam, parseFilePath, parseHistoryPath, parseViewPath } from "./paths";
+import {
+  parseCommitParam,
+  parseDateParam,
+  parseFilePath,
+  parseHistoryPath,
+  parseViewPath,
+} from "./paths";
 
 const MID = "b".repeat(40);
 
@@ -101,5 +107,26 @@ describe("parseFilePath", () => {
     ["a path that is too long", Array.from({ length: 20 }, () => "d".repeat(100)).concat("a.png")],
   ])("refuses %s", (_, segments) => {
     expect(parseFilePath(segments)).toBeNull();
+  });
+});
+
+describe("parseDateParam", () => {
+  it.each(["2026-12-15", "2024-02-29", "2026-01-01"])("accepts %s", (date) => {
+    expect(parseDateParam(date)).toBe(date);
+    expect(parseDateParam([date, "2020-01-01"])).toBe(date);
+  });
+
+  it.each([
+    ["nothing", undefined],
+    ["an empty value", ""],
+    ["a day that does not exist", "2026-02-30"],
+    ["a day in a year that is not a leap year", "2026-02-29"],
+    ["a month that does not exist", "2026-13-01"],
+    ["a date with a time", "2026-12-15T10:00:00Z"],
+    ["another order", "15-12-2026"],
+    ["white space around it", " 2026-12-15"],
+    ["words", "yesterday"],
+  ])("refuses %s", (_, value) => {
+    expect(parseDateParam(value)).toBeNull();
   });
 });

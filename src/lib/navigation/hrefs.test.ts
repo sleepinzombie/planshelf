@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   FILES_PREFIX,
+  changesHref,
   compareHref,
   filesHref,
   githubFileUrl,
@@ -45,6 +46,8 @@ describe("history addresses", () => {
     expect(historyHref("plans/a b/c#d.md")).toBe("/history/plans/a%20b/c%23d.md");
     expect(versionHref("plans/a b/c.md", OLD)).toBe(`/version/plans/a%20b/c.md?at=${OLD}`);
     expect(compareHref("README.md", OLD, NEW)).toBe(`/compare/README.md?from=${OLD}&to=${NEW}`);
+    expect(changesHref("plans/a b/c#d.md")).toBe("/changes/plans/a%20b/c%23d.md");
+    expect(changesHref("README.md", OLD)).toBe(`/changes/README.md?since=${OLD}`);
   });
 
   it("make addresses that parseHistoryPath reads back as the same path", () => {

@@ -1,6 +1,6 @@
 /**
- * @file Loads a file's history, one of its earlier versions, or the comparison of two, for their
- * pages.
+ * @file Loads a file's history, one of its earlier versions, the comparison of two, or what changed
+ * in it since an earlier version, for their pages.
  *
  * Only files the repository's own listing contains can be asked about: the entries of the catalog,
  * and the README. A commit is read only when it is one of the commits that changed that file, so a
@@ -13,7 +13,9 @@ import "server-only";
 import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
 import { type HistoryCommit } from "@/lib/github/reader/types";
 
+import { chooseSince } from "./changes-since";
 import { diffLines, withContext, type DiffRow } from "./diff";
+import { compareSections, type SectionComparison } from "./section-changes";
 import { readEntry, type Entry, README_PATH } from "@/lib/catalog/entries";
 import { loadRepository } from "@/lib/catalog/load";
 
@@ -66,6 +68,21 @@ export type ComparisonResult =
       added: number;
       /** How many lines were removed. */
       removed: number;
+    } & Base)
+  | Failure;
+
+/** What changed in a file since an earlier version. */
+export type ChangesResult =
+  | ({
+      status: "ok";
+      /** The latest version, which the changes lead to. */
+      latest: HistoryCommit;
+      /** The version the changes are counted from, or null when the file has no earlier one. */
+      since: HistoryCommit | null;
+      /** Whether the date asked for is before the file's first version, so that was used. */
+      beforeFirst: boolean;
+      /** The sections that changed. Null when there is no earlier version to compare with. */
+      comparison: SectionComparison | null;
     } & Base)
   | Failure;
 
@@ -218,4 +235,42 @@ export const loadComparison = async (
     added: lines?.filter((line) => line.type === "add").length ?? 0,
     removed: lines?.filter((line) => line.type === "remove").length ?? 0,
   };
+};
+
+/**
+ * Loads what changed in a file since an earlier version, as the signed-in user.
+ * @param path - A path that has already passed `parseHistoryPath`.
+ * @param ask - Which earlier version to compare with.
+ * @param ask.since - The SHA of a commit, already through `parseCommitParam`, or null.
+ * @param ask.date - A day as `YYYY-MM-DD`, already through `parseDateParam`, or null.
+ * @returns The changes, `not-found` when the file or the commit is not one of the file's own, or
+ * the kind of failure GitHub reported.
+ * @example
+ * const result = await loadChanges(path, { since: null, date: null });
+ */
+export const loadChanges = async (
+  path: string,
+  ask: { since: string | null; date: string | null },
+): Promise<ChangesResult> => {
+  const opened = await open(path);
+  if (opened.status !== "ok") {
+    return opened;
+  }
+  const latest = opened.base.commits[0];
+  const choice = chooseSince(opened.base.commits, ask);
+  if (!latest || choice.status === "not-found") {
+    return { status: "not-found" };
+  }
+  const { since, beforeFirst } = choice;
+  const base = { status: "ok", ...opened.base, latest, since, beforeFirst } as const;
+  if (since === null) {
+    return { ...base, comparison: null };
+  }
+  if (since.sha === latest.sha) {
+    return { ...base, comparison: { changes: [], tooLarge: false } };
+  }
+  const texts = await guarded(() => Promise.all([opened.read(since.sha), opened.read(latest.sha)]));
+  return Array.isArray(texts)
+    ? { ...base, comparison: compareSections(texts[0], texts[1]) }
+    : texts;
 };
