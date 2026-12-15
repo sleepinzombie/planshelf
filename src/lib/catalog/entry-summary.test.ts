@@ -39,6 +39,23 @@ describe("entrySummary", () => {
     );
   });
 
+  it("leaves nothing that starts a tag, even one that is never closed or runs over two lines", () => {
+    const text = "## Summary\n\nBefore <img\nsrc=x onerror=alert(1)> <<b>i>mid</<b>i> end <script";
+
+    const out = entrySummary(undefined, text);
+
+    expect(out).not.toMatch(/<\s*\/?\s*[a-z!?]/i);
+    expect(out).toContain("Before");
+    expect(out).toContain("mid");
+    expect(out).not.toContain("onerror");
+  });
+
+  it("keeps a less-than sign that does not start a tag", () => {
+    expect(entrySummary(undefined, "## Summary\n\nWhen a < b and 2<3 holds.\n")).toBe(
+      "When a < b and 2<3 holds.",
+    );
+  });
+
   it("drops the markers of a list and of its checkboxes", () => {
     expect(entrySummary(undefined, "## Summary\n\n- [x] one\n- two\n")).toBe("one two");
   });

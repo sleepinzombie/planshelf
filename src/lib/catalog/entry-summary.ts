@@ -49,9 +49,27 @@ export const shorten = (text: string): string => {
 };
 
 /**
+ * Removes HTML tags from a text, including one that is never closed, so nothing that starts a tag
+ * is left in the summary. It runs until nothing changes, because removing a tag can join the text
+ * around it into a new one.
+ * @param text - Any text, on one line or more.
+ * @returns The text without anything that reads as a tag.
+ */
+const withoutTags = (text: string): string => {
+  let previous: string;
+  let current = text;
+  do {
+    previous = current;
+    current = previous.replace(/<[^>]*>/g, "").replace(/<[a-zA-Z/!?][^>]*$/, "");
+  } while (current !== previous);
+  return current;
+};
+
+/**
  * Flattens the Markdown of one line of text into plain text: links keep their words, images keep
- * their alt text, and code, emphasis, strikethrough, HTML tags, quote marks, list markers and
- * checkboxes are dropped.
+ * their alt text, and code, emphasis, strikethrough, quote marks, list markers and checkboxes are
+ * dropped. HTML tags are left for {@link withoutTags}, which has to see the whole paragraph
+ * because a tag can run over more than one line.
  * @param line - One line of Markdown.
  * @returns The line as plain text.
  */
@@ -61,7 +79,6 @@ const flatten = (line: string): string =>
     .replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/, "")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
-    .replace(/<[^>]*>/g, "")
     .replace(/`+([^`]*)`+/g, "$1")
     .replace(/(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1/g, "$2")
     .replace(/\*(?=\S)([^*]+?)(?<=\S)\*/g, "$1")
@@ -115,5 +132,5 @@ export const entrySummary = (field: string | undefined, text: string): string =>
   if (field !== undefined && field !== "" && !BLOCK_SCALAR.test(field)) {
     return shorten(field);
   }
-  return shorten(firstParagraph(stripFrontMatter(text)).map(flatten).join(" "));
+  return shorten(withoutTags(firstParagraph(stripFrontMatter(text)).map(flatten).join("\n")));
 };
