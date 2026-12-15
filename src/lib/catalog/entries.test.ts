@@ -69,6 +69,7 @@ describe("readEntry and listEntries", () => {
       repos: ["example/one", "example/two"],
       supersedes: "",
       related: [],
+      summary: "",
     });
   });
 
@@ -98,9 +99,21 @@ describe("readEntry and listEntries", () => {
       repos: [],
       supersedes: "",
       related: [],
+      summary: "",
     });
     expect(readEntry("docs/example-project/a.b.md", "")?.title).toBe("a.b");
     expect(readEntry("docs/example-project/x.md", "---\ntitle: ''\n---\n")?.title).toBe("x");
+  });
+
+  it("reads the summary from the front matter, or else from the Summary section", () => {
+    const path = "plans/example-project/2026-01-02-example.md";
+
+    expect(
+      readEntry(path, "---\nsummary: From the field.\n---\n## Summary\n\nIgnored.\n")?.summary,
+    ).toBe("From the field.");
+    expect(
+      readEntry(path, "---\ntitle: T\n---\n## Summary\n\nFrom the *section*.\n")?.summary,
+    ).toBe("From the section.");
   });
 
   it("lists plans before docs, then by project and file name, and leaves other files out", () => {

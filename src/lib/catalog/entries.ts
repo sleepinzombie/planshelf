@@ -1,13 +1,14 @@
 /**
  * @file Turns the files of the repository into a list of entries, each with the fields a page
  * needs to show it: what kind of thing it is, which project it belongs to, and its title,
- * status, kind and dates.
+ * status, kind, dates and summary.
  *
  * A file's place says what it is: the folder it sits in names the type, and the folder below
  * that names the project. Everything else comes from the file's own front matter, which is the
  * source of truth.
  */
 
+import { entrySummary } from "./entry-summary";
 import { parseFlowList, parseFrontMatter } from "./front-matter";
 
 /** Whether an entry is a plan to carry out or a document to keep. */
@@ -37,6 +38,11 @@ export type Entry = {
   supersedes: string;
   /** The paths of related entries. */
   related: string[];
+  /**
+   * A short summary as plain text, from the `summary` field or the first paragraph of the Summary
+   * section. Empty when the file has neither.
+   */
+  summary: string;
 };
 
 /**
@@ -112,6 +118,7 @@ export const readEntry = (path: string, text: string): Entry | null => {
     repos: parseFlowList(fields.repos ?? ""),
     supersedes: fields.supersedes ?? "",
     related: parseFlowList(fields.related ?? ""),
+    summary: entrySummary(fields.summary, text),
   };
 };
 
