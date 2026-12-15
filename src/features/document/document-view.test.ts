@@ -112,6 +112,11 @@ describe("DocumentView", () => {
     expect(out).toContain('aria-label="This document"');
     expect(out).toMatch(/<span aria-current="page"[^>]*>Read<\/span>/);
     expect(hasLink(out, "/history/plans/alpha/2026-01-02-b.md", "History")).toBe(true);
+    expect(hasLink(out, "/changes/plans/alpha/2026-01-02-b.md", "Changes")).toBe(true);
+  });
+
+  it("has no Changes tab for a document with no history page", () => {
+    expect(view()).not.toContain(">Changes<");
   });
 
   it("does not claim an earlier version is the one being read", () => {

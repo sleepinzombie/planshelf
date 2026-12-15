@@ -1,6 +1,6 @@
 /**
- * @file The tabs under a document's title that lead to its other pages: reading it, its history,
- * and the file on GitHub.
+ * @file The tabs under a document's title that lead to its other pages: reading it, what changed in
+ * it, its history, and the file on GitHub.
  */
 
 import Link from "next/link";
@@ -15,19 +15,22 @@ const TAB_CURRENT = `${TAB} border-accent font-medium text-foreground`;
  * @param props - The component's props.
  * @param props.githubUrl - Where the file is on GitHub.
  * @param props.historyHref - Where the file's history is, if it has a page.
+ * @param props.changesHref - Where the page that lists what changed in the file is, if it has one.
  * @param props.readingCurrent - Whether the page shows the current version, which is what the Read
  * tab stands for. An earlier version has a note above it and no such tab.
  * @returns The tabs.
  * @example
- * <DocumentTabs githubUrl={url} historyHref="/history/README.md" readingCurrent />
+ * <DocumentTabs githubUrl={url} historyHref="/history/README.md" changesHref="/changes/README.md" readingCurrent />
  */
 export const DocumentTabs = ({
   githubUrl,
   historyHref,
+  changesHref,
   readingCurrent,
 }: {
   githubUrl: string;
   historyHref?: string;
+  changesHref?: string;
   readingCurrent: boolean;
 }): ReactElement => (
   <nav aria-label="This document" className="flex gap-1 border-b border-line">
@@ -35,6 +38,11 @@ export const DocumentTabs = ({
       <span aria-current="page" className={TAB_CURRENT}>
         Read
       </span>
+    )}
+    {changesHref && (
+      <Link prefetch={false} href={changesHref} className={TAB_IDLE}>
+        Changes
+      </Link>
     )}
     {historyHref && (
       <Link prefetch={false} href={historyHref} className={TAB_IDLE}>

@@ -114,3 +114,16 @@ export const compareHref = (path: string, from: string, to: string): string =>
  */
 export const compareAction = (path: string): string =>
   `/compare/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/**
+ * Builds the address of the page that lists what changed in a file since an earlier version.
+ * @param path - A file's path from the repository root.
+ * @param since - The SHA of the commit to compare with, or nothing for the version before the
+ * latest one.
+ * @returns The address.
+ * @example
+ * changesHref("README.md"); // "/changes/README.md"
+ * changesHref("README.md", "a".repeat(40)); // "/changes/README.md?since=aaaa..."
+ */
+export const changesHref = (path: string, since?: string): string =>
+  `/changes/${path.split("/").map(encodeURIComponent).join("/")}${since ? `?since=${since}` : ""}`;

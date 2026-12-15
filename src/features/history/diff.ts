@@ -77,8 +77,10 @@ export const CONTEXT_LINES = 3;
  * Splits text into lines. A final line break does not start another line.
  * @param text - A file's text.
  * @returns The lines, without their line breaks.
+ * @example
+ * linesOf("a\nb\n"); // ["a", "b"]
  */
-const linesOf = (text: string): string[] => {
+export const linesOf = (text: string): string[] => {
   if (text === "") {
     return [];
   }

@@ -76,9 +76,26 @@ export const parseCommitParam = (value: string | string[] | undefined): string |
 };
 
 /**
+ * Checks a calendar date from a query string, written as `YYYY-MM-DD`.
+ * @param value - The value of a query parameter, if there was one.
+ * @returns The date, or null when it is not written that way or is not a day that exists.
+ * @example
+ * parseDateParam("2026-02-28"); // "2026-02-28"
+ * parseDateParam("2026-02-30"); // null
+ */
+export const parseDateParam = (value: string | string[] | undefined): string | null => {
+  const text = Array.isArray(value) ? value[0] : value;
+  if (text === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return null;
+  }
+  const day = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(text) ? text : null;
+};
+
+/**
  * Turns the parts of a history page's address into the path of a file, if they could be one. It
  * accepts what {@link parseViewPath} does, and the README.
- * @param segments - The parts of the path after `/history/`, `/version/` or `/compare/`, already
+ * @param segments - The parts of the path after `/history/`, `/version/`, `/compare/` or `/changes/`, already
  * decoded.
  * @returns The path, or null when it cannot be one of those files.
  * @example
