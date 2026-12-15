@@ -154,7 +154,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
 - Search (`/search?q=`) runs on the server over the files the reader already holds in memory, so it asks GitHub
   for nothing once the catalog is built. A result has every word of the query, in any order and ignoring case, in
-  the title, the path or the text (not the front matter). Words are matched as plain text, never as an expression,
+  the title, the path, the summary or the text (not the rest of the front matter). Words are matched as plain text, never as an expression,
   and a query is cut to 100 characters, 8 words and 50 results. Marked words are built as elements from the split
   text, never as HTML.
 - File history (`/history/<path>`), earlier versions (`/version/<path>?at=<sha>`) and comparisons
