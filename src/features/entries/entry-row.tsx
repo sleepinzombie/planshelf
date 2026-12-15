@@ -1,5 +1,5 @@
 /**
- * @file One entry in the list: its title and path, its project and type, its status and its date.
+ * @file One entry in the list: its title, summary and path, its project and type, its status and its date.
  * Everything that comes from the file is shown as text, never as markup.
  */
 
@@ -29,6 +29,9 @@ export const EntryRow = ({ entry }: { entry: Entry }): ReactElement => (
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-medium break-words">{entry.title}</span>
+        {entry.summary && (
+          <span className="line-clamp-2 text-sm break-words text-muted">{entry.summary}</span>
+        )}
         <span className="text-xs break-all text-muted">{entry.path}</span>
       </span>
       <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:shrink-0">

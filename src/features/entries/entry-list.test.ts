@@ -76,6 +76,26 @@ describe("EntryList", () => {
     expect(out).toContain(">current</span>");
   });
 
+  it("shows an entry's summary under its title, as text, and nothing when it has none", () => {
+    const out = html(
+      createElement(EntryList, {
+        entries: [
+          entry(
+            "plans/alpha/2026-01-05-x.md",
+            "title: With",
+            "status: active",
+            "summary: What <b>this</b> does.",
+          ),
+          entry("plans/alpha/2026-01-06-y.md", "title: Without", "status: active"),
+        ],
+        filters: parseFilters({}),
+      }),
+    );
+
+    expect(out).toContain("What &lt;b&gt;this&lt;/b&gt; does.");
+    expect(out.match(/line-clamp-2/g)).toHaveLength(1);
+  });
+
   it("keeps the filters in the form, so applying one does not lose the others", () => {
     const out = list({ project: "alpha", type: "plan", status: "done", kind: "reference" });
 
