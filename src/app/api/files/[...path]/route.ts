@@ -9,8 +9,8 @@
  */
 
 import { STATUS_FOR } from "@/lib/github/http-status";
-import { loadImage } from "@/lib/plans/image";
-import { parseFilePath } from "@/lib/plans/routes";
+import { loadImage } from "@/lib/catalog/image";
+import { parseFilePath } from "@/lib/navigation/paths";
 import { MEDIA_POLICY } from "@/lib/security/csp";
 
 export const dynamic = "force-dynamic";

@@ -8,7 +8,7 @@
 import { getAuthConfig } from "@/lib/auth/config";
 import { isSameOriginRequest, redirectResponse, textResponse } from "@/lib/auth/http";
 import { safeReturnTo } from "@/lib/auth/return-to";
-import { parseChoice, themeCookie } from "@/lib/theme";
+import { parseChoice, themeCookie } from "@/lib/preferences/theme";
 
 export const dynamic = "force-dynamic";
 

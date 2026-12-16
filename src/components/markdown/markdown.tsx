@@ -1,0 +1,135 @@
+/**
+ * @file Renders Markdown as React elements. The sanitised tree is turned into elements directly,
+ * never into an HTML string, so nothing is ever inserted into the page as raw HTML. That is a
+ * second layer under the sanitiser: an element or attribute it missed would still have to be
+ * something React accepts.
+ */
+
+import "server-only";
+
+import type { Root } from "hast";
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import type { ReactElement, ReactNode } from "react";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+
+import { CodeBlock } from "./code-block";
+import { MermaidDiagram } from "./mermaid-diagram";
+import { stripFrontMatter } from "@/lib/catalog/front-matter";
+
+import type { RepoContext } from "@/lib/markdown/context";
+import "./highlight.css";
+import "./markdown.css";
+import { digestOf, type Digest } from "@/lib/markdown/digest";
+import { MERMAID_TAG } from "@/lib/markdown/mermaid-blocks";
+import { markdownToHast } from "@/lib/markdown/processor";
+import { headingsOf, type Heading } from "@/lib/markdown/toc";
+
+/** A document turned into elements, with its headings. */
+export type RenderedMarkdown = {
+  /** The document, wrapped in the element the Markdown styles apply to. */
+  content: ReactElement;
+  /** The document's headings, in order. Empty when the text could not be processed. */
+  headings: Heading[];
+  /** What the document's digest shows. Empty when the text could not be processed. */
+  digest: RenderedDigest;
+};
+
+/** A document's digest, with its Summary section already turned into elements. */
+export type RenderedDigest = Omit<Digest, "summary"> & {
+  /** The content of the Summary section, or null when the document has none. */
+  summary: ReactElement | null;
+};
+
+const NO_DIGEST: RenderedDigest = { done: 0, open: 0, sections: [], summary: null };
+
+/**
+ * Turns a sanitised tree into React elements.
+ * @param tree - The tree made by the Markdown pipeline.
+ * @returns The elements.
+ * @example
+ * const elements = treeToElements(markdownToHast(body, context));
+ */
+export const treeToElements = (tree: Root): ReactNode =>
+  toJsxRuntime(tree, {
+    Fragment,
+    jsx,
+    jsxs,
+    // Keep `align` as the HTML attribute it is. The alternative is an inline style, which the
+    // Content Security Policy does not allow.
+    tableCellAlignToStyle: false,
+    // A diagram is the only element the app adds that is more than HTML. It is drawn in the
+    // browser. A code block gets a header with its language and a button that copies it.
+    components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock },
+  });
+
+/**
+ * Wraps elements in the element the Markdown styles apply to.
+ * @param children - The document's elements.
+ * @returns The wrapped document.
+ */
+export const markdownBody = (children: ReactNode): ReactElement => (
+  <div className="markdown-body">{children}</div>
+);
+
+/**
+ * Turns Markdown into React elements, and finds the headings and the digest in the same pass.
+ * @param body - The Markdown text, without front matter.
+ * @param context - The repository the document is in.
+ * @returns The elements and headings, or null when the text cannot be processed.
+ */
+const convert = (
+  body: string,
+  context: RepoContext | undefined,
+): { elements: ReactNode; headings: Heading[]; digest: RenderedDigest } | null => {
+  try {
+    const tree = markdownToHast(body, context);
+    const { summary, ...progress } = digestOf(tree);
+    return {
+      elements: treeToElements(tree),
+      headings: headingsOf(tree),
+      digest: { ...progress, summary: summary && markdownBody(treeToElements(summary)) },
+    };
+  } catch {
+    // The log says nothing about the file.
+    console.error("Markdown: a file could not be rendered, so it is shown as plain text.");
+    return null;
+  }
+};
+
+/**
+ * Renders a Markdown file, and lists its headings. When it cannot be processed, the text is shown
+ * as it is, which React escapes.
+ * @param source - The whole file, front matter included.
+ * @param context - The repository the document is in. Without one, no relative link or image
+ * points anywhere.
+ * @returns The rendered file, its headings and its digest.
+ * @example
+ * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
+ */
+export const renderMarkdown = (source: string, context?: RepoContext): RenderedMarkdown => {
+  const body = stripFrontMatter(source);
+  const converted = convert(body, context);
+  return {
+    headings: converted?.headings ?? [],
+    digest: converted?.digest ?? NO_DIGEST,
+    content: markdownBody(
+      converted?.elements ?? (
+        <>
+          <p>This file could not be rendered. Its text is shown as it is.</p>
+          <pre>{body}</pre>
+        </>
+      ),
+    ),
+  };
+};
+
+/**
+ * Renders a Markdown file.
+ * @param props - The component's props.
+ * @param props.source - The whole file, front matter included.
+ * @returns The rendered Markdown.
+ * @example
+ * <Markdown source={await snapshot.readText(entry)} />
+ */
+export const Markdown = ({ source }: { source: string }): ReactElement =>
+  renderMarkdown(source).content;

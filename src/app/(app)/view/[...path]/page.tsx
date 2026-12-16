@@ -7,11 +7,12 @@
 
 import { notFound } from "next/navigation";
 
-import { DocumentView } from "@/components/document-view";
-import { RepositoryError } from "@/components/repository-error";
+import { DocumentView } from "@/features/document/document-view";
+import { RepositoryError } from "@/components/ui/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
-import { loadDocument, repoContextFor } from "@/lib/plans/document";
-import { githubFileUrl, historyHref, parseViewPath } from "@/lib/plans/routes";
+import { loadDocument, repoContextFor } from "@/features/document/load-document";
+import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
+import { parseViewPath } from "@/lib/navigation/paths";
 
 /**
  * Renders a document, or a 404 when the repository has no such plan or doc.

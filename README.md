@@ -231,13 +231,22 @@ Run `bun run format` and then all five checks (`format:check`, `lint`, `typechec
 ```text
 src/
   app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
-  components/     The interface: sidebar, header, dashboard, reader, palette, diff and the rest
+  features/       One folder per area: dashboard, entries, document, history, search and drift
+  components/
+    shell/        The frame around every page: sidebar, header, command palette, account menu
+    markdown/     The Markdown renderer, code blocks, diagrams and their styles
+    ui/           Small building blocks: icon, tooltip, badge, chip, skeleton
+  hooks/          Hooks shared by components and features
   lib/
     auth/         Sign-in, PKCE, the encrypted session and the allowlist check
     github/       The GitHub client: snapshots, history and failures
     markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
-    plans/        Reading the repository: entries, search, history, diffs and dates
+    catalog/      Reading the repository into entries, statuses, summaries and search
+    navigation/   Addresses, reading paths from requests, breadcrumbs
+    preferences/  The theme and sidebar cookies
+    format/       Dates
     security/     The Content Security Policy and the response headers
+  test/           Helpers and made-up fixtures that tests share
   proxy.ts        The request gate that runs before every request
 scripts/          Checks that run in CI, the release helpers and the screenshot tooling
 docs/             The baseline, the release guide and the README's images

@@ -7,10 +7,11 @@
 
 import { notFound } from "next/navigation";
 
-import { DiffView } from "@/components/diff-view";
-import { RepositoryError } from "@/components/repository-error";
-import { loadComparison } from "@/lib/plans/history";
-import { README_PATH, parseCommitParam, parseHistoryPath } from "@/lib/plans/routes";
+import { DiffView } from "@/features/history/diff-view/diff-view";
+import { RepositoryError } from "@/components/ui/repository-error";
+import { loadComparison } from "@/features/history/load-history";
+import { README_PATH } from "@/lib/catalog/entries";
+import { parseCommitParam, parseHistoryPath } from "@/lib/navigation/paths";
 
 /**
  * Renders the comparison, or a 404 when the file or either commit is not one the repository has.

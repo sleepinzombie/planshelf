@@ -116,7 +116,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
-  suite (`src/lib/markdown/xss.test.ts`) attacks the pipeline on every change.
+  suite (`src/components/markdown/xss.test.ts`) attacks the pipeline on every change.
 - The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
   `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most
@@ -134,7 +134,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
-  text of the block is unchanged. The classes are defined in `src/lib/markdown/highlight.css`, generated from the
+  text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the
   two themes with `bun run highlight:css`, served from the app's own origin, and checked by a test so it cannot go
   out of date. The page's colour scheme picks light or dark. An unknown language, a block over 50,000 characters or
   a grammar that runs over its time limit is shown plain.
@@ -152,19 +152,45 @@ repository Planshelf reads is renamed or moved, update all four values.
   `style-src-attr` would only quieten the console, so it stays closed. Mermaid 12.4.1 drew flowcharts, sequence,
   class, state, ER, pie, gantt, journey, mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4,
   radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
+- A document can be summarised with the browser's built-in AI model, in a browser that has the Summarizer API (desktop
+  Chrome and Edge for now, and not a phone). After the page loads, the browser is asked `Summarizer.availability()`,
+  so the server renders nothing for it and the page is the same for everyone until the answer arrives; where there is
+  no model, or it is unavailable, nothing is shown. A click starts it, because the browser asks for one before it
+  downloads its model, which is a few gigabytes and happens once. A reload does not stop that download but loses its
+  progress bar, so when the browser says it is still downloading, the page joins the download to show that it is under way
+  and frees the model as soon as it is there. A joined download reports no progress in Chrome, so the bar is animated
+  and not filled in, and if the browser wants a click first the page says nothing and waits. After 45 seconds with no known progress the panel
+  says the download may be stuck and names `chrome://on-device-internals`, where the browser shows its own state. A page
+  has no way to stop the browser's download, so while it only waits for the model the button says "Stop waiting" and
+  ends the wait alone, and it says "Cancel" once a summary is being made, which it does stop. The text is read from the rendered page, so the page
+  carries nothing extra, and a code block's header and copy button are left out and long code is cut. It is split at
+  the headings, each piece is summarised within the model's input limit, and the summaries are summarised again until
+  they fit in one request, with a request the model finds too large halved and tried again. The model runs on the
+  reader's own device and nothing is requested, so the Content Security Policy and the `Permissions-Policy` header are
+  unchanged and no key or setting is needed. The result is shown as text, kept in memory for the visit and not stored,
+  and labelled as written by a model.
 - Search (`/search?q=`) runs on the server over the files the reader already holds in memory, so it asks GitHub
   for nothing once the catalog is built. A result has every word of the query, in any order and ignoring case, in
-  the title, the path or the text (not the front matter). Words are matched as plain text, never as an expression,
+  the title, the path, the summary or the text (not the rest of the front matter). Words are matched as plain text, never as an expression,
   and a query is cut to 100 characters, 8 words and 50 results. Marked words are built as elements from the split
   text, never as HTML.
-- File history (`/history/<path>`), earlier versions (`/version/<path>?at=<sha>`) and comparisons
-  (`/compare/<path>?from=<sha>&to=<sha>`) are read with the signed-in user's token through the commits and contents
-  endpoints. Only a file the repository's own listing holds (a plan, a doc or the README) is asked about, and a commit
-  is read only when it is one of the commits that changed that file, from the latest 100 the history lists; a request
-  can never make the app read anything else. Histories and old versions are cached in memory only, like the rest, and
-  never go stale because a commit does not change. The comparison is made on the server, line by line, and is refused
-  past 5,000 lines on a side or when the two differ too much to compare cheaply. History follows a path, so it does not
-  continue across a rename.
+- File history (`/history/<path>`), earlier versions (`/version/<path>?at=<sha>`), comparisons
+  (`/compare/<path>?from=<sha>&to=<sha>`) and the list of what changed since an earlier version
+  (`/changes/<path>`, with `?since=<sha>` or `?date=YYYY-MM-DD`) are read with the signed-in user's token through the
+  commits and contents endpoints. Only a file the repository's own listing holds (a plan, a doc or the README) is
+  asked about, and a commit is read only when it is one of the commits that changed that file, from the latest 100 the
+  history lists; a request can never make the app read anything else. Histories and old versions are cached in memory
+  only, like the rest, and never go stale because a commit does not change. The comparison is made on the server,
+  line by line, and is refused past 5,000 lines on a side or when the two differ too much to compare cheaply. History
+  follows a path, so it does not continue across a rename.
+- What changed (`/changes/<path>`) compares the latest version with an earlier one section by section, on the server.
+  Without a query it uses the version before the latest, `since` names one of the file's own commits, and `date` picks
+  the newest commit made on or before that day in UTC, or the first version when the day is before it. A `since` that is
+  not one of the file's commits is a 404, and a `date` that is not a real day is ignored. Sections start at Markdown
+  headings outside code fences, and the front matter and the intro form the first one. Two versions are matched by
+  heading text, a section whose body is the same under a new heading is called renamed, and each changed section is
+  compared line by line with the same limits as above, so one that is too large is listed without its lines. Titles and
+  lines are shown as text, never as markup.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
@@ -190,7 +216,7 @@ repository Planshelf reads is renamed or moved, update all four values.
   `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
   issue is closed.
 - Milestones group the issues: "Scaffold, sign-in and security baseline", "Read path", "Finding and history", "Modern UI",
-  "Modern UI refinements" and "Documentation".
-- Labels: the GitHub defaults plus `security` and `accessibility`.
+  "Modern UI refinements", "Documentation", "Summaries" and "Codebase structure".
+- Labels: the GitHub defaults plus `security`, `accessibility` and `refactor`.
 - Each pull request closes one issue with `Closes #N` and targets `main`. Release pull requests, from `main` into
   `release`, are the exception.

@@ -6,11 +6,11 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ImageResult } from "@/lib/plans/image";
+import type { ImageResult } from "@/lib/catalog/image";
 
 const mocks = vi.hoisted(() => ({ loadImage: vi.fn() }));
 
-vi.mock("@/lib/plans/image", () => ({ loadImage: mocks.loadImage }));
+vi.mock("@/lib/catalog/image", () => ({ loadImage: mocks.loadImage }));
 
 import { GET } from "./[...path]/route";
 

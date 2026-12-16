@@ -42,6 +42,42 @@ to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay
 Read the relevant guide in `node_modules/next/dist/docs/` before using a Next.js API, because this version
 differs from older ones (see the block at the end of this file).
 
+## Project layout
+
+Code lives under `src/`, in layers that only reach down. Import across folders with the `@/` alias, never
+`../`; ESLint enforces both.
+
+```text
+src/
+├─ app/                 routes only: a page loads data and puts components together
+├─ features/            one folder per area of the app, with its UI and its own logic
+│  ├─ dashboard/  entries/  document/  history/  search/  drift/
+├─ components/          UI shared by several features
+│  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
+│  ├─ markdown/         the Markdown renderer, code blocks, diagrams and their styles
+│  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
+├─ hooks/               hooks shared by components and features
+├─ lib/                 logic with no UI
+│  ├─ auth/  security/  github/  markdown/ (the pipeline)
+│  ├─ catalog/          reading the repository into entries, statuses, summaries, search
+│  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
+│  ├─ preferences/      the theme and sidebar cookies
+│  └─ format/           dates
+├─ test/                helpers and made-up fixtures that tests share
+└─ proxy.ts             the request gate
+```
+
+- `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature. `components`
+  import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports only `lib` and
+  no React, apart from the server-side `cache`. Hooks import `lib` and other hooks.
+- When a second feature, or the shell, needs something, it moves down into `components` or `lib`. That is why
+  search and the status counts are in `lib/catalog`: the command palette and the sidebar use them.
+- A loader keeps `import "server-only"`, so importing one into a client component fails the build.
+- Generic hooks go in `hooks/`; a hook used by one component sits beside it. No `index.ts` that only re-exports:
+  import the module itself, so it is clear what a client component pulls in.
+- A test sits beside its module and is named after it (`entries.ts`, `entries.test.ts`). One file tests one
+  module. Tests share helpers and made-up fixtures from `@/test/...`, and tests that render a component sit with it.
+
 ## Code conventions
 
 - Every file opens with a JSDoc block tagged `@file` saying what the file is for. Every function, exported or not,
@@ -52,6 +88,13 @@ differs from older ones (see the block at the end of this file).
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - ESLint enforces the first two points (`eslint-plugin-jsdoc`, `func-style`, `prefer-arrow-callback`).
+- Size is counted in lines of code, without blank lines and comments, because every function carries a JSDoc
+  block. ESLint fails a source file over 300, a test file over 400 and a function over 80 (`max-lines`,
+  `max-lines-per-function`). Aim lower: about 150 for a component file, 80 for a component, 200 for a module
+  and 40 for a function. Split a file when it has more than one reason to change, when a component works things
+  out as well as draws them (move that into a pure function), or when it has several effects (move them into
+  hooks), not only when it is long. A file with long data tables, such as the SVG allowlist, may be longer.
+  `eslint.config.mjs` lists the few functions exempted from the function limit, each with the reason.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
   documents that live outside this repository.
 

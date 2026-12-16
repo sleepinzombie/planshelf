@@ -9,20 +9,9 @@ import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
 import { highlight, isKnownLanguage, type HighlightToken } from "./highlighter";
+import { textOf } from "./text";
 
 const LANGUAGE_CLASS = /^language-(.+)$/;
-
-/**
- * Collects the text inside an element.
- * @param node - An element or one of its children.
- * @returns The text of every text node below it, joined.
- */
-const textOf = (node: ElementContent): string =>
-  node.type === "text"
-    ? node.value
-    : node.type === "element"
-      ? node.children.map(textOf).join("")
-      : "";
 
 /**
  * Finds the language a code element was fenced with.
