@@ -91,6 +91,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* The moving segment of a progress bar whose progress is not known. Its width is set in progress-bar.tsx. */
+@theme {
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+
+  @keyframes indeterminate {
+    from {
+      transform: translateX(-35px);
+    }
+    to {
+      transform: translateX(100px);
+    }
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

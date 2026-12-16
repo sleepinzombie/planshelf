@@ -8,6 +8,8 @@ import type { ReactElement } from "react";
 
 import type { RenderedDigest } from "@/components/markdown/markdown";
 
+import { ProgressBar } from "@/components/ui/progress-bar";
+
 import { DigestDisclosure } from "./digest-disclosure";
 
 /**
@@ -37,12 +39,7 @@ const Progress = ({
   label: string;
 }): ReactElement => (
   <span className="flex items-center gap-2">
-    <progress
-      value={done}
-      max={done + open}
-      aria-label={label}
-      className="h-1.5 w-20 shrink-0 accent-accent"
-    />
+    <ProgressBar value={done / (done + open)} label={label} className="w-20" />
     <span className="text-xs whitespace-nowrap text-muted tabular-nums">
       {done} of {done + open}
     </span>
