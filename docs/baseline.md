@@ -152,6 +152,23 @@ repository Planshelf reads is renamed or moved, update all four values.
   `style-src-attr` would only quieten the console, so it stays closed. Mermaid 12.4.1 drew flowcharts, sequence,
   class, state, ER, pie, gantt, journey, mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4,
   radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
+- A document can be summarised with the browser's built-in AI model, in a browser that has the Summarizer API (desktop
+  Chrome and Edge for now, and not a phone). After the page loads, the browser is asked `Summarizer.availability()`,
+  so the server renders nothing for it and the page is the same for everyone until the answer arrives; where there is
+  no model, or it is unavailable, nothing is shown. A click starts it, because the browser asks for one before it
+  downloads its model, which is a few gigabytes and happens once. A reload does not stop that download but loses its
+  progress bar, so when the browser says it is still downloading, the page joins the download to show that it is under way
+  and frees the model as soon as it is there. A joined download reports no progress in Chrome, so the bar is animated
+  and not filled in, and if the browser wants a click first the page says nothing and waits. After 45 seconds with no known progress the panel
+  says the download may be stuck and names `chrome://on-device-internals`, where the browser shows its own state. A page
+  has no way to stop the browser's download, so while it only waits for the model the button says "Stop waiting" and
+  ends the wait alone, and it says "Cancel" once a summary is being made, which it does stop. The text is read from the rendered page, so the page
+  carries nothing extra, and a code block's header and copy button are left out and long code is cut. It is split at
+  the headings, each piece is summarised within the model's input limit, and the summaries are summarised again until
+  they fit in one request, with a request the model finds too large halved and tried again. The model runs on the
+  reader's own device and nothing is requested, so the Content Security Policy and the `Permissions-Policy` header are
+  unchanged and no key or setting is needed. The result is shown as text, kept in memory for the visit and not stored,
+  and labelled as written by a model.
 - Search (`/search?q=`) runs on the server over the files the reader already holds in memory, so it asks GitHub
   for nothing once the catalog is built. A result has every word of the query, in any order and ignoring case, in
   the title, the path, the summary or the text (not the rest of the front matter). Words are matched as plain text, never as an expression,
