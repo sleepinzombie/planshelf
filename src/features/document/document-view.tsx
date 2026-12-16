@@ -13,6 +13,7 @@ import type { Entry } from "@/lib/catalog/entries";
 import { BackToTop } from "./back-to-top";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
+import { SummarisePanel } from "./summarise/summarise-panel";
 import { TableOfContents } from "./table-of-contents";
 
 /**
@@ -69,8 +70,11 @@ export const DocumentView = ({
         readingCurrent={banner === undefined}
       />
       <DocumentDigest digest={digest} summary={entry?.summary} />
+      <SummarisePanel />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="min-w-0">{content}</div>
+        <div className="min-w-0" data-document-body>
+          {content}
+        </div>
         <div className="order-first lg:order-none">
           <TableOfContents headings={headings} />
         </div>

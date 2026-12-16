@@ -119,6 +119,15 @@ describe("DocumentView", () => {
     expect(view()).not.toContain(">Changes<");
   });
 
+  it("marks the element that holds the rendered document, so the browser can read it to summarise", () => {
+    const out = view();
+
+    expect(out).toMatch(
+      /<div class="min-w-0" data-document-body="true">\s*<div class="markdown-body">/,
+    );
+    expect(out).not.toContain("Summarise this document");
+  });
+
   it("does not claim an earlier version is the one being read", () => {
     const out = view({ banner: "BANNER", historyHref: "/history/x.md" });
 
