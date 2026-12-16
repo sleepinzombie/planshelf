@@ -6,6 +6,8 @@
 
 import { randomBytes } from "node:crypto";
 
+import { AVATAR_HOST } from "@/lib/auth/avatar";
+
 /**
  * The policy for the images the app serves from the repository. An image is a file the repository
  * holds, so it is treated as untrusted: nothing may load from anywhere, nothing may frame it, and
@@ -43,7 +45,7 @@ export const contentSecurityPolicy = (nonce: string, isDev: boolean): string =>
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     isDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data: ${AVATAR_HOST}`,
     "font-src 'self'",
     "connect-src 'self'",
     "object-src 'none'",

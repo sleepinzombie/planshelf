@@ -15,6 +15,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { avatarUrl } from "./avatar";
 import { getAuthConfig } from "./config";
 import { SIGN_IN_PATH } from "./return-to";
 import { hasSessionExpired, isSignedInSession, sessionOptions, type SessionData } from "./session";
@@ -25,6 +26,8 @@ export type Viewer = {
   id: number;
   /** The GitHub login, for display only. */
   login: string;
+  /** The address of the user's GitHub profile picture. */
+  avatarUrl: string;
 };
 
 /**
@@ -61,7 +64,7 @@ const requireSession = cache(async (): Promise<SessionData> => {
  */
 export const requireUser = async (): Promise<Viewer> => {
   const session = await requireSession();
-  return { id: session.userId, login: session.login };
+  return { id: session.userId, login: session.login, avatarUrl: avatarUrl(session.userId) };
 };
 
 /**
