@@ -204,7 +204,8 @@ repository Planshelf reads is renamed or moved, update all four values.
   `/_next/static` and `/_next/image`, which stay cacheable.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
-  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
+  from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
 - `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
   and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.

@@ -80,6 +80,7 @@ const ProjectsPlaceholder = (): ReactElement => (
  * a drawer on a phone.
  * @param props - The component's props.
  * @param props.login - The signed-in user's GitHub login.
+ * @param props.avatarUrl - The address of the user's profile picture, when there is one.
  * @param props.theme - The colour scheme in force, or undefined when following the system.
  * @param props.toggle - The button that collapses the sidebar, which sits beside the name.
  * @returns The content.
@@ -88,10 +89,12 @@ const ProjectsPlaceholder = (): ReactElement => (
  */
 export const Sidebar = ({
   login,
+  avatarUrl,
   theme,
   toggle,
 }: {
   login: string;
+  avatarUrl?: string;
   theme?: ForcedTheme;
   toggle?: ReactNode;
 }): ReactElement => (
@@ -160,7 +163,7 @@ export const Sidebar = ({
       </Suspense>
     </nav>
     <div className="mt-auto">
-      <AccountMenu login={login} theme={theme} />
+      <AccountMenu login={login} avatarUrl={avatarUrl} theme={theme} />
     </div>
   </div>
 );

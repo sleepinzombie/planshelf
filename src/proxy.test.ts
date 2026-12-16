@@ -455,7 +455,11 @@ describe("requireUser()", () => {
     cookieStore.sessionCookie = await seal(session());
     const user = await (await loadRequireUser())();
 
-    expect(user).toEqual({ id: ALLOWED_ID, login: "allowed-user" });
+    expect(user).toEqual({
+      id: ALLOWED_ID,
+      login: "allowed-user",
+      avatarUrl: `https://avatars.githubusercontent.com/u/${ALLOWED_ID}?s=80`,
+    });
   });
 
   it("hands the access token to server code, and redirects like requireUser without a session", async () => {

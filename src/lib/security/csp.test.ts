@@ -21,6 +21,9 @@ describe("contentSecurityPolicy", () => {
 
     expect(directives).toContain("script-src 'self' 'nonce-abc123==' 'strict-dynamic'");
     expect(directives).toContain("style-src 'self' 'nonce-abc123=='");
+    expect(directives).toContain(
+      "img-src 'self' blob: data: https://avatars.githubusercontent.com",
+    );
     expect(directives).toEqual(
       expect.arrayContaining([
         "default-src 'self'",
