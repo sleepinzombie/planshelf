@@ -19,7 +19,8 @@
     "smoke": "node scripts/smoke.mjs",
     "bump": "node scripts/bump.mjs",
     "status": "node scripts/set-status.mjs",
-    "highlight:css": "bun scripts/generate-highlight-css.ts"
+    "highlight:css": "bun scripts/generate-highlight-css.ts",
+    "screenshots": "node scripts/screenshots/run.mjs"
   },
   "dependencies": {
     "github-slugger": "2.0.0",
