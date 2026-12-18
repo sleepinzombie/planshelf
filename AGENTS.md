@@ -141,7 +141,9 @@ project owner's account.
   create one first if none fits. See "Tracking work" below for the statuses.
 - Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
   `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
-  assistant attribution or co-author trailers.
+  assistant attribution or co-author trailers. The author is the identity in the repository's git config
+  (`user.email`), the owner's personal address. Never change it to a `noreply` address, and never copy the
+  author from older commits.
 - One pull request finishes one issue and says so with `Closes #N`; the `linked-issue` CI job fails without it.
   Fill in `.github/pull_request_template.md`.
 - GitHub also closes an issue when a closing keyword (`close`, `fix`, `resolve` and their forms) followed by its
