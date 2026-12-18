@@ -15,11 +15,54 @@ import { SearchLauncher } from "@/components/shell/search-launcher";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listHref, CONVENTIONS_HREF } from "@/lib/navigation/hrefs";
 import { loadRepository } from "@/lib/catalog/load";
-import { summarise } from "@/lib/catalog/summary";
+import { summarise, type ProjectSummary } from "@/lib/catalog/summary";
 import type { ForcedTheme } from "@/lib/preferences/theme";
 
 /**
  * The projects, one link each, with how many entries they have.
+ * @param props - The component's props.
+ * @param props.projects - The projects to list, from the catalog.
+ * @returns The list.
+ * @example
+ * <ProjectLinks projects={summarise(catalog.entries)} />
+ */
+export const ProjectLinks = ({
+  projects,
+}: {
+  projects: readonly ProjectSummary[];
+}): ReactElement => (
+  <ul className="flex flex-col gap-0.5">
+    {projects.map(({ project, total }) => (
+      <li key={project}>
+        <NavLink
+          href={listHref({ project })}
+          match={{ kind: "project", project }}
+          count={total}
+          label={project}
+          icon={
+            <>
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-full bg-accent/60 lg:group-data-[collapsed=true]/side:hidden"
+              />
+              <span
+                aria-hidden="true"
+                className="hidden size-6 shrink-0 items-center justify-center rounded-md bg-accent-soft text-xs font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:flex"
+              >
+                {[...project][0]}
+              </span>
+            </>
+          }
+        >
+          {project}
+        </NavLink>
+      </li>
+    ))}
+  </ul>
+);
+
+/**
+ * The projects, read from the repository.
  * @returns The list, or nothing when the repository could not be read.
  */
 const ProjectList = async (): Promise<ReactElement | null> => {
@@ -28,39 +71,7 @@ const ProjectList = async (): Promise<ReactElement | null> => {
     return null;
   }
   const projects = summarise(result.catalog.entries);
-  if (projects.length === 0) {
-    return null;
-  }
-  return (
-    <ul className="flex flex-col gap-0.5">
-      {projects.map(({ project, total }) => (
-        <li key={project}>
-          <NavLink
-            href={listHref({ project })}
-            match={{ kind: "project", project }}
-            count={total}
-            label={project}
-            icon={
-              <>
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full bg-accent/60 lg:group-data-[collapsed=true]/side:hidden"
-                />
-                <span
-                  aria-hidden="true"
-                  className="hidden size-6 shrink-0 items-center justify-center rounded-md bg-accent-soft text-xs font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:flex"
-                >
-                  {[...project][0]}
-                </span>
-              </>
-            }
-          >
-            {project}
-          </NavLink>
-        </li>
-      ))}
-    </ul>
-  );
+  return projects.length === 0 ? null : <ProjectLinks projects={projects} />;
 };
 
 /**
