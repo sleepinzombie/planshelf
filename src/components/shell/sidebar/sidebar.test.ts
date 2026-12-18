@@ -9,7 +9,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { html } from "@/test/render";
 
-import { Sidebar } from "./sidebar";
+import { summarise } from "@/lib/catalog/summary";
+import { twoProjectEntries } from "@/test/entries";
+
+import { ProjectLinks, Sidebar } from "./sidebar";
 import { SidebarToggle } from "./sidebar-toggle";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
 
@@ -18,6 +21,22 @@ vi.mock("next/navigation", async (importOriginal) =>
     await importOriginal<typeof import("next/navigation")>(),
   ),
 );
+
+describe("ProjectLinks", () => {
+  const out = html(createElement(ProjectLinks, { projects: summarise(twoProjectEntries) }));
+
+  it("links each project to its list, with how many entries it has", () => {
+    expect(out).toMatch(/<a [^>]*href="\/entries\?project=alpha"/);
+    expect(out).toMatch(/<a [^>]*href="\/entries\?project=beta"/);
+    expect(out).toContain(">3</span>");
+    expect(out).toContain(">2</span>");
+  });
+
+  it("keeps each project's initial for the rail, hidden from a screen reader", () => {
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">a<\/span>/);
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">b<\/span>/);
+  });
+});
 
 describe("Sidebar", () => {
   it("links the pages, shows who is signed in and signs out with a POST form", () => {
