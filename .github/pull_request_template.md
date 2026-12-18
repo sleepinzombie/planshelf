@@ -14,6 +14,10 @@
 
 1.
 
+## Screenshots
+
+<!-- For a change anyone can see, attach light and dark screenshots of each changed view. Make them with `bun run screenshots <view> --out <folder outside the repository>` and attach them with `gh pr edit --attach`. They come from made-up fixtures, never from a signed-in session. Write "N/A, nothing visible changes" otherwise. -->
+
 ## Linked issues
 
 <!-- The issue this pull request finishes, as "Closes #<number>". CI fails without one. Mention any other related issue with "Relates to #<number>". -->
@@ -28,5 +32,6 @@ Closes #
 - [ ] Functions are arrow functions bound with `const`.
 - [ ] Nothing here (code, tests, fixtures, commit messages or this description) names or links the repository Planshelf reads, or includes its content.
 - [ ] No secrets, tokens or `.env` values are committed.
+- [ ] Any screenshots show made-up fixture content only, not a signed-in session, and are attached, not committed.
 - [ ] New routes render on request and are not cached publicly.
 - [ ] Documentation is updated where behaviour changed.

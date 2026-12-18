@@ -221,6 +221,7 @@ Open <http://localhost:3000> and sign in with GitHub. Without the variables abov
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
+| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (`dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `phone`) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
 | `bun run bump` | Sets the version for the next release |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 

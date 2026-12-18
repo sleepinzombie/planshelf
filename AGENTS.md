@@ -156,6 +156,14 @@ project owner's account.
   each step that can stand on its own. Each commit passes the five checks by itself. The squash merge into `main`
   lists the branch's commits in its body, so the split stays visible there.
 - Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
+- A pull request that changes anything a person can see shows it. Build, then run
+  `bun run screenshots <view...> --out <folder outside the repository>` for each changed view, which saves light and
+  dark PNGs. Add a view, or made-up fixtures for a new state, to `scripts/screenshots/` when none fits. Attach the
+  images in the `## Screenshots` section with `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or
+  later). Never commit them. Never take them from a running app with a session, because that shows the real
+  repository and `leak-check` cannot read images. A change with nothing visible writes "N/A" there. Only the
+  README's own images in `docs/images/screenshots/` are committed, and only by remaking them with
+  `bun run screenshots`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
