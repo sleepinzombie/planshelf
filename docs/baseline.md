@@ -132,6 +132,13 @@ repository Planshelf reads is renamed or moved, update all four values.
   script in an SVG that is opened on its own does not run. Static shields.io badges are drawn by the app from the
   text and colour in their addresses, with the colour taken from a fixed palette because an inline style would be
   blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
+- Pull request and issue numbers in a document are linked to GitHub after sanitising, from the text alone, with no
+  request to GitHub. `owner/name#12` always links. A bare `#12` links only when the document's front matter lists
+  exactly one repository, and means that one. A number is one to seven digits and does not start with zero, and
+  `C#1`, `page#2` and `/#3` are not references. Text in code, code blocks, diagrams and existing links is left alone.
+  The address is `https://github.com/<owner>/<name>/issues/<number>`, built from digits and a repository that matches
+  `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
+  carries a `data-reference` attribute with the reference it stands for.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
   text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the

@@ -167,7 +167,8 @@ than once a minute.
 
 ## Approach
 
-Each attempt stores its outcome, and the next attempt time is computed from the attempt count:
+Each attempt stores its outcome, and the next attempt time is computed from the attempt count. The worker change is
+acme/worker#41 and the attempt history in the dashboard is acme/billing-api#118:
 
 \`\`\`ts
 const nextDelaySeconds = (attempt: number): number => Math.min(2 ** attempt * 30, 3600);
@@ -206,11 +207,11 @@ export const logEntries: readonly LogEntry[] = [
   },
   {
     date: "2026-02-09",
-    body: "the retry worker is in review, with the backoff table covered by tests for the first six attempts.",
+    body: "the retry worker (acme/worker#41) is in review, with the backoff table covered by tests for the first six attempts.",
   },
   {
     date: "2026-02-12",
-    body: "the retry worker is merged, so a failed delivery is now retried on the schedule above.",
+    body: "the retry worker (acme/worker#41) is merged, so a failed delivery is now retried on the schedule above.",
   },
   {
     date: "2026-02-12",
