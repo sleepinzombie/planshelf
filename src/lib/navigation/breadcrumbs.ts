@@ -23,6 +23,7 @@ const TOP_LEVEL: Readonly<Record<string, string>> = {
   search: "Search",
   drift: "Drift",
   conventions: "Conventions",
+  settings: "Settings",
 };
 
 /** The pages about one file, with the name each is shown as. */

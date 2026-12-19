@@ -11,6 +11,7 @@ describe("breadcrumbs", () => {
     expect(breadcrumbs("/")).toEqual([{ label: "Dashboard" }]);
     expect(breadcrumbs("/entries")).toEqual([{ label: "List" }]);
     expect(breadcrumbs("/drift")).toEqual([{ label: "Drift" }]);
+    expect(breadcrumbs("/settings")).toEqual([{ label: "Settings" }]);
     expect(breadcrumbs("/conventions")).toEqual([{ label: "Conventions" }]);
   });
 
