@@ -117,6 +117,14 @@ export const ROUTES = [
     csp: true,
   },
   {
+    name: "settings page",
+    path: "/settings",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fsettings$/,
+    body: "text",
+    csp: true,
+  },
+  {
     name: "search page",
     path: "/search?q=example",
     status: 303,
