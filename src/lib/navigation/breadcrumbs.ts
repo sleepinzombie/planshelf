@@ -28,6 +28,7 @@ const TOP_LEVEL: Readonly<Record<string, string>> = {
 /** The pages about one file, with the name each is shown as. */
 const FILE_PAGES: Readonly<Record<string, string>> = {
   view: "Read",
+  log: "Log",
   history: "History",
   version: "Earlier version",
   compare: "Compare",
