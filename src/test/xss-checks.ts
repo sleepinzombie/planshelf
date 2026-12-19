@@ -200,6 +200,7 @@ export const RICH_REPO: RepoContext = {
     "docs/p/notes.md",
   ]),
   entries: new Set(["plans/p/doc.md", "plans/p/other.md", "docs/p/notes.md"]),
+  repos: [],
   githubUrl,
 };
 

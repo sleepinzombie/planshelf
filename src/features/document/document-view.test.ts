@@ -218,6 +218,7 @@ describe("DocumentView", () => {
       documentPath: "plans/alpha/2026-01-02-b.md",
       files: new Set(["plans/alpha/2026-01-01-a.md", "plans/alpha/pic.png", "templates/plan.md"]),
       entries: new Set(["plans/alpha/2026-01-01-a.md"]),
+      repos: [],
       githubUrl: repoGithubUrl,
     };
     const out = view({

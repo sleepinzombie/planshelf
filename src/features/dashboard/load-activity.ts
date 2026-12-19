@@ -54,6 +54,7 @@ export const loadActivity = async (
         path: item.entry.path,
         files: paths,
         entries,
+        repos: item.entry.repos,
         sha: snapshot.sha,
         repo,
       }),

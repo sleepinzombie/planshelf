@@ -93,6 +93,7 @@ export const repoContextFor = (
     path: document.path,
     files: document.files,
     entries: new Set(document.titles.keys()),
+    repos: document.entry?.repos ?? [],
     sha: document.sha,
     repo,
   });
