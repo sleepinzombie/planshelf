@@ -1,17 +1,16 @@
 /**
- * @file A document's log page: the header with its tabs, and the log's entries, each rendered through
- * the Markdown pipeline so nothing that comes from the file is ever markup of its own.
+ * @file A document's log page: the header with its tabs and the log as a timeline.
  */
 
 import type { ReactElement } from "react";
 
-import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
 import type { RepoContext } from "@/lib/markdown/context";
 import type { LogEntry } from "@/lib/markdown/log";
 
 import { BackToTop } from "./back-to-top";
 import { DocumentHeader } from "./document-header";
+import { LogTimeline } from "./log-timeline";
 
 /**
  * Renders the log page.
@@ -60,17 +59,6 @@ export const LogView = ({
       log="current"
       readingCurrent={false}
     />
-    <ol className="flex flex-col gap-4">
-      {entries.map((logEntry, index) => (
-        <li key={index} className="flex flex-col gap-1 border-b border-line pb-4 last:border-b-0">
-          {logEntry.date && (
-            <time dateTime={logEntry.date} className="text-sm font-medium text-muted">
-              {logEntry.date}
-            </time>
-          )}
-          <div className="min-w-0">{renderMarkdown(logEntry.body, context).content}</div>
-        </li>
-      ))}
-    </ol>
+    <LogTimeline entries={entries} context={context} />
   </article>
 );

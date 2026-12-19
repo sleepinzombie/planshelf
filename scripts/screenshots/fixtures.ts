@@ -202,8 +202,16 @@ export const logEntries: readonly LogEntry[] = [
     body: "decided that a paused customer's events are kept for seven days (decision 4).",
   },
   {
+    date: "2026-02-09",
+    body: "the retry worker is in review, with the backoff table covered by tests for the first six attempts.",
+  },
+  {
     date: "2026-02-12",
-    body: "the retry worker is merged and `v1.1.0` of the delivery service is released with it.",
+    body: "the retry worker is merged, so a failed delivery is now retried on the schedule above.",
+  },
+  {
+    date: "2026-02-12",
+    body: "`v1.1.0` of the delivery service released with the retry worker. Customers see the new attempt history in their dashboard, and support can replay an event from the same page. The rollout went out to every region at once, because the schedule only ever slows a retry down.",
   },
   {
     date: null,
