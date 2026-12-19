@@ -2,8 +2,8 @@
  * @file Arranges a document's log for the timeline: grouped by day, newest first, each entry with its tags.
  */
 
-import { tagsOf, type LogEntryTags } from "@/lib/markdown/log-tags";
-import type { LogEntry } from "@/lib/markdown/log";
+import type { LogEntry } from "./log";
+import { tagsOf, type LogEntryTags } from "./log-tags";
 
 /** One entry of the log with what it records. */
 export type LogItem = {

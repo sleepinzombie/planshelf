@@ -6,14 +6,13 @@
 
 import type { ReactElement } from "react";
 
+import { CollapsibleEntry } from "@/components/markdown/collapsible-entry";
+import { LogTagBadges } from "@/components/markdown/log-tag-badges";
 import { renderMarkdown } from "@/components/markdown/markdown";
 import { formatDate } from "@/lib/format/date";
 import type { RepoContext } from "@/lib/markdown/context";
 import type { LogEntry } from "@/lib/markdown/log";
-
-import { CollapsibleEntry } from "./collapsible-entry";
-import { groupLog, type LogGroup } from "./log-groups";
-import { LogTagBadges } from "./log-tag-badges";
+import { groupLog, type LogGroup } from "@/lib/markdown/log-groups";
 
 /**
  * Renders one day of the log.
