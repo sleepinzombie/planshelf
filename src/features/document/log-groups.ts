@@ -55,3 +55,19 @@ export const groupLog = (entries: readonly LogEntry[]): LogGroup[] => {
   }
   return groups;
 };
+
+/**
+ * Picks the newest entries of a log, for a card that links to the whole of it.
+ * @param entries - The log's entries, in file order.
+ * @param count - How many to pick.
+ * @returns The newest entries first, each with its date, as {@link groupLog} orders them.
+ * @example
+ * latestOf(entries, 5).map((item) => item.date);
+ */
+export const latestOf = (
+  entries: readonly LogEntry[],
+  count: number,
+): (LogItem & { date: string | null })[] =>
+  groupLog(entries)
+    .flatMap((group) => group.items.map((item) => ({ ...item, date: group.date })))
+    .slice(0, count);
