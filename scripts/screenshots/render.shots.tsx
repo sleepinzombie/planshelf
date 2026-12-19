@@ -58,6 +58,7 @@ import { CommandPalette } from "@/components/shell/command-palette/command-palet
 import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { Dashboard } from "@/features/dashboard/dashboard";
+import { SettingsView } from "@/features/settings/settings-view";
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
 import { EntryList } from "@/features/entries/entry-list";
@@ -221,6 +222,7 @@ describe("README screenshots", () => {
         }),
         { path: `/history/${DOCUMENT}` },
       ),
+      settings: framed(createElement(SettingsView, { theme: undefined }), { path: "/settings" }),
     };
     // Nothing runs in the picture, so the list is opened in the markup to show what is inside it.
     pages.references = (pages["reader-log"] ?? "").replace(
