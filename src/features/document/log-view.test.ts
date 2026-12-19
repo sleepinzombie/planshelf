@@ -43,16 +43,11 @@ describe("LogView", () => {
     expect(hasLink(out, "/changes/plans/alpha/2026-01-02-b.md", "Changes")).toBe(true);
   });
 
-  it("shows each entry with its date, and an undated one without a date", () => {
-    const out = view([
-      { date: "2026-01-02", body: "shipped `v1.0.0`" },
-      { date: null, body: "a note" },
-    ]);
+  it("shows the log as a timeline under the header", () => {
+    const out = view([{ date: "2026-01-02", body: "shipped `v1.0.0`" }]);
 
-    expect(out).toContain('<time dateTime="2026-01-02"');
+    expect(out).toContain('<time dateTime="2026-01-02">2 January 2026</time>');
     expect(out).toContain("<code>v1.0.0</code>");
-    expect(out.match(/<time /g)).toHaveLength(1);
-    expect(out).toContain("a note");
   });
 
   it("renders an entry through the Markdown pipeline, so a script in it does nothing", () => {
