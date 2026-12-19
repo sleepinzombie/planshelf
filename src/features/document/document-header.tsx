@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 
 import { entryLabel, type Entry } from "@/lib/catalog/entries";
 import { hasKnownStatus } from "@/lib/catalog/statuses";
-import { changesHref } from "@/lib/navigation/hrefs";
+import { changesHref, logHref, viewHref } from "@/lib/navigation/hrefs";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 import { TITLE_ID } from "./back-to-top";
@@ -25,6 +25,8 @@ import { FrontMatterCard, hasDetails } from "./front-matter-card";
  * @param props.titles - The title of every entry, by path.
  * @param props.githubUrl - Where the file is on GitHub.
  * @param props.historyHref - Where the file's history is, if it has a page.
+ * @param props.log - Whether the document has a log to show: `available` adds a Log tab that leads to
+ * it, and `current` is for the log page itself, where Log is the current tab.
  * @param props.readingCurrent - Whether the page shows the current version, which is what the Read
  * tab stands for. An earlier version has a note above it and no such tab.
  * @returns The header.
@@ -38,6 +40,7 @@ export const DocumentHeader = ({
   titles,
   githubUrl,
   historyHref,
+  log,
   readingCurrent,
 }: {
   title: string;
@@ -46,6 +49,7 @@ export const DocumentHeader = ({
   titles: ReadonlyMap<string, string>;
   githubUrl: string;
   historyHref?: string;
+  log?: "available" | "current";
   readingCurrent: boolean;
 }): ReactElement => (
   <header className="flex flex-col gap-4">
@@ -78,6 +82,9 @@ export const DocumentHeader = ({
 
     <DocumentTabs
       githubUrl={githubUrl}
+      readHref={log === "current" ? viewHref(path) : undefined}
+      logHref={log ? logHref(path) : undefined}
+      logCurrent={log === "current"}
       historyHref={historyHref}
       changesHref={historyHref ? changesHref(path) : undefined}
       readingCurrent={readingCurrent}

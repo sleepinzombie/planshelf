@@ -8,6 +8,7 @@ import type { DiffRow } from "@/features/history/diff";
 import type { Catalog } from "@/lib/catalog/catalog";
 import { readEntry, type Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";
+import type { LogEntry } from "@/lib/markdown/log";
 
 /**
  * Builds a plan or doc from a path and its front matter.
@@ -185,6 +186,30 @@ After 24 hours the event is marked failed and the customer is emailed once.
 - Whether a customer can replay a failed event from the dashboard.
 - Whether the retry budget should differ for the pro plan.
 `;
+
+/** The entries of the sample document's log, in file order. */
+export const logEntries: readonly LogEntry[] = [
+  {
+    date: "2026-02-03",
+    body: "created from a planning chat; the backoff schedule and the give-up point were agreed.",
+  },
+  {
+    date: "2026-02-05",
+    body: "first attempt recorded for every delivery, with its outcome shown to support in the dashboard.",
+  },
+  {
+    date: "2026-02-09",
+    body: "decided that a paused customer's events are kept for seven days (decision 4).",
+  },
+  {
+    date: "2026-02-12",
+    body: "the retry worker is merged and `v1.1.0` of the delivery service is released with it.",
+  },
+  {
+    date: null,
+    body: "a note from before the log kept dates: the pro plan may get a longer budget.",
+  },
+];
 
 /** The commits that changed the sample document, newest first. */
 export const commits: readonly HistoryCommit[] = [
