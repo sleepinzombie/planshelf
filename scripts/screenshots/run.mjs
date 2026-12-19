@@ -54,7 +54,7 @@ const SCALE = 2;
 
 /** @type {Shot[]} */
 const SHOTS = [
-  { name: "dashboard", width: 1440, height: 900 },
+  { name: "dashboard", width: 1440, height: 1500 },
   { name: "reader", width: 1440, height: 900 },
   { name: "reader-log", width: 1440, height: 1500 },
   { name: "log", width: 1440, height: 900 },

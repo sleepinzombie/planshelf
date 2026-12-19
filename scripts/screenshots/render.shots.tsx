@@ -68,6 +68,7 @@ import { summarise } from "@/lib/catalog/summary";
 import { NO_REPO } from "@/lib/markdown/context";
 
 import {
+  activity,
   catalog,
   commits,
   diffRows,
@@ -151,7 +152,7 @@ describe("README screenshots", () => {
   it("renders every page, in light and dark", () => {
     const assets = builtAssets();
     const pages: Record<string, string> = {
-      dashboard: framed(createElement(Dashboard, { catalog }), { path: "/" }),
+      dashboard: framed(createElement(Dashboard, { catalog, activity }), { path: "/" }),
       reader: framed(
         createElement(DocumentView, {
           title: "Retry policy for webhooks",

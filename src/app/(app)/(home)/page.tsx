@@ -4,6 +4,7 @@
  */
 
 import { Dashboard } from "@/features/dashboard/dashboard";
+import { loadActivity } from "@/features/dashboard/load-activity";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { loadRepository } from "@/lib/catalog/load";
 
@@ -13,10 +14,14 @@ import { loadRepository } from "@/lib/catalog/load";
  */
 const Home = async () => {
   const result = await loadRepository();
-  return result.status === "ok" ? (
-    <Dashboard catalog={result.catalog} />
-  ) : (
-    <RepositoryError kind={result.kind} />
+  if (result.status === "error") {
+    return <RepositoryError kind={result.kind} />;
+  }
+  return (
+    <Dashboard
+      catalog={result.catalog}
+      activity={await loadActivity(result.catalog, result.snapshot)}
+    />
   );
 };
 

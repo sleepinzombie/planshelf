@@ -11,7 +11,9 @@ import { attentionItems } from "./attention";
 import { summarise } from "@/lib/catalog/summary";
 import type { Catalog } from "@/lib/catalog/catalog";
 
+import { ActivityFeed } from "./activity-feed";
 import { AttentionPanel } from "./attention-panel";
+import type { ActivityEntry } from "./load-activity";
 import { ProjectCard } from "./project-card";
 import { StatCard } from "./stat-card";
 
@@ -19,11 +21,18 @@ import { StatCard } from "./stat-card";
  * Renders the dashboard for a catalog.
  * @param props - The component's props.
  * @param props.catalog - What was read from the repository.
+ * @param props.activity - The newest log entries across all plans and docs, newest first.
  * @returns The dashboard.
  * @example
- * <Dashboard catalog={result.catalog} />
+ * <Dashboard catalog={result.catalog} activity={activity} />
  */
-export const Dashboard = ({ catalog }: { catalog: Catalog }): ReactElement => {
+export const Dashboard = ({
+  catalog,
+  activity,
+}: {
+  catalog: Catalog;
+  activity: readonly ActivityEntry[];
+}): ReactElement => {
   const projects = summarise(catalog.entries);
   const attention = attentionItems(catalog);
   const totals = catalog.entries.length;
@@ -88,6 +97,8 @@ export const Dashboard = ({ catalog }: { catalog: Catalog }): ReactElement => {
 
             <AttentionPanel items={attention} />
           </div>
+
+          <ActivityFeed activity={activity} />
         </>
       )}
     </div>
