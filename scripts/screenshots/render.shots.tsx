@@ -59,6 +59,7 @@ import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { DocumentView } from "@/features/document/document-view";
+import { LogView } from "@/features/document/log-view";
 import { EntryList } from "@/features/entries/entry-list";
 import { parseFilters } from "@/features/entries/filters";
 import { DiffView } from "@/features/history/diff-view/diff-view";
@@ -66,7 +67,7 @@ import { HistoryList } from "@/features/history/history-list";
 import { summarise } from "@/lib/catalog/summary";
 import { NO_REPO } from "@/lib/markdown/context";
 
-import { catalog, commits, diffRows, documentText, entries, titles } from "./fixtures";
+import { catalog, commits, diffRows, documentText, entries, logEntries, titles } from "./fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -154,6 +155,19 @@ describe("README screenshots", () => {
           historyHref: `/history/${DOCUMENT}`,
         }),
         { path: `/view/${DOCUMENT}` },
+      ),
+      log: framed(
+        createElement(LogView, {
+          title: "Retry policy for webhooks",
+          entry: entries[0] ?? null,
+          path: DOCUMENT,
+          titles,
+          githubUrl: "https://github.com/example/plans/blob/main/example.md",
+          context: NO_REPO,
+          historyHref: `/history/${DOCUMENT}`,
+          entries: logEntries,
+        }),
+        { path: `/log/${DOCUMENT}` },
       ),
       compare: framed(
         createElement(DiffView, {
