@@ -14,6 +14,7 @@ import {
   githubFileUrl,
   historyHref,
   listHref,
+  logHref,
   versionHref,
   viewHref,
 } from "./hrefs";
@@ -48,6 +49,7 @@ describe("history addresses", () => {
     expect(compareHref("README.md", OLD, NEW)).toBe(`/compare/README.md?from=${OLD}&to=${NEW}`);
     expect(changesHref("plans/a b/c#d.md")).toBe("/changes/plans/a%20b/c%23d.md");
     expect(changesHref("README.md", OLD)).toBe(`/changes/README.md?since=${OLD}`);
+    expect(logHref("plans/a b/c#d.md")).toBe("/log/plans/a%20b/c%23d.md");
   });
 
   it("make addresses that parseHistoryPath reads back as the same path", () => {

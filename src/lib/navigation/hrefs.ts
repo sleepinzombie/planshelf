@@ -127,3 +127,13 @@ export const compareAction = (path: string): string =>
  */
 export const changesHref = (path: string, since?: string): string =>
   `/changes/${path.split("/").map(encodeURIComponent).join("/")}${since ? `?since=${since}` : ""}`;
+
+/**
+ * Builds the address of the page that shows a document's log as a timeline.
+ * @param path - A file's path from the repository root.
+ * @returns The address.
+ * @example
+ * logHref("plans/example/a.md"); // "/log/plans/example/a.md"
+ */
+export const logHref = (path: string): string =>
+  `/log/${path.split("/").map(encodeURIComponent).join("/")}`;

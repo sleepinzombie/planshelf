@@ -11,6 +11,7 @@ import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
 
 import { BackToTop } from "./back-to-top";
+import { datedLogOf } from "./dated-log";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
 import { SummarisePanel } from "./summarise/summarise-panel";
@@ -67,6 +68,7 @@ export const DocumentView = ({
         titles={titles}
         githubUrl={githubUrl}
         historyHref={historyHref}
+        log={banner === undefined && entry && datedLogOf(text) ? "available" : undefined}
         readingCurrent={banner === undefined}
       />
       <DocumentDigest digest={digest} summary={entry?.summary} />

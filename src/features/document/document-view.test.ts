@@ -119,6 +119,16 @@ describe("DocumentView", () => {
     expect(view()).not.toContain(">Changes<");
   });
 
+  it("has a Log tab only for a current document that has a dated log", () => {
+    const logged = `${text}\n## Log\n\n- 2026-01-02: created\n`;
+
+    expect(hasLink(view({ text: logged }), "/log/plans/alpha/2026-01-02-b.md", "Log")).toBe(true);
+    expect(view()).not.toContain('href="/log/');
+    expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).not.toContain('href="/log/');
+    expect(view({ text: logged, banner: "BANNER" })).not.toContain('href="/log/');
+    expect(view({ text: logged, entry: null })).not.toContain('href="/log/');
+  });
+
   it("marks the element that holds the rendered document, so the browser can read it to summarise", () => {
     const out = view();
 
