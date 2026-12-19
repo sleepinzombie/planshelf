@@ -9,10 +9,15 @@ import type { ReactElement, ReactNode } from "react";
 import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
+import { datedLogOf } from "@/lib/markdown/dated-log";
+import { rowsOf } from "@/lib/markdown/reference-rows";
+import { logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
+import { LatestLog } from "./latest-log";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
+import { ReferencedLinks } from "./referenced-links";
 import { SummarisePanel } from "./summarise/summarise-panel";
 import { TableOfContents } from "./table-of-contents";
 
@@ -55,7 +60,13 @@ export const DocumentView = ({
   historyHref?: string;
   banner?: ReactNode;
 }): ReactElement => {
-  const { content, headings, digest } = renderMarkdown(text, context);
+  // The current version of a plan or doc shows its latest entries and a link in place of the log.
+  const log = banner === undefined && entry ? datedLogOf(text) : null;
+  const { content, headings, digest, references } = renderMarkdown(
+    text,
+    context,
+    log ? <LatestLog entries={log} href={logHref(path)} context={context} /> : undefined,
+  );
   return (
     <article className="flex flex-col gap-8">
       <BackToTop />
@@ -67,9 +78,11 @@ export const DocumentView = ({
         titles={titles}
         githubUrl={githubUrl}
         historyHref={historyHref}
+        log={log ? "available" : undefined}
         readingCurrent={banner === undefined}
       />
       <DocumentDigest digest={digest} summary={entry?.summary} />
+      <ReferencedLinks rows={rowsOf(references, log, context.repos)} />
       <SummarisePanel />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0" data-document-body>

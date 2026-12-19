@@ -11,12 +11,11 @@
 import "server-only";
 
 import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors";
-import type { RepoContext } from "@/lib/markdown/context";
+import { repoContextOf, type RepoContext } from "@/lib/markdown/context";
 
 import type { Entry } from "@/lib/catalog/entries";
 import { loadRepository } from "@/lib/catalog/load";
 import { README_PATH } from "@/lib/catalog/entries";
-import { githubFileUrl } from "@/lib/navigation/hrefs";
 
 /** What loading a document came to. */
 export type DocumentResult =
@@ -89,17 +88,12 @@ export const loadDocument = async (path: string): Promise<DocumentResult> => {
 export const repoContextFor = (
   document: Extract<DocumentResult, { status: "ok" }>,
   repo: { owner: string; name: string },
-): RepoContext => {
-  /**
-   * Where a file is on GitHub, at the commit the document was read from.
-   * @param path - The file's path from the repository root.
-   * @returns The address.
-   */
-  const githubUrl = (path: string): string => githubFileUrl(repo, document.sha, path);
-  return {
-    documentPath: document.path,
+): RepoContext =>
+  repoContextOf({
+    path: document.path,
     files: document.files,
     entries: new Set(document.titles.keys()),
-    githubUrl,
-  };
-};
+    repos: document.entry?.repos ?? [],
+    sha: document.sha,
+    repo,
+  });

@@ -119,6 +119,53 @@ describe("DocumentView", () => {
     expect(view()).not.toContain(">Changes<");
   });
 
+  it("has a Log tab only for a current document that has a dated log", () => {
+    const logged = `${text}\n## Log\n\n- 2026-01-02: created\n`;
+
+    expect(hasLink(view({ text: logged }), "/log/plans/alpha/2026-01-02-b.md", "Log")).toBe(true);
+    expect(view()).not.toContain('href="/log/');
+    expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).not.toContain('href="/log/');
+    expect(view({ text: logged, banner: "BANNER" })).not.toContain('href="/log/');
+    expect(view({ text: logged, entry: null })).not.toContain('href="/log/');
+  });
+
+  describe("the log", () => {
+    const days = Array.from(
+      { length: 7 },
+      (_, index) => `- 2026-01-0${index + 1}: entry ${index + 1}`,
+    );
+    const logged = `${text}\n## Log\n\n${days.join("\n")}\n\n## After\n\nText after.\n`;
+
+    it("shows the latest five entries and a link to the whole log in place of the list", () => {
+      const out = view({ text: logged });
+
+      for (const shown of ["entry 7", "entry 6", "entry 5", "entry 4", "entry 3"]) {
+        expect(out).toContain(shown);
+      }
+      expect(out).not.toContain("entry 2");
+      expect(out).not.toContain("entry 1<");
+      expect(out).toContain("View the full log (7 entries)");
+      expect(out).toMatch(/href="\/log\/plans\/alpha\/2026-01-02-b.md"[^>]*>View the full log/);
+      expect(out).not.toContain("<ul><li>2026");
+    });
+
+    it("keeps the Log heading in the document and in the contents, and the text after it", () => {
+      const out = view({ text: logged });
+
+      expect(out).toContain(">Log</h2>");
+      expect(out).toContain('href="#user-content-log"');
+      expect(out).toContain("Text after.");
+    });
+
+    it("shows the list as it is written on an earlier version and when the log has no date", () => {
+      expect(view({ text: logged, banner: "BANNER" })).toContain("entry 1");
+      expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).toContain("only a note");
+      expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).not.toContain(
+        "View the full log",
+      );
+    });
+  });
+
   it("marks the element that holds the rendered document, so the browser can read it to summarise", () => {
     const out = view();
 
@@ -171,6 +218,7 @@ describe("DocumentView", () => {
       documentPath: "plans/alpha/2026-01-02-b.md",
       files: new Set(["plans/alpha/2026-01-01-a.md", "plans/alpha/pic.png", "templates/plan.md"]),
       entries: new Set(["plans/alpha/2026-01-01-a.md"]),
+      repos: [],
       githubUrl: repoGithubUrl,
     };
     const out = view({
@@ -193,6 +241,34 @@ describe("DocumentView", () => {
     });
 
     expect(out).not.toMatch(/<script|onerror/i);
+  });
+
+  describe("the list of pull requests and issues it mentions", () => {
+    const context = { ...NO_REPO, repos: ["example-owner/example-repo"] };
+    const withLog =
+      "# Plan B\n\nSee #1 and other-owner/other#9.\n\n## Log\n\n- 2026-02-03: opened #7\n- 2026-02-12: #7 is merged, see #1\n";
+
+    it("lists what the body and the log mention, with counts, dates and a merged marker", () => {
+      const out = view({ context, text: withLog });
+
+      expect(out).toContain("Pull requests and issues mentioned (3)");
+      expect(out).toContain("example-owner/example-repo#7");
+      expect(out).toContain("other-owner/other#9");
+      expect(out).toContain("2 mentions");
+      expect(out).toContain("3 February 2026 to 12 February 2026");
+      expect(out).toContain(">Merged</span>");
+    });
+
+    it("keeps a reference that only the log names, although the log is replaced by a card", () => {
+      const out = view({ context, text: "# Plan B\n\n## Log\n\n- 2026-02-03: opened #7\n" });
+
+      expect(out).toContain("Pull requests and issues mentioned (1)");
+      expect(out).toContain("example-owner/example-repo#7");
+    });
+
+    it("is not drawn for a document with no reference", () => {
+      expect(view({ context })).not.toContain("mentioned");
+    });
   });
 });
 

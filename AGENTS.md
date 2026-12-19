@@ -141,7 +141,9 @@ project owner's account.
   create one first if none fits. See "Tracking work" below for the statuses.
 - Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
   `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
-  assistant attribution or co-author trailers.
+  assistant attribution or co-author trailers. The author is the identity in the repository's git config
+  (`user.email`), the owner's personal address. Never change it to a `noreply` address, and never copy the
+  author from older commits.
 - One pull request finishes one issue and says so with `Closes #N`; the `linked-issue` CI job fails without it.
   Fill in `.github/pull_request_template.md`.
 - GitHub also closes an issue when a closing keyword (`close`, `fix`, `resolve` and their forms) followed by its
@@ -156,6 +158,14 @@ project owner's account.
   each step that can stand on its own. Each commit passes the five checks by itself. The squash merge into `main`
   lists the branch's commits in its body, so the split stays visible there.
 - Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
+- A pull request that changes anything a person can see shows it. Build, then run
+  `bun run screenshots <view...> --out <folder outside the repository>` for each changed view, which saves light and
+  dark PNGs. Add a view, or made-up fixtures for a new state, to `scripts/screenshots/` when none fits. Attach the
+  images in the `## Screenshots` section with `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or
+  later). Never commit them. Never take them from a running app with a session, because that shows the real
+  repository and `leak-check` cannot read images. A change with nothing visible writes "N/A" there. Only the
+  README's own images in `docs/images/screenshots/` are committed, and only by remaking them with
+  `bun run screenshots`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
@@ -206,3 +216,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

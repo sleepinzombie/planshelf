@@ -23,6 +23,7 @@ import { NO_REPO, type RepoContext } from "./context";
 import { rehypeImageDefaults } from "./images";
 import { rehypeExternalLinks } from "./links";
 import { rehypeMermaid } from "./mermaid-blocks";
+import { rehypeReferenceLinks } from "./reference-links";
 import { rehypeRepoImages } from "./repo-images";
 import { rehypeRepoLinks } from "./repo-links";
 import { markdownSchema } from "./schema";
@@ -46,6 +47,7 @@ const createProcessor = (context: RepoContext) =>
     .use(rehypeMermaid)
     .use(rehypeCodeHighlight)
     .use(rehypeRepoLinks, context)
+    .use(rehypeReferenceLinks, context)
     .use(rehypeRepoImages, context)
     .use(rehypeExternalLinks)
     .use(rehypeImageDefaults);

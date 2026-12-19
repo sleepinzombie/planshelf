@@ -132,6 +132,18 @@ repository Planshelf reads is renamed or moved, update all four values.
   script in an SVG that is opened on its own does not run. Static shields.io badges are drawn by the app from the
   text and colour in their addresses, with the colour taken from a fixed palette because an inline style would be
   blocked, and every other remote image is replaced by its alt text, so nothing is requested from another site.
+- Pull request and issue numbers in a document are linked to GitHub after sanitising, from the text alone, with no
+  request to GitHub. `owner/name#12` always links. A bare `#12` links only when the document's front matter lists
+  exactly one repository, and means that one. A number is one to seven digits and does not start with zero, and
+  `C#1`, `page#2` and `/#3` are not references. Text in code, code blocks, diagrams and existing links is left alone.
+  The address is `https://github.com/<owner>/<name>/issues/<number>`, built from digits and a repository that matches
+  `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
+  carries a `data-reference` attribute with the reference it stands for.
+- The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
+  It is read from the links described above, the log's included, so what is listed is exactly what is linked, and it
+  needs no request to GitHub. Each row shows the link, how many places mention it, the first and last date of the log
+  entries that name it, and a Merged marker when a log entry tagged Merged names that reference and no other. It says
+  nothing about a title or whether a pull request is still open. A document with no reference has no list.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
   text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the
@@ -191,6 +203,12 @@ repository Planshelf reads is renamed or moved, update all four values.
   heading text, a section whose body is the same under a new heading is called renamed, and each changed section is
   compared line by line with the same limits as above, so one that is too large is listed without its lines. Titles and
   lines are shown as text, never as markup.
+- The log page (`/log/<path>`) shows the entries of a plan's or doc's `Log` section, the top-level bullets under a
+  heading called Log that end at the next heading of the same or a higher level, ignoring headings inside code
+  fences. It loads the document like the Read page does and reads nothing else. A bullet that starts with a real
+  `YYYY-MM-DD:` date is dated and any other is an undated entry. The Log tab and the page exist only when at least
+  one entry is dated, and the page is a 404 otherwise. The README and earlier versions have no Log tab. Each entry's
+  text goes through the same sanitising Markdown pipeline as the document.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
@@ -204,7 +222,8 @@ repository Planshelf reads is renamed or moved, update all four values.
   `/_next/static` and `/_next/image`, which stay cacheable.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
-  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does.
+  allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
+  from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
 - `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
   and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.

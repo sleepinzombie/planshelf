@@ -167,6 +167,14 @@ export const ROUTES = [
     body: "text",
     csp: true,
   },
+  {
+    name: "log page",
+    path: "/log/plans/example/2026-01-01-example.md",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Flog%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
   { name: "palette search", path: "/api/search?q=example", status: 401, body: "text", csp: true },
   {

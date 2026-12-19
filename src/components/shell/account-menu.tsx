@@ -5,8 +5,9 @@
  * click outside and gives focus back to the button. The scheme choices and Sign out are plain form
  * posts, so they work without a script.
  *
- * GitHub's avatars cannot be shown, because the Content Security Policy only allows images from
- * the app's own origin, so the account is shown as the first letter of the login.
+ * The account shows the user's GitHub profile picture, which the Content Security Policy allows
+ * from GitHub's avatar host. The first letter of the login sits underneath it, so it shows when
+ * there is no picture or the picture fails to load.
  */
 
 "use client";
@@ -14,7 +15,7 @@
 import { Check, ChevronsUpDown, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useId, useRef, type ReactElement } from "react";
+import { useId, useRef, useState, type ReactElement } from "react";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { WIDE } from "./screen";
@@ -45,16 +46,19 @@ const ITEM =
  * Renders the account button and its menu.
  * @param props - The component's props.
  * @param props.login - The signed-in user's GitHub login.
+ * @param props.avatarUrl - The address of the user's profile picture, when there is one.
  * @param props.theme - The colour scheme the server read, used when no provider is above.
  * @returns The button and the menu.
  * @example
- * <AccountMenu login="example-user" theme="dark" />
+ * <AccountMenu login="example-user" avatarUrl="https://avatars.githubusercontent.com/u/1" theme="dark" />
  */
 export const AccountMenu = ({
   login,
+  avatarUrl,
   theme,
 }: {
   login: string;
+  avatarUrl?: string;
   theme: ForcedTheme | undefined;
 }): ReactElement => {
   const id = useId();
@@ -68,6 +72,7 @@ export const AccountMenu = ({
   const live = useTheme();
   const current: ThemeChoice = (live ? live.theme : theme) ?? "system";
   const initial = [...login][0] ?? "?";
+  const [failed, setFailed] = useState(false);
 
   /**
    * Places the menu against the window, above the button, or beside it when the sidebar is a rail,
@@ -102,9 +107,20 @@ export const AccountMenu = ({
         >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:size-10"
+            className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:size-10"
           >
             {initial}
+            {avatarUrl && !failed && (
+              // The picture comes straight from GitHub's avatar host, so the image optimiser has nothing to add.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={avatarUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setFailed(true)}
+                className="absolute inset-0 size-full object-cover"
+              />
+            )}
           </span>
           <span className="min-w-0 flex-1 truncate font-medium lg:group-data-[collapsed=true]/side:sr-only">
             {login}

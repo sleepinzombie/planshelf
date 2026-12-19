@@ -31,7 +31,14 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
     <ThemeProvider initial={theme}>
       <AppFrame
         collapsed={collapsed}
-        sidebar={<Sidebar login={user.login} theme={theme} toggle={<SidebarToggle />} />}
+        sidebar={
+          <Sidebar
+            login={user.login}
+            avatarUrl={user.avatarUrl}
+            theme={theme}
+            toggle={<SidebarToggle />}
+          />
+        }
       >
         {children}
       </AppFrame>

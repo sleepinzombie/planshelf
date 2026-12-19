@@ -52,7 +52,7 @@ const Version = async ({ params, searchParams }: PageProps<"/version/[...path]">
         {
           status: "ok",
           path,
-          entry: result.entry,
+          entry: result.versionEntry,
           text: result.text,
           sha: result.commit.sha,
           titles: result.titles,
