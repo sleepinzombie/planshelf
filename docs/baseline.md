@@ -191,6 +191,12 @@ repository Planshelf reads is renamed or moved, update all four values.
   heading text, a section whose body is the same under a new heading is called renamed, and each changed section is
   compared line by line with the same limits as above, so one that is too large is listed without its lines. Titles and
   lines are shown as text, never as markup.
+- The log page (`/log/<path>`) shows the entries of a plan's or doc's `Log` section, the top-level bullets under a
+  heading called Log that end at the next heading of the same or a higher level, ignoring headings inside code
+  fences. It loads the document like the Read page does and reads nothing else. A bullet that starts with a real
+  `YYYY-MM-DD:` date is dated and any other is an undated entry. The Log tab and the page exist only when at least
+  one entry is dated, and the page is a 404 otherwise. The README and earlier versions have no Log tab. Each entry's
+  text goes through the same sanitising Markdown pipeline as the document.
 - Repository content is read through the GitHub API with the signed-in user's own token, and cached only in the
   memory of one server instance, keyed by blob SHA and bounded in size (text and image bytes each have a limit). Nothing is written to disk, to a data
   store or to Vercel's data cache, so a new server instance starts empty. Each request first asks GitHub whether
