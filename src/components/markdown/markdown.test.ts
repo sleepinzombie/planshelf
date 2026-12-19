@@ -30,6 +30,7 @@ const repo = (parts: { files?: string[]; entries?: string[] } = {}): RepoContext
   documentPath: "plans/p/doc.md",
   files: new Set([...(parts.files ?? []), ...(parts.entries ?? [])]),
   entries: new Set(parts.entries ?? []),
+  repos: [],
   githubUrl,
 });
 

@@ -38,5 +38,6 @@ export const context: RepoContext = {
     "plans/beta/2026-01-03-third.md",
     "docs/alpha/notes.md",
   ]),
+  repos: [],
   githubUrl,
 };
