@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { groupLog } from "./log-groups";
+import { groupLog, latestOf } from "./log-groups";
 
 describe("groupLog", () => {
   it("puts the newest day first and the later entry of a day first", () => {
@@ -51,5 +51,29 @@ describe("groupLog", () => {
 
   it("returns no groups for no entries", () => {
     expect(groupLog([])).toEqual([]);
+  });
+});
+
+describe("latestOf", () => {
+  it("picks the newest entries across days, with their dates", () => {
+    const latest = latestOf(
+      [
+        { date: "2026-01-01", body: "a" },
+        { date: "2026-01-02", body: "b" },
+        { date: "2026-01-02", body: "c" },
+        { date: null, body: "note" },
+      ],
+      3,
+    );
+
+    expect(latest.map((item) => [item.date, item.entry.body])).toEqual([
+      ["2026-01-02", "c"],
+      ["2026-01-02", "b"],
+      ["2026-01-01", "a"],
+    ]);
+  });
+
+  it("returns everything when there are fewer entries than asked for", () => {
+    expect(latestOf([{ date: null, body: "note" }], 5)).toHaveLength(1);
   });
 });

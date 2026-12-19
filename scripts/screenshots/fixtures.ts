@@ -219,6 +219,19 @@ export const logEntries: readonly LogEntry[] = [
   },
 ];
 
+/**
+ * The sample document with a log, put before the first section so a screenshot of the top of the
+ * page shows it.
+ */
+export const loggedDocumentText = documentText.replace(
+  "## Goal",
+  `## Log
+
+${logEntries.map((item) => `- ${item.date ? `${item.date}: ` : ""}${item.body}`).join("\n")}
+
+## Goal`,
+);
+
 /** The commits that changed the sample document, newest first. */
 export const commits: readonly HistoryCommit[] = [
   {

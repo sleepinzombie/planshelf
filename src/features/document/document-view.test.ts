@@ -129,6 +129,43 @@ describe("DocumentView", () => {
     expect(view({ text: logged, entry: null })).not.toContain('href="/log/');
   });
 
+  describe("the log", () => {
+    const days = Array.from(
+      { length: 7 },
+      (_, index) => `- 2026-01-0${index + 1}: entry ${index + 1}`,
+    );
+    const logged = `${text}\n## Log\n\n${days.join("\n")}\n\n## After\n\nText after.\n`;
+
+    it("shows the latest five entries and a link to the whole log in place of the list", () => {
+      const out = view({ text: logged });
+
+      for (const shown of ["entry 7", "entry 6", "entry 5", "entry 4", "entry 3"]) {
+        expect(out).toContain(shown);
+      }
+      expect(out).not.toContain("entry 2");
+      expect(out).not.toContain("entry 1<");
+      expect(out).toContain("View the full log (7 entries)");
+      expect(out).toMatch(/href="\/log\/plans\/alpha\/2026-01-02-b.md"[^>]*>View the full log/);
+      expect(out).not.toContain("<ul><li>2026");
+    });
+
+    it("keeps the Log heading in the document and in the contents, and the text after it", () => {
+      const out = view({ text: logged });
+
+      expect(out).toContain(">Log</h2>");
+      expect(out).toContain('href="#user-content-log"');
+      expect(out).toContain("Text after.");
+    });
+
+    it("shows the list as it is written on an earlier version and when the log has no date", () => {
+      expect(view({ text: logged, banner: "BANNER" })).toContain("entry 1");
+      expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).toContain("only a note");
+      expect(view({ text: `${text}\n## Log\n\n- only a note\n` })).not.toContain(
+        "View the full log",
+      );
+    });
+  });
+
   it("marks the element that holds the rendered document, so the browser can read it to summarise", () => {
     const out = view();
 

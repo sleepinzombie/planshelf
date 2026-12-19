@@ -30,13 +30,16 @@ const TAG_LABELS: Readonly<Record<LogTag, string>> = {
  */
 export const LogTagBadges = ({ tags }: { tags: LogEntryTags }): ReactElement | null =>
   tags.tags.length === 0 ? null : (
-    <ul className="flex flex-wrap gap-1.5" aria-label="What this entry records">
+    <div role="group" className="flex flex-wrap gap-1.5" aria-label="What this entry records">
       {tags.tags.map((tag) => (
-        <li key={tag} className={`rounded-full px-2 py-0.5 text-xs font-medium ${TAG_STYLES[tag]}`}>
+        <span
+          key={tag}
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${TAG_STYLES[tag]}`}
+        >
           {tag === "release" && tags.version
             ? `${TAG_LABELS[tag]} ${tags.version}`
             : TAG_LABELS[tag]}
-        </li>
+        </span>
       ))}
-    </ul>
+    </div>
   );

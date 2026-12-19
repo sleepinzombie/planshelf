@@ -20,6 +20,7 @@ import type { RepoContext } from "@/lib/markdown/context";
 import "./highlight.css";
 import "./markdown.css";
 import { digestOf, type Digest } from "@/lib/markdown/digest";
+import { LOG_SLOT_TAG, replaceLogLists } from "@/lib/markdown/log-section";
 import { MERMAID_TAG } from "@/lib/markdown/mermaid-blocks";
 import { markdownToHast } from "@/lib/markdown/processor";
 import { headingsOf, type Heading } from "@/lib/markdown/toc";
@@ -45,11 +46,15 @@ const NO_DIGEST: RenderedDigest = { done: 0, open: 0, sections: [], summary: nul
 /**
  * Turns a sanitised tree into React elements.
  * @param tree - The tree made by the Markdown pipeline.
+ * @param slots - What to put in the elements the app has added to the tree, by tag name.
  * @returns The elements.
  * @example
  * const elements = treeToElements(markdownToHast(body, context));
  */
-export const treeToElements = (tree: Root): ReactNode =>
+export const treeToElements = (
+  tree: Root,
+  slots: Readonly<Record<string, () => ReactNode>> = {},
+): ReactNode =>
   toJsxRuntime(tree, {
     Fragment,
     jsx,
@@ -59,7 +64,7 @@ export const treeToElements = (tree: Root): ReactNode =>
     tableCellAlignToStyle: false,
     // A diagram is the only element the app adds that is more than HTML. It is drawn in the
     // browser. A code block gets a header with its language and a button that copies it.
-    components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock },
+    components: { [MERMAID_TAG]: MermaidDiagram, pre: CodeBlock, ...slots },
   });
 
 /**
@@ -75,17 +80,25 @@ export const markdownBody = (children: ReactNode): ReactElement => (
  * Turns Markdown into React elements, and finds the headings and the digest in the same pass.
  * @param body - The Markdown text, without front matter.
  * @param context - The repository the document is in.
+ * @param log - What to show in place of the lists of the Log section, if anything.
  * @returns The elements and headings, or null when the text cannot be processed.
  */
 const convert = (
   body: string,
   context: RepoContext | undefined,
+  log: ReactNode,
 ): { elements: ReactNode; headings: Heading[]; digest: RenderedDigest } | null => {
   try {
     const tree = markdownToHast(body, context);
+    const swapped = log !== undefined && log !== null && replaceLogLists(tree);
+    /**
+     * Stands in for the log's lists.
+     * @returns What the page asked to show there.
+     */
+    const logSlot = (): ReactNode => log;
     const { summary, ...progress } = digestOf(tree);
     return {
-      elements: treeToElements(tree),
+      elements: treeToElements(tree, swapped ? { [LOG_SLOT_TAG]: logSlot } : {}),
       headings: headingsOf(tree),
       digest: { ...progress, summary: summary && markdownBody(treeToElements(summary)) },
     };
@@ -102,13 +115,19 @@ const convert = (
  * @param source - The whole file, front matter included.
  * @param context - The repository the document is in. Without one, no relative link or image
  * points anywhere.
+ * @param log - What to show in place of the lists of the Log section, such as its latest entries.
+ * The section's heading stays. Left out, the document is shown as it is written.
  * @returns The rendered file, its headings and its digest.
  * @example
  * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
  */
-export const renderMarkdown = (source: string, context?: RepoContext): RenderedMarkdown => {
+export const renderMarkdown = (
+  source: string,
+  context?: RepoContext,
+  log?: ReactNode,
+): RenderedMarkdown => {
   const body = stripFrontMatter(source);
-  const converted = convert(body, context);
+  const converted = convert(body, context, log);
   return {
     headings: converted?.headings ?? [],
     digest: converted?.digest ?? NO_DIGEST,

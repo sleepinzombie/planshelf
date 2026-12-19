@@ -9,9 +9,11 @@ import type { ReactElement, ReactNode } from "react";
 import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
+import { logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
 import { datedLogOf } from "./dated-log";
+import { LatestLog } from "./latest-log";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
 import { SummarisePanel } from "./summarise/summarise-panel";
@@ -56,7 +58,13 @@ export const DocumentView = ({
   historyHref?: string;
   banner?: ReactNode;
 }): ReactElement => {
-  const { content, headings, digest } = renderMarkdown(text, context);
+  // The current version of a plan or doc shows its latest entries and a link in place of the log.
+  const log = banner === undefined && entry ? datedLogOf(text) : null;
+  const { content, headings, digest } = renderMarkdown(
+    text,
+    context,
+    log ? <LatestLog entries={log} href={logHref(path)} context={context} /> : undefined,
+  );
   return (
     <article className="flex flex-col gap-8">
       <BackToTop />
@@ -68,7 +76,7 @@ export const DocumentView = ({
         titles={titles}
         githubUrl={githubUrl}
         historyHref={historyHref}
-        log={banner === undefined && entry && datedLogOf(text) ? "available" : undefined}
+        log={log ? "available" : undefined}
         readingCurrent={banner === undefined}
       />
       <DocumentDigest digest={digest} summary={entry?.summary} />

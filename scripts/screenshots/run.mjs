@@ -56,6 +56,7 @@ const SCALE = 2;
 const SHOTS = [
   { name: "dashboard", width: 1440, height: 900 },
   { name: "reader", width: 1440, height: 900 },
+  { name: "reader-log", width: 1440, height: 1500 },
   { name: "log", width: 1440, height: 900 },
   { name: "palette", width: 1440, height: 900, wait: 4000 },
   { name: "compare", width: 1440, height: 760 },

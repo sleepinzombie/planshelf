@@ -67,7 +67,16 @@ import { HistoryList } from "@/features/history/history-list";
 import { summarise } from "@/lib/catalog/summary";
 import { NO_REPO } from "@/lib/markdown/context";
 
-import { catalog, commits, diffRows, documentText, entries, logEntries, titles } from "./fixtures";
+import {
+  catalog,
+  commits,
+  diffRows,
+  documentText,
+  entries,
+  logEntries,
+  loggedDocumentText,
+  titles,
+} from "./fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -149,6 +158,19 @@ describe("README screenshots", () => {
           entry: entries[0] ?? null,
           path: DOCUMENT,
           text: documentText,
+          titles,
+          githubUrl: "https://github.com/example/plans/blob/main/example.md",
+          context: NO_REPO,
+          historyHref: `/history/${DOCUMENT}`,
+        }),
+        { path: `/view/${DOCUMENT}` },
+      ),
+      "reader-log": framed(
+        createElement(DocumentView, {
+          title: "Retry policy for webhooks",
+          entry: entries[0] ?? null,
+          path: DOCUMENT,
+          text: loggedDocumentText,
           titles,
           githubUrl: "https://github.com/example/plans/blob/main/example.md",
           context: NO_REPO,
