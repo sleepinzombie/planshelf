@@ -7,10 +7,12 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { Catalog } from "@/lib/catalog/catalog";
+import { NO_REPO } from "@/lib/markdown/context";
 import { twoProjectEntries as entries } from "@/test/entries";
 import { escapeRegExp, hasLink, html } from "@/test/render";
 
 import { Dashboard } from "./dashboard";
+import type { ActivityEntry } from "./load-activity";
 
 const catalog: Catalog = {
   sha: "0123456789abcdef0123456789abcdef01234567",
@@ -40,7 +42,7 @@ const hasPill = (out: string, href: string, status: string, count: number): bool
   ).test(out);
 
 describe("Dashboard", () => {
-  const out = html(createElement(Dashboard, { catalog }));
+  const out = html(createElement(Dashboard, { catalog, activity: [] }));
 
   it("says how much was read, and at which commit", () => {
     expect(out).toContain("5 entries in 2 projects");
@@ -82,14 +84,57 @@ describe("Dashboard", () => {
     const quiet = html(
       createElement(Dashboard, {
         catalog: { ...catalog, entries: entries.slice(0, 1), drift: [] },
+        activity: [],
       }),
     );
     const empty = html(
-      createElement(Dashboard, { catalog: { ...catalog, entries: [], drift: [] } }),
+      createElement(Dashboard, { catalog: { ...catalog, entries: [], drift: [] }, activity: [] }),
     );
 
     expect(quiet).toContain("1 entry in 1 project");
     expect(quiet).toContain("Every entry has a known status, and INDEX.md agrees with the files.");
     expect(empty).toContain("No plans or docs were found in the repository.");
+  });
+});
+
+describe("Dashboard activity", () => {
+  const first = entries[0]!;
+  const activity: ActivityEntry[] = [
+    {
+      date: "2026-01-05",
+      body: "`v1.0.0` released and the pull request merged",
+      tags: { tags: ["release", "merged"], version: "v1.0.0" },
+      entry: first,
+      context: NO_REPO,
+    },
+    {
+      date: "2026-01-03",
+      body: "<script>alert(1)</script> plain note",
+      tags: { tags: [], version: null },
+      entry: first,
+      context: NO_REPO,
+    },
+  ];
+
+  it("lists the newest entries with their date, tags, text and the document they came from", () => {
+    const out = html(createElement(Dashboard, { catalog, activity }));
+
+    expect(out).toContain(">Recent activity<");
+    expect(out).toContain('<time dateTime="2026-01-05"');
+    expect(out).toContain("5 January 2026");
+    expect(out).toContain(">Release v1.0.0<");
+    expect(out).toContain("<code>v1.0.0</code>");
+    expect(hasLink(out, `/view/${first.path}`, first.title)).toBe(true);
+    expect(out.indexOf("5 January 2026")).toBeLessThan(out.indexOf("3 January 2026"));
+  });
+
+  it("renders entry text through the Markdown pipeline, so a script in it does nothing", () => {
+    expect(html(createElement(Dashboard, { catalog, activity }))).not.toContain("<script");
+  });
+
+  it("shows no feed when there is no activity", () => {
+    expect(html(createElement(Dashboard, { catalog, activity: [] }))).not.toContain(
+      "Recent activity",
+    );
   });
 });

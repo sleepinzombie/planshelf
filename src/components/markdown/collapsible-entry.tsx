@@ -10,8 +10,7 @@
 import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { useHydrated } from "@/hooks/use-hydrated";
-
-import { useOverflows } from "./use-overflows";
+import { useOverflows } from "@/hooks/use-overflows";
 
 /**
  * Renders an entry's text.

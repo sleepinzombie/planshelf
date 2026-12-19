@@ -9,7 +9,7 @@
 import { notFound } from "next/navigation";
 
 import { RepositoryError } from "@/components/ui/repository-error";
-import { datedLogOf } from "@/features/document/dated-log";
+import { datedLogOf } from "@/lib/markdown/dated-log";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { LogView } from "@/features/document/log-view";
 import { getRepoConfig } from "@/lib/github/config";

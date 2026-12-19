@@ -9,10 +9,10 @@ import type { ReactElement, ReactNode } from "react";
 import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
+import { datedLogOf } from "@/lib/markdown/dated-log";
 import { logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
-import { datedLogOf } from "./dated-log";
 import { LatestLog } from "./latest-log";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";

@@ -3,7 +3,7 @@
  */
 
 import { stripFrontMatter } from "@/lib/catalog/front-matter";
-import { logOf, type LogEntry } from "@/lib/markdown/log";
+import { logOf, type LogEntry } from "./log";
 
 /**
  * Reads the log of a file, but only when it has at least one dated entry, because a log of

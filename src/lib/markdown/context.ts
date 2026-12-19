@@ -4,6 +4,8 @@
  * entries the app can show, and where a file lives on GitHub.
  */
 
+import { githubFileUrl } from "@/lib/navigation/hrefs";
+
 /** The repository, as far as one document needs to know it. */
 export type RepoContext = {
   /** The path of the document being rendered, from the repository root. Relative paths start here. */
@@ -18,6 +20,37 @@ export type RepoContext = {
    * @returns The address.
    */
   githubUrl: (path: string) => string;
+};
+
+/**
+ * Builds the context for a document of a repository, from what was read of it. The address of a
+ * file on GitHub is at the commit that was read, so it shows what the page shows.
+ * @param input - What the context is made of.
+ * @param input.path - The document's path from the repository root.
+ * @param input.files - The path of every file in the repository.
+ * @param input.entries - The path of every plan and doc.
+ * @param input.sha - The commit that was read.
+ * @param input.repo - The repository's owner and name.
+ * @param input.repo.owner - The account that owns the repository.
+ * @param input.repo.name - The repository's name.
+ * @returns The context.
+ * @example
+ * const context = repoContextOf({ path, files, entries, sha, repo: getRepoConfig() });
+ */
+export const repoContextOf = (input: {
+  path: string;
+  files: ReadonlySet<string>;
+  entries: ReadonlySet<string>;
+  sha: string;
+  repo: { owner: string; name: string };
+}): RepoContext => {
+  /**
+   * Where a file is on GitHub, at the commit that was read.
+   * @param path - The file's path from the repository root.
+   * @returns The address.
+   */
+  const githubUrl = (path: string): string => githubFileUrl(input.repo, input.sha, path);
+  return { documentPath: input.path, files: input.files, entries: input.entries, githubUrl };
 };
 
 /**

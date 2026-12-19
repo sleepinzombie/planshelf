@@ -3,11 +3,14 @@
  * the projects, plans, docs, commits and text are invented, so the images can be published.
  */
 
+import { activityOf } from "@/features/dashboard/activity";
+import type { ActivityEntry } from "@/features/dashboard/load-activity";
 import type { PaletteResponse } from "@/components/shell/command-palette/palette";
 import type { DiffRow } from "@/features/history/diff";
 import type { Catalog } from "@/lib/catalog/catalog";
 import { readEntry, type Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";
+import { NO_REPO } from "@/lib/markdown/context";
 import type { LogEntry } from "@/lib/markdown/log";
 
 /**
@@ -231,6 +234,22 @@ ${logEntries.map((item) => `- ${item.date ? `${item.date}: ` : ""}${item.body}`)
 
 ## Goal`,
 );
+
+/** The recent activity the dashboard shows, from the sample documents' logs. */
+export const activity: readonly ActivityEntry[] = activityOf(
+  [
+    { entry: entries[0]!, text: loggedDocumentText },
+    {
+      entry: entries[1]!,
+      text: "## Log\n\n- 2026-02-14: decided to export one file per month, not one per account.\n- 2026-02-16: the export endpoint is merged, with the CSV columns agreed with finance.",
+    },
+    {
+      entry: entries[3]!,
+      text: "## Log\n\n- 2026-02-19: started from the metering spike; the counters will be kept per customer.",
+    },
+  ],
+  6,
+).map((item) => ({ ...item, context: NO_REPO }));
 
 /** The commits that changed the sample document, newest first. */
 export const commits: readonly HistoryCommit[] = [
