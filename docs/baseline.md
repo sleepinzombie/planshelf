@@ -74,9 +74,9 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Device flow | Off |
 | Setup URL | None |
 | Webhook | Inactive, with no events subscribed |
-| Permissions | Repository: Contents read-only and Metadata read-only. No organisation, account or enterprise permissions |
+| Permissions | Repository: Contents read-only, Issues read-only, Pull requests read-only and Metadata read-only. Issues and Pull requests are for the optional lookup of pull request and issue details, which still reads only with the signed-in user's token. No organisation, account or enterprise permissions |
 | Where it can be installed | Only on the owner's account. Being private, the app can also be authorised only by the owner: GitHub answers any other account's authorisation request with a 404 before Planshelf is reached, so the allowlist is a second check |
-| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else |
+| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and the repositories its documents are about that may be looked up (the ones `LOOKUP_REPOSITORIES` lists). The updated permissions are accepted on it. A user token reads a public repository that is not installed too, but only what any signed-in user can read there |
 | Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
 | Owner account | Two-factor authentication on |
 
@@ -92,6 +92,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Set to the owner's ID alone |
 | `PLANS_REPO_OWNER` | Owner of the repository Planshelf reads |
 | `PLANS_REPO_NAME` | Name of the repository Planshelf reads |
+| `LOOKUP_REPOSITORIES` | Optional. The repositories whose pull requests and issues the app may look up, as `owner/name` separated by commas. Unset or empty means the lookup is unavailable on that deployment. A malformed list is an error that names the variable and never repeats its value |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
 
 ## Rendering and caching
