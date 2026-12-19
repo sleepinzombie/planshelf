@@ -23,6 +23,7 @@ import { digestOf, type Digest } from "@/lib/markdown/digest";
 import { LOG_SLOT_TAG, replaceLogLists } from "@/lib/markdown/log-section";
 import { MERMAID_TAG } from "@/lib/markdown/mermaid-blocks";
 import { markdownToHast } from "@/lib/markdown/processor";
+import { referencesOf, type MentionedReference } from "@/lib/markdown/reference-list";
 import { headingsOf, type Heading } from "@/lib/markdown/toc";
 
 /** A document turned into elements, with its headings. */
@@ -33,6 +34,8 @@ export type RenderedMarkdown = {
   headings: Heading[];
   /** What the document's digest shows. Empty when the text could not be processed. */
   digest: RenderedDigest;
+  /** The pull requests and issues the document mentions, the log's included. */
+  references: MentionedReference[];
 };
 
 /** A document's digest, with its Summary section already turned into elements. */
@@ -87,9 +90,16 @@ const convert = (
   body: string,
   context: RepoContext | undefined,
   log: ReactNode,
-): { elements: ReactNode; headings: Heading[]; digest: RenderedDigest } | null => {
+): {
+  elements: ReactNode;
+  headings: Heading[];
+  digest: RenderedDigest;
+  references: MentionedReference[];
+} | null => {
   try {
     const tree = markdownToHast(body, context);
+    // Read before the log's list is swapped for a card, or a reference only the log names is lost.
+    const references = referencesOf(tree);
     const swapped = log !== undefined && log !== null && replaceLogLists(tree);
     /**
      * Stands in for the log's lists.
@@ -100,6 +110,7 @@ const convert = (
     return {
       elements: treeToElements(tree, swapped ? { [LOG_SLOT_TAG]: logSlot } : {}),
       headings: headingsOf(tree),
+      references,
       digest: { ...progress, summary: summary && markdownBody(treeToElements(summary)) },
     };
   } catch {
@@ -117,7 +128,7 @@ const convert = (
  * points anywhere.
  * @param log - What to show in place of the lists of the Log section, such as its latest entries.
  * The section's heading stays. Left out, the document is shown as it is written.
- * @returns The rendered file, its headings and its digest.
+ * @returns The rendered file, its headings, its digest and the references it mentions.
  * @example
  * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
  */
@@ -131,6 +142,7 @@ export const renderMarkdown = (
   return {
     headings: converted?.headings ?? [],
     digest: converted?.digest ?? NO_DIGEST,
+    references: converted?.references ?? [],
     content: markdownBody(
       converted?.elements ?? (
         <>

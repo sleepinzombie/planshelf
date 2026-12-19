@@ -242,6 +242,34 @@ describe("DocumentView", () => {
 
     expect(out).not.toMatch(/<script|onerror/i);
   });
+
+  describe("the list of pull requests and issues it mentions", () => {
+    const context = { ...NO_REPO, repos: ["example-owner/example-repo"] };
+    const withLog =
+      "# Plan B\n\nSee #1 and other-owner/other#9.\n\n## Log\n\n- 2026-02-03: opened #7\n- 2026-02-12: #7 is merged, see #1\n";
+
+    it("lists what the body and the log mention, with counts, dates and a merged marker", () => {
+      const out = view({ context, text: withLog });
+
+      expect(out).toContain("Pull requests and issues mentioned (3)");
+      expect(out).toContain("example-owner/example-repo#7");
+      expect(out).toContain("other-owner/other#9");
+      expect(out).toContain("2 mentions");
+      expect(out).toContain("3 February 2026 to 12 February 2026");
+      expect(out).toContain(">Merged</span>");
+    });
+
+    it("keeps a reference that only the log names, although the log is replaced by a card", () => {
+      const out = view({ context, text: "# Plan B\n\n## Log\n\n- 2026-02-03: opened #7\n" });
+
+      expect(out).toContain("Pull requests and issues mentioned (1)");
+      expect(out).toContain("example-owner/example-repo#7");
+    });
+
+    it("is not drawn for a document with no reference", () => {
+      expect(view({ context })).not.toContain("mentioned");
+    });
+  });
 });
 
 describe("code blocks in a document", () => {

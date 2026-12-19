@@ -139,6 +139,11 @@ repository Planshelf reads is renamed or moved, update all four values.
   The address is `https://github.com/<owner>/<name>/issues/<number>`, built from digits and a repository that matches
   `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
   carries a `data-reference` attribute with the reference it stands for.
+- The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
+  It is read from the links described above, the log's included, so what is listed is exactly what is linked, and it
+  needs no request to GitHub. Each row shows the link, how many places mention it, the first and last date of the log
+  entries that name it, and a Merged marker when a log entry tagged Merged names that reference and no other. It says
+  nothing about a title or whether a pull request is still open. A document with no reference has no list.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
   text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the

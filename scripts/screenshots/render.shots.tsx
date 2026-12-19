@@ -222,6 +222,11 @@ describe("README screenshots", () => {
         { path: `/history/${DOCUMENT}` },
       ),
     };
+    // Nothing runs in the picture, so the list is opened in the markup to show what is inside it.
+    pages.references = (pages["reader-log"] ?? "").replace(
+      /<details (?=[^>]*><summary[^>]*>Pull requests and issues mentioned)/,
+      "<details open ",
+    );
     for (const [name, body] of Object.entries(pages)) {
       for (const theme of ["light", "dark"] as const) {
         writeFileSync(
