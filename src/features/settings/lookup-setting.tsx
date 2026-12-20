@@ -28,8 +28,8 @@ export const LookupSetting = ({ on }: { on: boolean }): ReactElement => (
       </h2>
       <p className="text-sm text-muted">
         When on, the list of mentioned pull requests and issues on a document asks GitHub about each
-        one, with your own sign-in, so you only see what you may see there. It is off until you turn
-        it on.
+        one, with your own sign-in, so you only see what you may see there. Ones GitHub will not
+        show you stay as they are. It is off until you turn it on.
       </p>
     </div>
     <form action={setLookup}>

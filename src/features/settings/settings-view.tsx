@@ -16,18 +16,17 @@ import { ThemeSetting } from "./theme-setting";
  * Renders the page's content.
  * @param props - The component's props.
  * @param props.theme - The colour scheme the server read from the cookie.
- * @param props.lookup - The pull request and issue lookup setting, or null when this deployment does
- * not allow lookups, so there is nothing to choose.
+ * @param props.lookupOn - Whether the viewer turned on the lookup of pull request and issue details.
  * @returns The header and the settings.
  * @example
- * <SettingsView theme={undefined} lookup={null} />
+ * <SettingsView theme={undefined} lookupOn={false} />
  */
 export const SettingsView = ({
   theme,
-  lookup,
+  lookupOn,
 }: {
   theme: ForcedTheme | undefined;
-  lookup: { on: boolean } | null;
+  lookupOn: boolean;
 }): ReactElement => (
   <div className="flex flex-col gap-6">
     <PageHeader title="Settings">
@@ -44,6 +43,6 @@ export const SettingsView = ({
       </div>
       <ThemeSetting theme={theme} />
     </section>
-    {lookup && <LookupSetting on={lookup.on} />}
+    <LookupSetting on={lookupOn} />
   </div>
 );
