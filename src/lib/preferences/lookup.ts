@@ -53,3 +53,12 @@ export const parseLookupChoice = (value: unknown): LookupChoice | null =>
  * isLookupOn(undefined); // false
  */
 export const isLookupOn = (value: string | undefined): boolean => value === "on";
+
+/**
+ * Says which choice a switch that shows the current state asks for when it is pressed.
+ * @param on - Whether the lookup is on now.
+ * @returns "off" when it is on, and "on" when it is off.
+ * @example
+ * toggledLookupChoice(false); // "on"
+ */
+export const toggledLookupChoice = (on: boolean): LookupChoice => (on ? "off" : "on");
