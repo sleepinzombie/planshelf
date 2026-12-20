@@ -197,6 +197,14 @@ const eslintConfig = defineConfig([
     ],
     rules: { "max-lines-per-function": "off" },
   },
+  // Deprecated APIs are only editor hints to the compiler, so this rule is what makes them fail.
+  {
+    files: ["**/*.{ts,tsx,mts}"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: { "@typescript-eslint/no-deprecated": "error" },
+  },
   // Last, so it overrides any formatting rule enabled above.
   prettier,
 ]);

@@ -215,7 +215,7 @@ Open <http://localhost:3000> and sign in with GitHub. Without the variables abov
 | `bun run build` | Builds the app |
 | `bun run start` | Serves the built app |
 | `bun run format` / `bun run format:check` | Formats the code with Prettier, or only checks it |
-| `bun run lint` | ESLint, including the documentation and function style rules |
+| `bun run lint` | ESLint, including the documentation and function style rules, and an error for any deprecated API |
 | `bun run typecheck` | Generates the route types and runs TypeScript in strict mode |
 | `bun run test` | Runs the Vitest suite |
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |

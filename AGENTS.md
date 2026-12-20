@@ -27,7 +27,7 @@ bun install
 bun run dev          # http://localhost:3000
 bun run format       # Prettier, rewrites files
 bun run format:check # Prettier, fails on unformatted files
-bun run lint         # ESLint, including the documentation and function-style rules
+bun run lint         # ESLint, including the documentation and function-style rules and deprecated APIs
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
@@ -88,6 +88,9 @@ src/
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - ESLint enforces the first two points (`eslint-plugin-jsdoc`, `func-style`, `prefer-arrow-callback`).
+- A deprecated API is an error (`@typescript-eslint/no-deprecated`, which is why linting reads the type information of
+  TypeScript files): the compiler and the editor only hint at them. Use what the deprecation message recommends. When
+  there is nothing to switch to, silence the one line with `// eslint-disable-next-line @typescript-eslint/no-deprecated -- <why>`.
 - Size is counted in lines of code, without blank lines and comments, because every function carries a JSDoc
   block. ESLint fails a source file over 300, a test file over 400 and a function over 80 (`max-lines`,
   `max-lines-per-function`). Aim lower: about 150 for a component file, 80 for a component, 200 for a module
