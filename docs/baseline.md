@@ -105,12 +105,14 @@ repository Planshelf reads is renamed or moved, update all four values.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
   (`light` or `dark`, one year, no secret), and the root layout turns it into `data-theme` on the `html` element. With
   a script the account menu changes the scheme in the browser, at once and with no reload: it sets `data-theme` and the
-  same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to `POST /theme`,
-  which sets the cookie and redirects back. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
+  same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to a server action,
+  which sets the cookie and the page is rendered again with it. The action checks the session again, and Next.js compares the
+  request's `Origin` with the host before it runs. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
   highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
 - `/settings`, linked from the account menu, is the home for the viewer's preferences. It renders on request like every
   page, checks the session itself and reads only the viewer's cookies. For now it holds the colour scheme choice, which
-  the account menu keeps too. Both are plain forms posting to `/theme`, so they work without a script.
+  the account menu keeps too. Both use one form that applies the choice in the browser when a script runs and posts to that
+  server action when it does not.
   It also holds a switch for the title and state of the pull requests and issues a document mentions, shown on every
   deployment. The choice is a plain `planshelf-lookup` cookie (`on`, one year, no secret), set by a server action that the
   switch's form posts to. The action checks the session again, and Next.js compares the request's `Origin` with the host
