@@ -115,8 +115,8 @@ repository Planshelf reads is renamed or moved, update all four values.
   deployment. The choice is a plain `planshelf-lookup` cookie (`on`, one year, no secret), set by a server action that the
   switch's form posts to. The action checks the session again, and Next.js compares the request's `Origin` with the host
   before it runs. Without a script the form is an ordinary post and the page is rendered again; with one the page updates
-  without a reload. No cookie means off, and nothing reads the cookie yet. No setting names the repositories to look up:
-  the lookup will ask about the ones a document itself names, and GitHub answers only for what the viewer's token may see.
+  without a reload. No cookie means off. No setting names the repositories to look up:
+  the lookup asks about the ones a document itself names, and GitHub answers only for what the viewer's token may see.
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
   first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
@@ -149,10 +149,24 @@ repository Planshelf reads is renamed or moved, update all four values.
   `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
   carries a `data-reference` attribute with the reference it stands for.
 - The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
-  It is read from the links described above, the log's included, so what is listed is exactly what is linked, and it
-  needs no request to GitHub. Each row shows the link, how many places mention it, the first and last date of the log
-  entries that name it, and a Merged marker when a log entry tagged Merged names that reference and no other. It says
-  nothing about a title or whether a pull request is still open. A document with no reference has no list.
+  It is read from the links described above, the log's included, so what is listed is exactly what is linked. Each row
+  shows the link, how many places mention it, the first and last date of the log entries that name it, and a Merged
+  marker when a log entry tagged Merged names that reference and no other. A document with no reference has no list.
+  By default that is all it shows and it makes no request to GitHub.
+- When the viewer turns on "Show titles and status of pull requests and issues" in Settings, the same list also shows
+  each reference's title and state (Open, Draft, Merged, Closed, or Closed as not planned), and GitHub's state replaces
+  the Merged marker read from the log. The page asks GitHub with the viewer's own token, so GitHub decides what is
+  answered: one GraphQL request for the page (`src/lib/github/reference-details.ts`), with an aliased lookup for each
+  reference, passing owners, names and numbers as variables, at most 50 references in the order the list shows them, a
+  3 second timeout and no cache, so each view asks again. The page does not wait for it. The list is sent at once with
+  the rows it always has, inside a Suspense boundary, and the answer is streamed in behind it and swaps only the rows,
+  so a list the reader has opened stays open. The streamed script carries the page's nonce, and the response is still
+  `private, no-store`. A title is untrusted: it is cut to 300 characters and shown as plain text, never as Markdown or
+  markup. A reference GitHub does not answer for (a number that does not exist, a repository the token cannot see, one
+  past the cap) keeps its row, and a failed lookup (an HTTP error, a timeout, an answer that cannot be read) keeps the
+  whole list as it was and logs one line with no token and no repository name. Only the Read page of a current version
+  does this. A lookup of 50 references took about 1 second in one repository and 1.5 to 1.9 seconds across 10, and costs
+  one GraphQL point, against 5,000 per hour per user.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
   text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the
