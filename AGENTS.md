@@ -103,6 +103,9 @@ src/
 
 ## Security and rendering rules
 
+- The app needs a script to show a page in a browser, because pages stream their content behind a loading state, and
+  that is accepted. Still write links and forms as ordinary HTML that works without one (a link, a `GET` form, or a form
+  posting to a server action), because it is simpler and it is how the forms are tested.
 - Every route renders on request: the root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
   prefetching, ISR and static generation stay off for anything that shows content. Pages and API responses send
   `Cache-Control: private, no-store`.
