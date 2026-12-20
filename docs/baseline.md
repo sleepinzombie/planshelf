@@ -114,8 +114,10 @@ repository Planshelf reads is renamed or moved, update all four values.
   It also holds a switch for the title and state of the pull requests and issues a document mentions, shown on every
   deployment. The choice is a plain `planshelf-lookup` cookie (`on`, one year, no secret), set by a server action that the
   switch's form posts to. The action checks the session again, and Next.js compares the request's `Origin` with the host
-  before it runs. Without a script the form is an ordinary post and the page is rendered again; with one the page updates
-  without a reload. No cookie means off. No setting names the repositories to look up:
+  before it runs. Without a script the form is an ordinary post and the page is rendered again. With one, a press is handled in
+  the browser: the switch flips on the same frame with `useOptimistic`, and the action runs in a transition behind it, so
+  there is no reload and no wait for the server. The optimistic state lasts only while the action is pending, and the state
+  the server has replaces it when the page is rendered again. No cookie means off. No setting names the repositories to look up:
   the lookup asks about the ones a document itself names, and GitHub answers only for what the viewer's token may see.
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
