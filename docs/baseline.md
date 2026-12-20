@@ -98,6 +98,14 @@ repository Planshelf reads is renamed or moved, update all four values.
 
 - The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
   every route `ƒ (Dynamic)`.
+- The app needs a script to show a page in a browser. Each page streams its main content behind a loading state (the
+  `loading.tsx` files under `src/app/(app)/`) so a click shows a skeleton at once while the server reads the repository,
+  and a small script moves the content into place when it arrives. With scripts off a browser shows the sidebar and no
+  page content, on every page. There is no `<noscript>` fallback, because the only way to make every page visible
+  without a script is to remove those loading states, which would leave a slow read looking like nothing happened. The
+  markup the server sends is still ordinary HTML: links are links and forms post to their server actions or are plain
+  `GET` forms, so a plain request gets the complete page and the forms are tested that way. Where this file says
+  something works without a script, it means that server-rendered markup, not what a script-less browser displays.
 - `cacheComponents` and `partialPrefetching` are off in `next.config.ts`. They prerender static shells, which
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
