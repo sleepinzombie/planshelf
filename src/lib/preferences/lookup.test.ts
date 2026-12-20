@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { isLookupOn, lookupCookieOptions, parseLookupChoice } from "./lookup";
+import { isLookupOn, lookupCookieOptions, parseLookupChoice, toggledLookupChoice } from "./lookup";
 
 describe("lookupCookieOptions", () => {
   it("keeps the cookie for a year, for every page, and not across sites", () => {
@@ -36,5 +36,12 @@ describe("reading the choice", () => {
     expect(isLookupOn("")).toBe(false);
     expect(isLookupOn("ON")).toBe(false);
     expect(isLookupOn("<script>")).toBe(false);
+  });
+});
+
+describe("toggledLookupChoice", () => {
+  it("asks for the opposite of the state shown", () => {
+    expect(toggledLookupChoice(false)).toBe("on");
+    expect(toggledLookupChoice(true)).toBe("off");
   });
 });
