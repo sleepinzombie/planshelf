@@ -8,6 +8,7 @@
 
 import "server-only";
 
+import { logFailure } from "@/lib/github/api";
 import { isRepoName } from "@/lib/markdown/context";
 
 /** The environment variable that holds the list. */
@@ -37,4 +38,22 @@ export const getLookupRepositories = (env: Env = process.env): readonly string[]
     );
   }
   return [...new Set(parts)];
+};
+
+/**
+ * Tells whether this deployment allows lookups at all. A malformed list counts as not available,
+ * so a configuration mistake hides the feature and is logged, and never breaks a page.
+ * @param env - Environment to read. Defaults to `process.env`.
+ * @returns Whether at least one repository may be looked up.
+ * @example
+ * isLookupAvailable({ LOOKUP_REPOSITORIES: "example-owner/example-repo" }); // true
+ * isLookupAvailable({}); // false
+ */
+export const isLookupAvailable = (env: Env = process.env): boolean => {
+  try {
+    return getLookupRepositories(env).length > 0;
+  } catch {
+    logFailure("Lookup", `reading ${LOOKUP_VARIABLE}`);
+    return false;
+  }
 };

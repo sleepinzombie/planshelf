@@ -3,9 +3,11 @@
  * when it is wrong without ever repeating its value.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { getLookupRepositories } from "./lookup-config";
+vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+import { getLookupRepositories, isLookupAvailable } from "./lookup-config";
 
 describe("getLookupRepositories", () => {
   it("reads a list, trimming spaces and dropping repeats and empty items", () => {
@@ -28,4 +30,16 @@ describe("getLookupRepositories", () => {
       );
     },
   );
+});
+
+describe("isLookupAvailable", () => {
+  it("is true only when at least one repository is listed", () => {
+    expect(isLookupAvailable({ LOOKUP_REPOSITORIES: "example-owner/one" })).toBe(true);
+    expect(isLookupAvailable({ LOOKUP_REPOSITORIES: "" })).toBe(false);
+    expect(isLookupAvailable({})).toBe(false);
+  });
+
+  it("is false for a malformed list instead of throwing", () => {
+    expect(isLookupAvailable({ LOOKUP_REPOSITORIES: "not a repository" })).toBe(false);
+  });
 });

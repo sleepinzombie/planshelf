@@ -222,7 +222,13 @@ describe("README screenshots", () => {
         }),
         { path: `/history/${DOCUMENT}` },
       ),
-      settings: framed(createElement(SettingsView, { theme: undefined }), { path: "/settings" }),
+      settings: framed(createElement(SettingsView, { theme: undefined, lookup: { on: false } }), {
+        path: "/settings",
+      }),
+      "settings-lookup-on": framed(
+        createElement(SettingsView, { theme: undefined, lookup: { on: true } }),
+        { path: "/settings" },
+      ),
     };
     // Nothing runs in the picture, so the list is opened in the markup to show what is inside it.
     pages.references = (pages["reader-log"] ?? "").replace(

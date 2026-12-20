@@ -112,9 +112,12 @@ repository Planshelf reads is renamed or moved, update all four values.
 - `/settings`, linked from the account menu, is the home for the viewer's preferences. It renders on request like every
   page, checks the session itself and reads only the viewer's cookies. For now it holds the colour scheme choice, which
   the account menu keeps too. Both are plain forms posting to `/theme`, so they work without a script.
-- `/settings`, linked from the account menu, is the home for the viewer's preferences. It renders on request like every
-  page, checks the session itself and reads only the viewer's cookies. For now it holds the colour scheme choice, which
-  the account menu keeps too. Both are plain forms posting to `/theme`, so they work without a script.
+  Where `LOOKUP_REPOSITORIES` lists at least one repository it also holds a switch for the title and state of the pull
+  requests and issues a document mentions. The choice is a plain `planshelf-lookup` cookie (`on`, one year, no secret),
+  set by a server action that the switch's form posts to. The action checks the session again, and Next.js compares the
+  request's `Origin` with the host before it runs. Without a script the form is an ordinary post and the page is
+  rendered again; with one the page updates without a reload. No cookie means off. Without a repository in the variable
+  the page does not show the switch, and nothing reads the cookie yet.
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
   first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
