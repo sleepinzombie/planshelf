@@ -9,17 +9,26 @@ import { PageHeader } from "@/components/ui/page-header";
 import { CARD } from "@/components/ui/styles";
 import type { ForcedTheme } from "@/lib/preferences/theme";
 
+import { LookupSetting } from "./lookup-setting";
 import { ThemeSetting } from "./theme-setting";
 
 /**
  * Renders the page's content.
  * @param props - The component's props.
  * @param props.theme - The colour scheme the server read from the cookie.
+ * @param props.lookup - The pull request and issue lookup setting, or null when this deployment does
+ * not allow lookups, so there is nothing to choose.
  * @returns The header and the settings.
  * @example
- * <SettingsView theme={undefined} />
+ * <SettingsView theme={undefined} lookup={null} />
  */
-export const SettingsView = ({ theme }: { theme: ForcedTheme | undefined }): ReactElement => (
+export const SettingsView = ({
+  theme,
+  lookup,
+}: {
+  theme: ForcedTheme | undefined;
+  lookup: { on: boolean } | null;
+}): ReactElement => (
   <div className="flex flex-col gap-6">
     <PageHeader title="Settings">
       Preferences for this browser. They are stored in cookies.
@@ -35,5 +44,6 @@ export const SettingsView = ({ theme }: { theme: ForcedTheme | undefined }): Rea
       </div>
       <ThemeSetting theme={theme} />
     </section>
+    {lookup && <LookupSetting on={lookup.on} />}
   </div>
 );
