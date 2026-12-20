@@ -1,6 +1,6 @@
 /**
  * @file The setting that shows the title and state of the pull requests and issues a document
- * mentions. It posts to a server action, so it works without a script, and it says what
+ * mentions. The switch posts to a server action, so it works without a script, and it says what
  * turning it on does, because the app then asks GitHub about each reference with the viewer's own
  * token.
  */
@@ -8,9 +8,8 @@
 import type { ReactElement } from "react";
 
 import { CARD } from "@/components/ui/styles";
-import { Switch } from "@/components/ui/switch";
-
 import { setLookup } from "./lookup-action";
+import { LookupSwitch } from "./lookup-switch";
 
 /**
  * Renders the card with the choice.
@@ -32,9 +31,6 @@ export const LookupSetting = ({ on }: { on: boolean }): ReactElement => (
         show you stay as they are. It is off until you turn it on.
       </p>
     </div>
-    <form action={setLookup}>
-      <input type="hidden" name="lookup" value={on ? "off" : "on"} />
-      <Switch on={on}>Show titles and status of pull requests and issues</Switch>
-    </form>
+    <LookupSwitch on={on} action={setLookup} />
   </section>
 );
