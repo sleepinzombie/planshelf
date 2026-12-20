@@ -222,11 +222,11 @@ describe("README screenshots", () => {
         }),
         { path: `/history/${DOCUMENT}` },
       ),
-      settings: framed(createElement(SettingsView, { theme: undefined, lookup: { on: false } }), {
+      settings: framed(createElement(SettingsView, { theme: undefined, lookupOn: false }), {
         path: "/settings",
       }),
       "settings-lookup-on": framed(
-        createElement(SettingsView, { theme: undefined, lookup: { on: true } }),
+        createElement(SettingsView, { theme: undefined, lookupOn: true }),
         { path: "/settings" },
       ),
     };

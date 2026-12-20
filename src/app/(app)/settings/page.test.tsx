@@ -9,17 +9,9 @@ const viewer = vi.hoisted(() => ({ requireUser: vi.fn() }));
 const store = vi.hoisted(() => ({
   theme: undefined as string | undefined,
   lookup: undefined as string | undefined,
-  available: false,
 }));
 
 vi.mock("@/lib/auth/viewer", () => viewer);
-vi.mock("@/lib/github/lookup-config", () => ({
-  /**
-   * Whether the made-up deployment allows lookups.
-   * @returns The test's switch.
-   */
-  isLookupAvailable: () => store.available,
-}));
 vi.mock("next/headers", () => ({
   /**
    * A cookie jar holding only the stored choices.
@@ -44,7 +36,6 @@ beforeEach(() => {
   viewer.requireUser.mockReset();
   store.theme = undefined;
   store.lookup = undefined;
-  store.available = false;
 });
 
 describe("the Settings page", () => {
@@ -54,22 +45,21 @@ describe("the Settings page", () => {
 
     const page = await Settings();
 
-    expect(page.props).toEqual({ theme: "dark", lookup: null });
+    expect(page.props).toEqual({ theme: "dark", lookupOn: false });
   });
 
-  it("offers the lookup only where it is allowed, and off until it is chosen", async () => {
+  it("shows the lookup switch off until it is chosen, then on", async () => {
     viewer.requireUser.mockResolvedValue({ id: 1, login: "example-user", avatarUrl: "" });
-    store.available = true;
 
-    expect((await Settings()).props.lookup).toEqual({ on: false });
+    expect((await Settings()).props.lookupOn).toBe(false);
 
     store.lookup = "on";
 
-    expect((await Settings()).props.lookup).toEqual({ on: true });
+    expect((await Settings()).props.lookupOn).toBe(true);
 
-    store.available = false;
+    store.lookup = "yes";
 
-    expect((await Settings()).props.lookup).toBeNull();
+    expect((await Settings()).props.lookupOn).toBe(false);
   });
 
   it("sends a signed-out viewer to sign-in instead of rendering", async () => {
