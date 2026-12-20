@@ -1,7 +1,8 @@
 /**
  * @file The form for one colour scheme choice, shared by the account menu and the Settings page so
- * both behave the same. It posts to `/theme`, which works without a script. With a script, the
- * submit is intercepted and the scheme changes in the browser at once, with no reload.
+ * both behave the same. With a script, the submit is intercepted and the scheme changes in the browser
+ * at once, with no reload and no request. Without one, the form posts to the server action, which stores
+ * the choice and the page is rendered again with it.
  */
 
 "use client";
@@ -11,7 +12,9 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 
 import { useTheme } from "@/components/shell/theme-provider";
-import { THEME_PATH, type ThemeChoice } from "@/lib/preferences/theme";
+import type { ThemeChoice } from "@/lib/preferences/theme";
+
+import { chooseTheme } from "./theme-action";
 
 /** The scheme choices, in the order they are listed. */
 export const THEME_CHOICES: readonly { choice: ThemeChoice; label: string; icon: LucideIcon }[] = [
@@ -24,29 +27,25 @@ export const THEME_CHOICES: readonly { choice: ThemeChoice; label: string; icon:
  * Renders the form around a choice's button.
  * @param props - The component's props.
  * @param props.choice - The choice the button makes.
- * @param props.returnTo - The page to come back to after a post without a script.
  * @param props.onChosen - Called after the scheme was changed in the browser, such as to close a menu.
  * @param props.children - The submit button.
  * @returns The form.
  * @example
- * <ThemeChoiceForm choice="dark" returnTo="/settings"><button type="submit">Dark</button></ThemeChoiceForm>
+ * <ThemeChoiceForm choice="dark"><button type="submit">Dark</button></ThemeChoiceForm>
  */
 export const ThemeChoiceForm = ({
   choice,
-  returnTo,
   onChosen,
   children,
 }: {
   choice: ThemeChoice;
-  returnTo: string;
   onChosen?: () => void;
   children: ReactNode;
 }): ReactElement => {
   const live = useTheme();
   return (
     <form
-      method="post"
-      action={THEME_PATH}
+      action={chooseTheme}
       onSubmit={(event) => {
         if (live) {
           event.preventDefault();
@@ -56,7 +55,6 @@ export const ThemeChoiceForm = ({
       }}
     >
       <input type="hidden" name="theme" value={choice} />
-      <input type="hidden" name="returnTo" value={returnTo} />
       {children}
     </form>
   );

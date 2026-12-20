@@ -4,7 +4,7 @@
  * reload, and the next page the server renders has the same scheme. The server still sets
  * `data-theme` from the cookie for the first response, so nothing flashes.
  *
- * The form that posts to `/theme` stays as the way to choose without a script.
+ * The form's server action stays as the way to choose without a script.
  */
 
 "use client";

@@ -1,6 +1,6 @@
 /**
- * @file The colour scheme setting: the three choices as a row of buttons. Each is a plain form post
- * to `/theme`, so it works without a script, and with one the scheme changes at once.
+ * @file The colour scheme setting: the three choices as a row of buttons. With a script the scheme
+ * changes at once in the browser, and without one each is a form post to a server action.
  */
 
 "use client";
@@ -12,9 +12,6 @@ import { THEME_CHOICES, ThemeChoiceForm } from "@/components/shell/theme-choice-
 import { useTheme } from "@/components/shell/theme-provider";
 import { Icon } from "@/components/ui/icon";
 import type { ForcedTheme, ThemeChoice } from "@/lib/preferences/theme";
-
-/** The page the choice comes back to when it is posted without a script. */
-const SETTINGS_PATH = "/settings";
 
 /**
  * Renders the choices.
@@ -30,7 +27,7 @@ export const ThemeSetting = ({ theme }: { theme: ForcedTheme | undefined }): Rea
   return (
     <div role="group" aria-label="Colour scheme" className="flex flex-wrap gap-2">
       {THEME_CHOICES.map(({ choice, label, icon }) => (
-        <ThemeChoiceForm key={choice} choice={choice} returnTo={SETTINGS_PATH}>
+        <ThemeChoiceForm key={choice} choice={choice}>
           <button
             type="submit"
             aria-current={choice === current ? "true" : undefined}

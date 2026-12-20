@@ -121,7 +121,7 @@ describe("Sidebar", () => {
     for (const choice of ["system", "light", "dark"]) {
       expect(group).toContain(`name="theme" value="${choice}"`);
     }
-    expect(group.match(/<form [^>]*action="\/theme"/g)).toHaveLength(3);
+    expect(group.match(/<form /g)).toHaveLength(3);
     expect(group.match(/aria-current="true"/g)).toHaveLength(1);
     /**
      * Finds the form of one choice.
@@ -148,6 +148,9 @@ describe("Sidebar", () => {
   });
 
   it("shows a login as text, never as markup", () => {
-    expect(html(createElement(Sidebar, { login: "<script>x</script>" }))).not.toContain("<script>");
+    const out = html(createElement(Sidebar, { login: "<script>x</script>" }));
+
+    expect(out).not.toContain("<script>x</script>");
+    expect(out).toContain("&lt;script&gt;x&lt;/script&gt;");
   });
 });
