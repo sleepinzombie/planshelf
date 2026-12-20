@@ -58,6 +58,7 @@ import { CommandPalette } from "@/components/shell/command-palette/command-palet
 import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { Dashboard } from "@/features/dashboard/dashboard";
+import { ReferencedLinks } from "@/features/document/referenced-links";
 import { SettingsView } from "@/features/settings/settings-view";
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
@@ -235,6 +236,35 @@ describe("README screenshots", () => {
       /<details (?=[^>]*><summary[^>]*>Pull requests and issues mentioned)/,
       "<details open ",
     );
+    // The same list with what GitHub said about each reference, one row for every state and two that
+    // GitHub did not answer for, one of them with the marker read from the log.
+    const detailRows = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
+      reference: { repo: "example-owner/example-repo", number },
+      count: number === 1 ? 3 : 1,
+      first: "2026-12-01",
+      last: number === 1 ? "2026-12-14" : "2026-12-01",
+      merged: number === 6,
+    }));
+    pages["reference-details"] = framed(
+      createElement(ReferencedLinks, {
+        rows: detailRows,
+        details: new Map(
+          (
+            [
+              [1, "Retry failed webhook deliveries", "open"],
+              [2, "Rework the delivery queue", "draft"],
+              [3, "Fix the leak in the signing cache", "merged"],
+              [4, "Drop the legacy export endpoint", "closed"],
+              [5, "Support a second signing key", "not-planned"],
+            ] as const
+          ).map(([number, title, state]) => [
+            `example-owner/example-repo#${number}`,
+            { title, state },
+          ]),
+        ),
+      }),
+      { path: `/view/${DOCUMENT}` },
+    ).replace("<details ", "<details open ");
     for (const [name, body] of Object.entries(pages)) {
       for (const theme of ["light", "dark"] as const) {
         writeFileSync(

@@ -63,6 +63,7 @@ const SHOTS = [
   { name: "compare", width: 1440, height: 760 },
   { name: "list", width: 1440, height: 760 },
   { name: "history", width: 1440, height: 760 },
+  { name: "reference-details", width: 1440, height: 640 },
   { name: "settings", width: 1440, height: 640 },
   { name: "settings-lookup-on", width: 1440, height: 640 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
