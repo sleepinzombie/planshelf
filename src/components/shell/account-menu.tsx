@@ -14,7 +14,6 @@
 
 import { Check, ChevronsUpDown, LogOut, Settings } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type ReactElement } from "react";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -60,9 +59,6 @@ export const AccountMenu = ({
   const button = useRef<HTMLButtonElement>(null);
   const { collapsed } = useSidebar();
   const wide = useMediaQuery(WIDE);
-  const pathname = usePathname() ?? "/";
-  const query = useSearchParams()?.toString() ?? "";
-  const returnTo = query ? `${pathname}?${query}` : pathname;
   const live = useTheme();
   const current: ThemeChoice = (live ? live.theme : theme) ?? "system";
   const initial = [...login][0] ?? "?";
@@ -140,7 +136,6 @@ export const AccountMenu = ({
             <ThemeChoiceForm
               key={choice}
               choice={choice}
-              returnTo={returnTo}
               onChosen={() => menu.current?.hidePopover()}
             >
               <button
