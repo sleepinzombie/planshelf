@@ -31,6 +31,28 @@ describe("scanText", () => {
     expect(blocking[0]?.message.startsWith(label)).toBe(true);
   });
 
+  it.each([
+    "gcloud secrets versions destroy 3 --secret=example-api-staging",
+    "gcloud run deploy --secret=EXAMPLE_API_KEY_NAME",
+    "use --token=my-deploy-token-name here",
+    "--secret=example-api-staging-2",
+  ])("lets a flag that names a resource through: %s", (line) => {
+    expect(scanText(line).blocking).toEqual([]);
+  });
+
+  it.each([
+    ["a value with digits and mixed case after a flag", "--secret=Xk29aLq81MzPw03vQa77bN"],
+    [
+      "a flag value that is a long run of lower-case hex",
+      "--token=9f86d081884c7d659a2feaa0c55ad015",
+    ],
+    ["a words-only value that is not after a flag", "password: correct-horse-battery-staple"],
+    ["the same shape after a flag-like word that is not a flag", "secret=example-api-staging"],
+    ["a long number at the end of a name", "--secret=example-api-staging-123456789012"],
+  ])("still blocks %s", (_name, line) => {
+    expect(scanText(line).blocking).toHaveLength(1);
+  });
+
   it("masks the value, so the report never repeats it", () => {
     const secret = fakeSecret("ghp_", 36);
     const { blocking } = scanText(secret);
