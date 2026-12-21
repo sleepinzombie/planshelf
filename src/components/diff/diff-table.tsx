@@ -5,7 +5,7 @@
 
 import type { ReactElement } from "react";
 
-import { splitRows, type DiffLine, type DiffRow } from "@/features/history/diff";
+import { splitRows, type DiffLine, type DiffRow } from "@/lib/diff/diff";
 import { MARKER, MARKER_LABEL, ROW_CLASS, type DiffLayout } from "./diff-styles";
 
 /**

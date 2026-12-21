@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 import type { HistoryCommit } from "@/lib/github/reader/types";
 import { compareHref } from "@/lib/navigation/hrefs";
 
-import type { DiffLayout } from "./diff-styles";
+import type { DiffLayout } from "@/components/diff/diff-styles";
 
 /**
  * Renders the switch.
