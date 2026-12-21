@@ -66,7 +66,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Setting | State |
 | --- | --- |
 | App | `Planshelf` (slug `planshelf`), owned by the repository owner's personal account |
-| Purpose | User sign-in only, through its user authorisation flow. Content is read with the signed-in user's own token, never an installation token |
+| Purpose | User sign-in, and reading and saving content with the signed-in user's own token, never an installation token |
 | Homepage URL | `https://planshelf.vercel.app` |
 | Callback URLs | `https://planshelf.vercel.app/auth/callback`, `https://planshelf-preview.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`, without wildcard matching |
 | User tokens | Expire, with a refresh token |
@@ -74,9 +74,9 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Device flow | Off |
 | Setup URL | None |
 | Webhook | Inactive, with no events subscribed |
-| Permissions | Repository: Contents read-only, Issues read-only, Pull requests read-only and Metadata read-only. Issues and Pull requests are for the optional lookup of pull request and issue details, which still reads only with the signed-in user's token. No organisation, account or enterprise permissions |
+| Permissions | Repository: Contents read and write, Issues read-only, Pull requests read-only and Metadata read-only. Contents is read and write so that the app can save an edit as a commit; Issues and Pull requests are for the optional lookup of pull request and issue details. All of it is used only with the signed-in user's own token. A GitHub App's permissions apply to every repository it is installed on, so the write code only ever writes to the repository named by `PLANS_REPO_OWNER` and `PLANS_REPO_NAME`, and the installation is kept to that repository alone. No organisation, account or enterprise permissions |
 | Where it can be installed | Only on the owner's account. Being private, the app can also be authorised only by the owner: GitHub answers any other account's authorisation request with a 404 before Planshelf is reached, so the allowlist is a second check |
-| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and the private repositories its documents mention, which is what lets the lookup of pull request and issue details answer for them. The updated permissions are accepted on it. A user token reads a public repository that is not installed too, but only what any signed-in user can read there |
+| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else. The Contents write permission is accepted on it, and applies to that repository only. A user token reads a public repository that is not installed too, which is how the lookup of pull request and issue details answers for public repositories, but only what any signed-in user can read there. A private repository that is not installed gets no titles in that lookup |
 | Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
 | Owner account | Two-factor authentication on |
 
@@ -92,6 +92,9 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Set to the owner's ID alone |
 | `PLANS_REPO_OWNER` | Owner of the repository Planshelf reads |
 | `PLANS_REPO_NAME` | Name of the repository Planshelf reads |
+| `PLANS_COMMIT_NAME` | Name on every commit made from the app, as author and as committer. Saving is refused when it is unset |
+| `PLANS_COMMIT_EMAIL` | Email address on every commit made from the app. The app never uses the signed-in account's own identity, so GitHub cannot fill in a `noreply` address. Saving is refused when it is unset |
+| `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
 
 ## Rendering and caching
@@ -262,6 +265,15 @@ repository Planshelf reads is renamed or moved, update all four values.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
 - `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
   and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
+- Saving (`src/lib/github/write/`) makes one commit on the repository's default branch with the signed-in user's
+  token, holding every file of the save at once. It reads the branch head, refuses when the head is not the one the
+  editor started from, builds the tree and the commit with the author and committer set to `PLANS_COMMIT_NAME` and
+  `PLANS_COMMIT_EMAIL`, and moves the branch without force, so a push made in the meantime is never overwritten. It
+  writes only to the repository named by `PLANS_REPO_OWNER` and `PLANS_REPO_NAME`, fixed when the writer is created
+  and never taken from a request, and only to `INDEX.md` and Markdown files one level below a project folder under
+  `plans/` or `docs/`. It does not refresh tokens: the request gate does that, and an expired token is reported so
+  the user signs in again. Its failures are logged as one fixed line with an HTTP status, with no token, repository
+  name, path or text. Nothing in the app calls it yet.
 
 ## Tracking
 
