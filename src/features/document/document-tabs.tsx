@@ -20,6 +20,7 @@ const TAB_CURRENT = `${TAB} border-accent font-medium text-foreground`;
  * @param props.logCurrent - Whether the page is the log, which is then the current tab.
  * @param props.historyHref - Where the file's history is, if it has a page.
  * @param props.changesHref - Where the page that lists what changed in the file is, if it has one.
+ * @param props.editHref - Where the entry is edited, if it can be.
  * @param props.readingCurrent - Whether the page shows the current version, which is what the Read
  * tab stands for. An earlier version has a note above it and no such tab.
  * @returns The tabs.
@@ -33,6 +34,7 @@ export const DocumentTabs = ({
   logCurrent,
   historyHref,
   changesHref,
+  editHref,
   readingCurrent,
 }: {
   githubUrl: string;
@@ -41,6 +43,7 @@ export const DocumentTabs = ({
   logCurrent?: boolean;
   historyHref?: string;
   changesHref?: string;
+  editHref?: string;
   readingCurrent: boolean;
 }): ReactElement => (
   <nav aria-label="This document" className="flex gap-1 border-b border-line">
@@ -73,6 +76,11 @@ export const DocumentTabs = ({
     {historyHref && (
       <Link prefetch={false} href={historyHref} className={TAB_IDLE}>
         History
+      </Link>
+    )}
+    {editHref && (
+      <Link prefetch={false} href={editHref} className={TAB_IDLE}>
+        Edit
       </Link>
     )}
     <a href={githubUrl} target="_blank" rel="noopener noreferrer nofollow" className={TAB_IDLE}>

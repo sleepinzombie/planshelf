@@ -29,6 +29,7 @@ describe("breadcrumbs", () => {
       ["compare", "Compare"],
       ["changes", "Changes"],
       ["log", "Log"],
+      ["edit", "Edit"],
     ]) {
       expect(breadcrumbs(`/${route}/docs/example-project/notes.md`)).toEqual([
         { label: "example-project", href: "/entries?project=example-project" },
@@ -74,7 +75,7 @@ describe("parentOf", () => {
       label: "example-project",
       href: "/entries?project=example-project",
     });
-    for (const route of ["history", "version", "compare", "changes", "log"]) {
+    for (const route of ["history", "version", "compare", "changes", "log", "edit"]) {
       expect(parentOf(`/${route}/plans/example-project/a.md`)).toEqual({
         label: "a.md",
         href: "/view/plans/example-project/a.md",

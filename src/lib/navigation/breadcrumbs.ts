@@ -34,6 +34,7 @@ const FILE_PAGES: Readonly<Record<string, string>> = {
   version: "Earlier version",
   compare: "Compare",
   changes: "Changes",
+  edit: "Edit",
 };
 
 /**

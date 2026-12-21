@@ -12,7 +12,7 @@ import type { Entry } from "@/lib/catalog/entries";
 import { datedLogOf } from "@/lib/markdown/dated-log";
 import type { ReferenceLookup } from "@/lib/github/reference-lookup";
 import { rowsOf } from "@/lib/markdown/reference-rows";
-import { logHref } from "@/lib/navigation/hrefs";
+import { editHref, logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
 import { LatestLog } from "./latest-log";
@@ -86,6 +86,7 @@ export const DocumentView = ({
         titles={titles}
         githubUrl={githubUrl}
         historyHref={historyHref}
+        editHref={banner === undefined && entry ? editHref(path) : undefined}
         log={log ? "available" : undefined}
         readingCurrent={banner === undefined}
       />

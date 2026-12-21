@@ -10,6 +10,7 @@ import {
   FILES_PREFIX,
   changesHref,
   compareHref,
+  editHref,
   filesHref,
   githubFileUrl,
   historyHref,
@@ -50,6 +51,7 @@ describe("history addresses", () => {
     expect(changesHref("plans/a b/c#d.md")).toBe("/changes/plans/a%20b/c%23d.md");
     expect(changesHref("README.md", OLD)).toBe(`/changes/README.md?since=${OLD}`);
     expect(logHref("plans/a b/c#d.md")).toBe("/log/plans/a%20b/c%23d.md");
+    expect(editHref("plans/a b/c#d.md")).toBe("/edit/plans/a%20b/c%23d.md");
   });
 
   it("make addresses that parseHistoryPath reads back as the same path", () => {

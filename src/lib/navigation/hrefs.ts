@@ -137,3 +137,13 @@ export const changesHref = (path: string, since?: string): string =>
  */
 export const logHref = (path: string): string =>
   `/log/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/**
+ * Builds the address of the page that edits a plan or a doc.
+ * @param path - A file's path from the repository root.
+ * @returns The address.
+ * @example
+ * editHref("plans/example/a.md"); // "/edit/plans/example/a.md"
+ */
+export const editHref = (path: string): string =>
+  `/edit/${path.split("/").map(encodeURIComponent).join("/")}`;

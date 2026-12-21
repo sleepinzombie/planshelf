@@ -25,6 +25,7 @@ import { FrontMatterCard, hasDetails } from "./front-matter-card";
  * @param props.titles - The title of every entry, by path.
  * @param props.githubUrl - Where the file is on GitHub.
  * @param props.historyHref - Where the file's history is, if it has a page.
+ * @param props.editHref - Where the entry is edited. Left out when it cannot be edited here.
  * @param props.log - Whether the document has a log to show: `available` adds a Log tab that leads to
  * it, and `current` is for the log page itself, where Log is the current tab.
  * @param props.readingCurrent - Whether the page shows the current version, which is what the Read
@@ -40,6 +41,7 @@ export const DocumentHeader = ({
   titles,
   githubUrl,
   historyHref,
+  editHref,
   log,
   readingCurrent,
 }: {
@@ -49,6 +51,7 @@ export const DocumentHeader = ({
   titles: ReadonlyMap<string, string>;
   githubUrl: string;
   historyHref?: string;
+  editHref?: string;
   log?: "available" | "current";
   readingCurrent: boolean;
 }): ReactElement => (
@@ -87,6 +90,7 @@ export const DocumentHeader = ({
       logCurrent={log === "current"}
       historyHref={historyHref}
       changesHref={historyHref ? changesHref(path) : undefined}
+      editHref={editHref}
       readingCurrent={readingCurrent}
     />
 
