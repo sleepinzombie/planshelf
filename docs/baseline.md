@@ -273,7 +273,18 @@ repository Planshelf reads is renamed or moved, update all four values.
   and never taken from a request, and only to `INDEX.md` and Markdown files one level below a project folder under
   `plans/` or `docs/`. It does not refresh tokens: the request gate does that, and an expired token is reported so
   the user signs in again. Its failures are logged as one fixed line with an HTTP status, with no token, repository
-  name, path or text. Nothing in the app calls it yet.
+  name, path or text.
+- The editor (`/edit/<path>`, reached from the Edit tab of a plan or doc) is the one caller. It has no route handlers:
+  its two buttons, Review and Save, post to one server action, and its live preview posts to another, so Next.js
+  accepts them only by POST and compares the request's origin with the host. Each action checks the session and the
+  allowlist again. Both run in the page's own request, so the request gate has already refreshed a token that was
+  about to expire. Save works everything out on the server from what GitHub holds: it opens the repository as the
+  signed-in user, refuses when the head is not the one the editor loaded, reads the file and the index at that head,
+  prepares the files with the authoring rules and makes one commit holding the entry and its index row. Nothing
+  taken from the form names a file other than the entry's own path, which has to be a plan or a doc the repository
+  lists. The text is scanned for secrets with no way to save past a finding. The scan uses the same patterns as the repository's own filing script, with one exception: a value after a `--flag=` that is only lower-case or only upper-case words joined by hyphens or underscores is read as a resource name, such as a secret's name in a command, and not as a credential. A failure leaves the page as it was, so
+  the text the user typed is kept, and says why in fixed words. The preview renders with the same sanitising pipeline
+  as the document page and is limited to 900,000 characters. A save redirects to the document.
 
 ## Tracking
 
