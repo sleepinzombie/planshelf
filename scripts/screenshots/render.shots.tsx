@@ -53,20 +53,43 @@ vi.mock("next/navigation", async (importOriginal) => ({
   }),
 }));
 
+// The editor's actions run on the server and nothing runs in the picture, so they are stand-ins.
+vi.mock("@/features/editor/edit-action", () => ({
+  /**
+   * A stand-in for the action that reviews and saves.
+   * @returns The idle state.
+   */
+  editEntry: async () => ({ status: "idle" }),
+}));
+vi.mock("@/features/editor/preview-action", () => ({
+  /**
+   * A stand-in for the action that renders the preview.
+   * @returns Nothing.
+   */
+  previewMarkdown: async () => null,
+}));
+
 import { AppFrame } from "@/components/shell/app-frame";
 import { CommandPalette } from "@/components/shell/command-palette/command-palette";
 import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
+import { renderMarkdown } from "@/components/markdown/markdown";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { ReferencedLinks } from "@/features/document/referenced-links";
 import { SettingsView } from "@/features/settings/settings-view";
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
+import { EditorView } from "@/features/editor/editor-view";
+import { FailureNotice } from "@/features/editor/failure-notice";
+import { ReviewPanel } from "@/features/editor/review-panel";
 import { EntryList } from "@/features/entries/entry-list";
 import { parseFilters } from "@/features/entries/filters";
 import { DiffView } from "@/features/history/diff-view/diff-view";
 import { HistoryList } from "@/features/history/history-list";
+import { splitDocument } from "@/lib/authoring/document";
+import { parseFrontMatter } from "@/lib/catalog/front-matter";
 import { summarise } from "@/lib/catalog/summary";
+import { diffLines, withContext } from "@/lib/diff/diff";
 import { NO_REPO } from "@/lib/markdown/context";
 
 import {
@@ -150,6 +173,73 @@ const pageDocument = (
 ): string =>
   `<!doctype html><html lang="en" data-theme="${theme}" class="${assets.fonts} h-full antialiased"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body class="min-h-full flex flex-col">${body}</body></html>`;
 
+/**
+ * Makes the editor's page for the sample document, with the preview filled in as the server would
+ * have filled it a moment after the page opened.
+ * @param extra - What to put below the form, such as a review or a notice.
+ * @returns The page's content.
+ */
+const editorPage = (extra: ReactElement[] = []): ReactElement => {
+  const parts = splitDocument(documentText);
+  const preview = renderToStaticMarkup(renderMarkdown(documentText).content);
+  const editor = renderToStaticMarkup(
+    createElement(EditorView, {
+      entry: entries[0]!,
+      fields: { ...parseFrontMatter(documentText), repos: "[example-owner/example-repo]" },
+      body: parts?.body ?? "",
+      sha: "a".repeat(40),
+      canSave: true,
+    }),
+  ).replace(/<p class="text-sm text-muted">The preview appears here\.<\/p>/, preview);
+  return createElement(
+    "div",
+    { className: "flex flex-col gap-6" },
+    createElement("div", { dangerouslySetInnerHTML: { __html: editor } }),
+    ...extra,
+  );
+};
+
+/**
+ * Does nothing, as nothing is typed into the picture.
+ * @returns Nothing.
+ */
+const ignore = (): void => undefined;
+
+/**
+ * Makes the editor with a conflict notice and a review of an edit that finishes the plan.
+ * @returns The page's content.
+ */
+const editorReview = (): ReactElement => {
+  const edited = documentText.replace(
+    "status: active\n---",
+    "status: done\nupdated: 2026-12-21\n---",
+  );
+  const lines = diffLines(documentText, edited) ?? [];
+  const diff = {
+    path: DOCUMENT,
+    rows: withContext(lines),
+    added: lines.filter((line) => line.type === "add").length,
+    removed: lines.filter((line) => line.type === "remove").length,
+    tooLarge: false,
+  };
+  return editorPage([
+    createElement(FailureNotice, {
+      state: { status: "failed", reason: "conflict", problems: [], findings: [] },
+      path: DOCUMENT,
+    }),
+    createElement(ReviewPanel, {
+      state: {
+        status: "review",
+        diffs: [diff],
+        warnings: ["line 31: email address j***@corp.test"],
+        defaultMessage: "Update Retry policy for webhooks",
+      },
+      message: "",
+      onMessage: ignore,
+    }),
+  ]);
+};
+
 describe("README screenshots", () => {
   it("renders every page, in light and dark", () => {
     const assets = builtAssets();
@@ -223,6 +313,8 @@ describe("README screenshots", () => {
         }),
         { path: `/history/${DOCUMENT}` },
       ),
+      editor: framed(editorPage(), { path: `/edit/${DOCUMENT}` }),
+      "editor-review": framed(editorReview(), { path: `/edit/${DOCUMENT}` }),
       settings: framed(createElement(SettingsView, { theme: undefined, lookupOn: false }), {
         path: "/settings",
       }),

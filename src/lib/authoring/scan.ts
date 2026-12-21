@@ -42,6 +42,25 @@ const SECRET_PATTERNS: readonly (readonly [string, RegExp])[] = [
   ],
 ];
 
+// A command-line flag such as `--secret=some-secret-name` names a resource in a document that
+// explains a command, and its value is a name rather than a credential. Only a flag followed by a
+// value made of lower-case words, or of upper-case words, joined by hyphens or underscores (with a
+// short number at the end at most) is let through. A real key has digits and mixed characters, and
+// a value after anything other than `--` is never let through, so `password: some-words-here` is
+// still blocked.
+const RESOURCE_NAME = /^(?:[a-z]+(?:[-_][a-z]+)+|[A-Z]+(?:_[A-Z]+)+)(?:[-_]\d{1,3})?$/;
+
+/**
+ * Tells whether a match for the secret assignment pattern is a flag that names a resource.
+ * @param line - The line the match is on.
+ * @param match - The match.
+ * @returns Whether it is `--flag=resource-name`, which is not a credential.
+ */
+const isFlagNamingResource = (line: string, match: RegExpMatchArray): boolean => {
+  const value = match[0].replace(/^[^:=]*[:=]\s*['"]?/, "");
+  return line.slice(0, match.index).endsWith("--") && RESOURCE_NAME.test(value);
+};
+
 const EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 // Plans legitimately mention placeholder addresses, so these never warn.
 const PLACEHOLDER_EMAIL_DOMAINS = [
@@ -85,6 +104,9 @@ export const scanText = (text: string): ScanResult => {
     const number = index + 1;
     for (const [label, pattern] of SECRET_PATTERNS) {
       for (const match of line.matchAll(pattern)) {
+        if (label === "secret assignment" && isFlagNamingResource(line, match)) {
+          continue;
+        }
         result.blocking.push({ line: number, message: `${label}: ${mask(match[0])}` });
       }
     }

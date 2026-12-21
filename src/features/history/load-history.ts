@@ -14,7 +14,7 @@ import { isGitHubError, type GitHubErrorKind } from "@/lib/github/reader/errors"
 import { type HistoryCommit } from "@/lib/github/reader/types";
 
 import { chooseSince } from "./changes-since";
-import { diffLines, withContext, type DiffRow } from "./diff";
+import { diffLines, withContext, type DiffRow } from "@/lib/diff/diff";
 import { compareSections, type SectionComparison } from "./section-changes";
 import { readEntry, type Entry, README_PATH } from "@/lib/catalog/entries";
 import { loadRepository } from "@/lib/catalog/load";
