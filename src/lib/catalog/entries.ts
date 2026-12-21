@@ -74,7 +74,7 @@ export const DOC_KINDS = ["write-up", "reference", "decision"] as const;
 export const README_PATH = "README.md";
 
 // One level of project folder and one Markdown file below it: nothing deeper is an entry.
-const ENTRY_PATH = /^(plans|docs)\/([^/]+)\/([^/]+)\.md$/;
+export const ENTRY_PATH = /^(plans|docs)\/([^/]+)\/([^/]+)\.md$/;
 
 /**
  * Tells what a path is, if it is an entry at all.
