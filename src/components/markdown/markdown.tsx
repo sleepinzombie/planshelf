@@ -49,14 +49,15 @@ const NO_DIGEST: RenderedDigest = { done: 0, open: 0, sections: [], summary: nul
 /**
  * Turns a sanitised tree into React elements.
  * @param tree - The tree made by the Markdown pipeline.
- * @param slots - What to put in the elements the app has added to the tree, by tag name.
+ * @param slots - What to put in the elements the app has added to the tree, by tag name. A slot for
+ * a tag the tree already has, such as `pre`, replaces the component that renders it.
  * @returns The elements.
  * @example
  * const elements = treeToElements(markdownToHast(body, context));
  */
 export const treeToElements = (
   tree: Root,
-  slots: Readonly<Record<string, () => ReactNode>> = {},
+  slots: Readonly<Record<string, (props: { children?: ReactNode }) => ReactNode>> = {},
 ): ReactNode =>
   toJsxRuntime(tree, {
     Fragment,
