@@ -62,7 +62,7 @@ describe("Sidebar", () => {
   it("gives each page link an icon that a screen reader skips, with the label still in the link", () => {
     const out = html(createElement(Sidebar, { login: "example-user" }));
 
-    for (const label of ["Dashboard", "List", "Conventions", "Drift"]) {
+    for (const label of ["Dashboard", "List", "New", "Conventions", "Drift"]) {
       expect(out).toMatch(
         new RegExp(
           `<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg><span [^>]*>${label}</span></a>`,
@@ -70,6 +70,12 @@ describe("Sidebar", () => {
       );
     }
     expect(out).not.toMatch(/<svg(?![^>]*aria-hidden="true")/);
+  });
+
+  it("links to the page that makes a new plan or doc", () => {
+    const out = html(createElement(Sidebar, { login: "example-user" }));
+
+    expect(out).toMatch(/<a [^>]*href="\/new"/);
   });
 
   it("keeps every label as text when the sidebar is a rail, hiding it from sight but not from a screen reader", () => {

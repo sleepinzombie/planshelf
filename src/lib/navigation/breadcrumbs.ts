@@ -20,6 +20,7 @@ export type Crumb = {
 const TOP_LEVEL: Readonly<Record<string, string>> = {
   "": "Dashboard",
   entries: "List",
+  new: "New plan or doc",
   search: "Search",
   drift: "Drift",
   conventions: "Conventions",
