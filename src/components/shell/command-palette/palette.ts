@@ -49,6 +49,7 @@ export type PalettePage = {
 export const PALETTE_PAGES: readonly PalettePage[] = [
   { label: "Dashboard", href: "/" },
   { label: "List", href: "/entries" },
+  { label: "New", href: "/new" },
   { label: "Conventions", href: CONVENTIONS_HREF },
   { label: "Drift", href: "/drift" },
   { label: "Settings", href: "/settings" },

@@ -12,70 +12,13 @@ import { prepareEdit } from "@/lib/authoring/prepare-edit";
 import { todayIn } from "@/lib/authoring/dates";
 import { parseFrontMatter } from "@/lib/catalog/front-matter";
 import { INDEX_PATH } from "@/lib/catalog/index-file";
-import { diffLines, withContext } from "@/lib/diff/diff";
 import { logFailure } from "@/lib/github/api";
-import { isGitHubError } from "@/lib/github/reader/errors";
 import { getWriter, openSnapshot } from "@/lib/github/repository";
 import { getWriteConfig } from "@/lib/github/write/config";
-import { isWriteError } from "@/lib/github/write/errors";
 
 import type { EditRequest } from "./edit-input";
-import type { EditState, FailureReason, ReviewDiff } from "./edit-state";
-
-/** A save that went through. */
-export type Saved = { status: "saved"; path: string };
-
-/**
- * Builds a failed state.
- * @param reason - Why.
- * @param problems - What is wrong with the values.
- * @param findings - What a scan found.
- * @returns The state.
- */
-const failed = (
-  reason: FailureReason,
-  problems: string[] = [],
-  findings: string[] = [],
-): EditState => ({
-  status: "failed",
-  reason,
-  problems,
-  findings,
-});
-
-/**
- * Turns an error from reading or writing into the reason the page explains.
- * @param error - Anything that was thrown.
- * @returns The reason, or null when the error is not one from GitHub, which is then thrown on so a
- * redirect to sign-in keeps its meaning.
- */
-const reasonOf = (error: unknown): FailureReason | null => {
-  if (!isWriteError(error) && !isGitHubError(error)) {
-    return null;
-  }
-  if (error.kind === "refused") {
-    return "invalid";
-  }
-  return error.kind === "invalid" ? "unavailable" : error.kind;
-};
-
-/**
- * Compares the old and the new text of a file for the review.
- * @param path - The file's path.
- * @param before - The text now.
- * @param after - The text after the save.
- * @returns The lines that change.
- */
-const reviewOf = (path: string, before: string, after: string): ReviewDiff => {
-  const lines = diffLines(before, after);
-  return {
-    path,
-    rows: lines ? withContext(lines) : [],
-    added: lines?.filter((line) => line.type === "add").length ?? 0,
-    removed: lines?.filter((line) => line.type === "remove").length ?? 0,
-    tooLarge: lines === null,
-  };
-};
+import type { EditState } from "./edit-state";
+import { failed, reasonOf, reviewOf, type Saved } from "./outcome";
 
 /**
  * Does what the form asks for.

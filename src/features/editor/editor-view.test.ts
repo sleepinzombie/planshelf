@@ -140,7 +140,8 @@ describe("FailureNotice", () => {
     html(
       createElement(FailureNotice, {
         state: { status: "failed", reason, problems, findings },
-        path: PLAN.path,
+        reopen: { href: `/edit/${PLAN.path}`, label: "Open the latest version" },
+        history: `/history/${PLAN.path}`,
       }),
     );
 
@@ -167,6 +168,17 @@ describe("FailureNotice", () => {
       /<a(?=[^>]*href="\/edit\/plans\/alpha\/2026-03-01-third.md")(?=[^>]*target="_blank")(?=[^>]*rel="noopener")/,
     );
     expect(out).toContain('href="/history/plans/alpha/2026-03-01-third.md"');
+  });
+
+  it("leaves out the history link when there is no file yet", () => {
+    const out = html(
+      createElement(FailureNotice, {
+        state: { status: "failed", reason: "conflict", problems: [], findings: [] },
+        reopen: { href: "/new", label: "Start again from the latest" },
+      }),
+    );
+    expect(out).toContain("Start again from the latest");
+    expect(out).not.toContain("history");
   });
 
   it("links to sign in again, in a new tab, when the token ran out", () => {

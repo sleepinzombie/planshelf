@@ -5,7 +5,7 @@
  * out, because the page itself already says so.
  */
 
-import { BookOpen, LayoutDashboard, ListChecks, TriangleAlert } from "lucide-react";
+import { BookOpen, LayoutDashboard, ListChecks, Plus, TriangleAlert } from "lucide-react";
 import { Suspense, type ReactElement, type ReactNode } from "react";
 
 import { AccountMenu } from "@/components/shell/account-menu";
@@ -86,6 +86,15 @@ const ProjectsPlaceholder = (): ReactElement => (
   </div>
 );
 
+/** The pages the sidebar links to, in its order. */
+const PAGES = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/entries", label: "List", icon: ListChecks },
+  { href: "/new", label: "New", icon: Plus },
+  { href: CONVENTIONS_HREF, label: "Conventions", icon: BookOpen },
+  { href: "/drift", label: "Drift", icon: TriangleAlert },
+] as const;
+
 /**
  * Renders the sidebar's content. It is placed by the app frame, which is also what turns it into
  * a drawer on a phone.
@@ -123,46 +132,18 @@ export const Sidebar = ({
     <SearchLauncher />
     <nav aria-label="Main">
       <ul className="flex flex-col gap-0.5">
-        <li>
-          <NavLink
-            href="/"
-            match={{ kind: "path", path: "/" }}
-            icon={<Icon icon={LayoutDashboard} />}
-            label="Dashboard"
-          >
-            Dashboard
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            href="/entries"
-            match={{ kind: "list" }}
-            icon={<Icon icon={ListChecks} />}
-            label="List"
-          >
-            List
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            href={CONVENTIONS_HREF}
-            match={{ kind: "path", path: CONVENTIONS_HREF }}
-            icon={<Icon icon={BookOpen} />}
-            label="Conventions"
-          >
-            Conventions
-          </NavLink>
-        </li>
-        <li>
-          <NavLink
-            href="/drift"
-            match={{ kind: "path", path: "/drift" }}
-            icon={<Icon icon={TriangleAlert} />}
-            label="Drift"
-          >
-            Drift
-          </NavLink>
-        </li>
+        {PAGES.map(({ href, label, icon }) => (
+          <li key={href}>
+            <NavLink
+              href={href}
+              match={href === "/entries" ? { kind: "list" } : { kind: "path", path: href }}
+              icon={<Icon icon={icon} />}
+              label={label}
+            >
+              {label}
+            </NavLink>
+          </li>
+        ))}
       </ul>
     </nav>
     <nav aria-label="Projects">

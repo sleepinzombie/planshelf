@@ -9,7 +9,6 @@ import type { ReactElement } from "react";
 
 import { CARD } from "@/components/ui/styles";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
-import { editHref, historyHref } from "@/lib/navigation/hrefs";
 
 import type { EditState } from "./edit-state";
 import { FAILURE_MESSAGES } from "./failure-messages";
@@ -20,17 +19,23 @@ const LINK = "text-accent hover:underline";
  * Renders the notice.
  * @param props - The component's props.
  * @param props.state - A failed state.
- * @param props.path - The entry's path.
+ * @param props.reopen - Where to open the latest state of the repository after a conflict, in a new
+ * tab, and what to call it.
+ * @param props.reopen.href - The address.
+ * @param props.reopen.label - What the link says.
+ * @param props.history - Where the file's history is, if there is a file. A new entry has none yet.
  * @returns The notice.
  * @example
- * <FailureNotice state={{ status: "failed", reason: "conflict", problems: [], findings: [] }} path={path} />
+ * <FailureNotice state={failed} reopen={{ href: "/edit/plans/p/a.md", label: "Open the latest version" }} />
  */
 export const FailureNotice = ({
   state,
-  path,
+  reopen,
+  history,
 }: {
   state: Extract<EditState, { status: "failed" }>;
-  path: string;
+  reopen: { href: string; label: string };
+  history?: string;
 }): ReactElement => {
   const message = FAILURE_MESSAGES[state.reason];
   return (
@@ -46,12 +51,14 @@ export const FailureNotice = ({
       )}
       {state.reason === "conflict" && (
         <p className="flex flex-wrap gap-4 text-sm">
-          <Link href={editHref(path)} target="_blank" rel="noopener" className={LINK}>
-            Open the latest version
+          <Link href={reopen.href} target="_blank" rel="noopener" className={LINK}>
+            {reopen.label}
           </Link>
-          <Link href={historyHref(path)} target="_blank" rel="noopener" className={LINK}>
-            See the file&apos;s history
-          </Link>
+          {history && (
+            <Link href={history} target="_blank" rel="noopener" className={LINK}>
+              See the file&apos;s history
+            </Link>
+          )}
         </p>
       )}
       {state.reason === "unauthorized" && (
