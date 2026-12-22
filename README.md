@@ -163,33 +163,46 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 
 - [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
 - A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes. To start one, press "Use this template" on [planshelf-starter](https://github.com/sleepinzombie/planshelf-starter), which holds made-up plans and docs in that layout, with templates and a writing guide.
-- A GitHub account, to create the GitHub App that handles sign-in.
+- A GitHub account, to create the GitHub App that handles sign-in, and to fork this repository if you deploy your own copy.
+- Optionally a [Vercel](https://vercel.com) account, to deploy it. Any host that runs Next.js works, and these steps use Vercel because that is what the project itself runs on.
 
-### 1. Create the GitHub App
+### 1. Create your own GitHub App
 
-Planshelf uses a GitHub App for **user sign-in only**. In your account's developer settings, create an app with these settings:
+Planshelf uses a GitHub App to sign you in and to read and save files **with your own token**. It has no private key, so it never acts as the app itself. Each person who runs Planshelf creates their own app, which then trusts nobody but its owner.
+
+In your account's **Settings, Developer settings, GitHub Apps**, choose **New GitHub App** and set:
 
 | Setting | Value |
 | --- | --- |
-| Callback URL | `http://localhost:3000/auth/callback` (add your deployed origin's callback too) |
+| GitHub App name | Any name that is free, such as `my-planshelf`. It cannot be changed to one that is taken |
+| Homepage URL | Your deployed address, or `http://localhost:3000` for now |
+| Callback URL | `http://localhost:3000/auth/callback`. Add one for each address you serve it from later, such as `https://your-project.vercel.app/auth/callback`. GitHub matches them exactly, with no wildcards |
 | Expire user authorisation tokens | On |
-| Request user authorisation during installation | Off |
-| Webhook | Inactive |
-| Repository permissions | Contents: read and write (so a save can be a commit), Metadata: read-only. Issues and Pull requests: read-only, only for the optional lookup of pull request and issue details. |
-| Where it can be installed | Only on your account |
+| Request user authorisation (OAuth) during installation | Off |
+| Webhook | Untick Active |
+| Repository permissions | **Contents: read and write**, so that a save can be a commit. **Issues: read-only** and **Pull requests: read-only**, only for the optional lookup of pull request and issue details. **Metadata: read-only**, which GitHub adds itself |
+| Account, organisation and enterprise permissions | None |
+| Where can this GitHub App be installed? | Only on this account |
 
-Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so install it on that repository alone, or on others only when you want the lookup of their pull requests and issues. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
+Then, on the app's page:
 
-### 2. Install and configure
+1. Copy the **Client ID**, and choose **Generate a new client secret** and copy it at once, because GitHub shows it only once. Do not generate a private key.
+2. Choose **Install App**, pick your account, select **Only select repositories** and pick the one repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so keep the installation to that repository. Add another only if you want the lookup to show titles from a private repository, and know that the write permission then applies to it too. Planshelf itself writes only to the repository you name in its variables.
+
+[docs/baseline.md](docs/baseline.md#github-app) lists every setting of the project's own app.
+
+### 2. Get the code and configure it
+
+Fork this repository if you will deploy it, so that your host can build your copy, then clone your fork. To only try it locally, clone this one.
 
 ```sh
-git clone https://github.com/sleepinzombie/planshelf.git
+git clone https://github.com/<you>/planshelf.git
 cd planshelf
 bun install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
+Fill in `.env.local`. It is ignored by git, and no real value is ever committed. The commit name and email are one pair for the whole deployment, so use the identity you want in your plans repository's history.
 
 | Variable | Holds |
 | --- | --- |
@@ -202,7 +215,7 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `PLANS_COMMIT_NAME` | The name on every commit made from the app. Saving is refused when it is unset |
 | `PLANS_COMMIT_EMAIL` | The email address on every commit made from the app |
 | `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
-| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000` |
+| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000`. It must be one of the callback URLs of your GitHub App, with `/auth/callback` added |
 
 ### 3. Run it
 
@@ -211,6 +224,36 @@ bun run dev
 ```
 
 Open <http://localhost:3000> and sign in with GitHub. Without the variables above the app shows nothing: every page answers `503` with "Sign-in is not set up", which is the safe default.
+
+### 4. Deploy to Vercel
+
+1. In Vercel, choose **Add New, Project**, import your fork and keep the detected **Next.js** framework. Vercel finds `bun.lock` and installs with Bun, and `package.json` pins Node 24.
+2. Before the first deploy, add the ten variables from the table above in **Settings, Environment Variables**, for the **Production** environment. Mark them **Sensitive**. Set `APP_ORIGIN` to the address you will serve it from, such as `https://your-project.vercel.app`, and use a new `SESSION_SECRET` that differs from your local one.
+3. Back in your GitHub App, add `https://your-project.vercel.app/auth/callback` as a callback URL, and set the homepage URL to the same origin.
+4. Deploy, open the address and sign in. If it answers `503` with "Sign-in is not set up", a variable is missing or malformed. Redeploy after changing a variable.
+5. Run `bun run smoke https://your-project.vercel.app` to check every route without a session. Every request should pass.
+
+Notes:
+
+- Vercel's **Preview** deployments get random addresses that your GitHub App's callback URLs do not list, so sign-in works only on addresses you add. A preview that should work needs its own stable address, its own callback URL and its own variables, as the project's own `main` preview has. Most self-hosters skip previews and deploy `main`.
+- Sign-in stays behind the allowlist whatever the address is: only the user IDs in `ALLOWED_GITHUB_USER_IDS` get in.
+- The project's own deployment limits the number of sign-in attempts with a Vercel firewall rule on `/auth/`. You may do the same: **Firewall, Custom Rules, Rate Limit**, for requests whose path starts with `/auth/`, about 20 a minute per IP address. The free plan allows one such rule. There is no limit on the editor, because every request there needs a signed-in, allowlisted user.
+- The project's own production builds from a branch named `release` and moves it only through reviewed pull requests ([docs/releasing.md](docs/releasing.md)). You do not need that: point your production at `main`, or at any branch you like.
+
+### The free tier's limits
+
+Vercel's free Hobby plan is for personal, non-commercial use, and it has monthly limits. At the time of writing they are 4 hours of active CPU, 1,000,000 function invocations and 360 GB-hours of memory, and going over one can **pause the whole account**, and a paused account does not resume on its own. Check Vercel's current limits, because they change. One person reading and editing uses a tiny part of them: the editor's live preview sends a request after each pause in typing, about 30 to 50 in an editing session. A search engine or a crawler is not a risk, because every page asks for sign-in first and `robots.txt` disallows everything. Do not give the address to many people, and do not point load tests at it.
+
+## Forking
+
+A fork is a normal repository with the project's CI and scripts in it. What to know:
+
+- **`leak-check` needs two secrets, or it fails.** It guards a public repository against mentioning the private one it reads, and it fails closed when its secrets are missing, so a fork's CI is red until you act. Either add `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` as Actions secrets (and as Dependabot secrets, which Dependabot's pull requests read) naming your own plans repository, or, if your fork is private and never mentions it, delete the `leak-check` job from `.github/workflows/ci.yml` and from any required checks. Run the same check locally with `bun run check:leaks`.
+- **GitHub turns Actions off in a new fork** until you enable it in the fork's Actions tab.
+- **The release workflow does nothing unless a branch named `release` moves.** `.github/workflows/release.yml` tags a version and publishes a GitHub Release when `release` is pushed to. If you do not use that branch, ignore it or delete the file. [docs/releasing.md](docs/releasing.md) explains the process the project itself follows.
+- **`bun run status` is the maintainer's.** `scripts/set-status.mjs` moves issues on the maintainer's own project board and is hard-coded to it, so it will refuse to run for you. The workflow rules in `AGENTS.md` that mention the board are the maintainer's too. Change or remove them if you contribute through your own board.
+- **Keep your plans repository's name out of the fork's code and commits**, as `AGENTS.md` asks, if your fork is public. The variables are the only place it should appear.
+- **Pull upstream changes** by adding this repository as a remote named `upstream`, then fetching it and merging or rebasing when you want them. Planshelf has no database, so there is nothing to migrate.
 
 ## Scripts
 
