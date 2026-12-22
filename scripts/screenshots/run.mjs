@@ -64,6 +64,8 @@ const SHOTS = [
   { name: "list", width: 1440, height: 760 },
   { name: "history", width: 1440, height: 760 },
   { name: "reference-details", width: 1440, height: 640 },
+  { name: "new", width: 1440, height: 1700 },
+  { name: "new-review", width: 1440, height: 2700 },
   { name: "editor", width: 1440, height: 1900 },
   { name: "editor-review", width: 1440, height: 2600 },
   { name: "settings", width: 1440, height: 640 },

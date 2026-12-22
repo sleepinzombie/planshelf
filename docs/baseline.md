@@ -285,6 +285,14 @@ repository Planshelf reads is renamed or moved, update all four values.
   lists. The text is scanned for secrets with no way to save past a finding. The scan uses the same patterns as the repository's own filing script, with one exception: a value after a `--flag=` that is only lower-case or only upper-case words joined by hyphens or underscores is read as a resource name, such as a secret's name in a command, and not as a credential. A failure leaves the page as it was, so
   the text the user typed is kept, and says why in fixed words. The preview renders with the same sanitising pipeline
   as the document page and is limited to 900,000 characters. A save redirects to the document.
+- The New page (`/new`, linked from the sidebar and the command palette) makes a plan or a doc the same way, through
+  one server action for Review and Save, and the same preview action. It reads the repository only to list the
+  projects and the entries a new one could replace, and sends the page nothing of any file's content. Save works the
+  new file, its row in the index and the change to an entry it replaces (abandoned for a plan, archived for a doc)
+  out on the server and commits them together. The project has to exist, unless the user chose a new one on purpose,
+  and a new project's name has to be kebab-case and unused. The file's date and the dates in it come from
+  `PLANS_TIMEZONE`, and the commit subject follows the repository's own filing script. The text it starts from is
+  built into the app, and the repository's own templates are not read.
 
 ## Tracking
 
