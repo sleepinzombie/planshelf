@@ -24,7 +24,7 @@ It reads the repository through the GitHub API with **your own token** and rende
 [![Bun](https://img.shields.io/badge/Bun-packages%20and%20scripts-fbf0df?logo=bun&logoColor=black)](https://bun.com)
 [![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
-[Live site](https://planshelf.vercel.app) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Releasing](docs/releasing.md) · [Contributing](#contributing)
+[Live site](https://planshelf.vercel.app) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Repository format](docs/repository-format.md) · [Releasing](docs/releasing.md) · [Contributing](#contributing)
 
 <br>
 
@@ -162,7 +162,7 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 ### Prerequisites
 
 - [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
-- A private GitHub repository of Markdown plans and docs that you can read.
+- A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes.
 - A GitHub account, to create the GitHub App that handles sign-in.
 
 ### 1. Create the GitHub App
