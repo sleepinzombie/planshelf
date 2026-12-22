@@ -9,7 +9,6 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { BUTTON, BUTTON_PRIMARY } from "@/components/ui/styles";
-import { viewHref } from "@/lib/navigation/hrefs";
 
 /** What the editor is doing, which decides the buttons and the line of text. */
 export type BarState = "pending" | "reviewing" | "failed" | "unchanged" | "changed";
@@ -25,21 +24,21 @@ const NOTES: Record<BarState, string> = {
 /**
  * Renders the bar.
  * @param props - The component's props.
- * @param props.path - The entry's path, which Cancel goes back to.
+ * @param props.cancelHref - Where Cancel goes back to.
  * @param props.state - What the editor is doing.
  * @param props.disabled - Whether the buttons that send the form are off.
  * @param props.onReview - Called when Review is pressed, to note what was reviewed.
  * @returns The bar.
  * @example
- * <ActionBar path={path} state="changed" disabled={false} onReview={noteDraft} />
+ * <ActionBar cancelHref="/entries" state="changed" disabled={false} onReview={noteDraft} />
  */
 export const ActionBar = ({
-  path,
+  cancelHref,
   state,
   disabled,
   onReview,
 }: {
-  path: string;
+  cancelHref: string;
   state: BarState;
   disabled: boolean;
   onReview: () => void;
@@ -70,7 +69,7 @@ export const ActionBar = ({
         Save to the repository
       </button>
     )}
-    <Link prefetch={false} href={viewHref(path)} className={BUTTON}>
+    <Link prefetch={false} href={cancelHref} className={BUTTON}>
       Cancel
     </Link>
     <p role="status" className="text-sm text-muted">

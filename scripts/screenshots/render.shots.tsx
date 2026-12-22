@@ -225,7 +225,8 @@ const editorReview = (): ReactElement => {
   return editorPage([
     createElement(FailureNotice, {
       state: { status: "failed", reason: "conflict", problems: [], findings: [] },
-      path: DOCUMENT,
+      reopen: { href: `/edit/${DOCUMENT}`, label: "Open the latest version" },
+      history: `/history/${DOCUMENT}`,
     }),
     createElement(ReviewPanel, {
       state: {
