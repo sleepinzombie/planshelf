@@ -163,33 +163,46 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 
 - [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
 - A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes. To start one, press "Use this template" on [planshelf-starter](https://github.com/sleepinzombie/planshelf-starter), which holds made-up plans and docs in that layout, with templates and a writing guide.
-- A GitHub account, to create the GitHub App that handles sign-in.
+- A GitHub account, to create the GitHub App that handles sign-in, and to fork this repository if you deploy your own copy.
+- Optionally a [Vercel](https://vercel.com) account, to deploy it. Any host that runs Next.js works, and these steps use Vercel because that is what the project itself runs on.
 
-### 1. Create the GitHub App
+### 1. Create your own GitHub App
 
-Planshelf uses a GitHub App for **user sign-in only**. In your account's developer settings, create an app with these settings:
+Planshelf uses a GitHub App to sign you in and to read and save files **with your own token**. It has no private key, so it never acts as the app itself. Each person who runs Planshelf creates their own app, which then trusts nobody but its owner.
+
+In your account's **Settings, Developer settings, GitHub Apps**, choose **New GitHub App** and set:
 
 | Setting | Value |
 | --- | --- |
-| Callback URL | `http://localhost:3000/auth/callback` (add your deployed origin's callback too) |
+| GitHub App name | Any name that is free, such as `my-planshelf`. It cannot be changed to one that is taken |
+| Homepage URL | Your deployed address, or `http://localhost:3000` for now |
+| Callback URL | `http://localhost:3000/auth/callback`. Add one for each address you serve it from later, such as `https://your-project.vercel.app/auth/callback`. GitHub matches them exactly, with no wildcards |
 | Expire user authorisation tokens | On |
-| Request user authorisation during installation | Off |
-| Webhook | Inactive |
-| Repository permissions | Contents: read and write (so a save can be a commit), Metadata: read-only. Issues and Pull requests: read-only, only for the optional lookup of pull request and issue details. |
-| Where it can be installed | Only on your account |
+| Request user authorisation (OAuth) during installation | Off |
+| Webhook | Untick Active |
+| Repository permissions | **Contents: read and write**, so that a save can be a commit. **Issues: read-only** and **Pull requests: read-only**, only for the optional lookup of pull request and issue details. **Metadata: read-only**, which GitHub adds itself |
+| Account, organisation and enterprise permissions | None |
+| Where can this GitHub App be installed? | Only on this account |
 
-Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so install it on that repository alone, or on others only when you want the lookup of their pull requests and issues. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
+Then, on the app's page:
 
-### 2. Install and configure
+1. Copy the **Client ID**, and choose **Generate a new client secret** and copy it at once, because GitHub shows it only once. Do not generate a private key.
+2. Choose **Install App**, pick your account, select **Only select repositories** and pick the one repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so keep the installation to that repository. Add another only if you want the lookup to show titles from a private repository, and know that the write permission then applies to it too. Planshelf itself writes only to the repository you name in its variables.
+
+[docs/baseline.md](docs/baseline.md#github-app) lists every setting of the project's own app.
+
+### 2. Get the code and configure it
+
+Fork this repository if you will deploy it, so that your host can build your copy, then clone your fork. To only try it locally, clone this one.
 
 ```sh
-git clone https://github.com/sleepinzombie/planshelf.git
+git clone https://github.com/<you>/planshelf.git
 cd planshelf
 bun install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
+Fill in `.env.local`. It is ignored by git, and no real value is ever committed. The commit name and email are one pair for the whole deployment, so use the identity you want in your plans repository's history.
 
 | Variable | Holds |
 | --- | --- |
@@ -202,7 +215,7 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `PLANS_COMMIT_NAME` | The name on every commit made from the app. Saving is refused when it is unset |
 | `PLANS_COMMIT_EMAIL` | The email address on every commit made from the app |
 | `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
-| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000` |
+| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000`. It must be one of the callback URLs of your GitHub App, with `/auth/callback` added |
 
 ### 3. Run it
 
