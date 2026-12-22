@@ -162,7 +162,7 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 ### Prerequisites
 
 - [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
-- A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes.
+- A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes. To start one, press "Use this template" on [planshelf-starter](https://github.com/sleepinzombie/planshelf-starter), which holds made-up plans and docs in that layout, with templates and a writing guide.
 - A GitHub account, to create the GitHub App that handles sign-in.
 
 ### 1. Create the GitHub App
