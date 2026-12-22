@@ -224,3 +224,22 @@ describe("failures from GitHub", () => {
     await expect(performEdit(request, TOKEN)).rejects.toThrow("NEXT_REDIRECT");
   });
 });
+
+describe("what is logged", () => {
+  it("never holds the text, the path or the token, whatever fails", async () => {
+    const log = vi.spyOn(console, "error");
+    const hostile = {
+      ...request,
+      intent: "save" as const,
+      body: `${BODY}<script>SECRET-BODY</script>\n`,
+    };
+    for (const kind of ["unauthorized", "forbidden", "conflict", "unavailable", "rate-limited"]) {
+      mocks.commit.mockRejectedValueOnce(error("WriteError", kind));
+      await performEdit(hostile, TOKEN);
+    }
+    mocks.openSnapshot.mockRejectedValueOnce(error("GitHubError", "unavailable"));
+    await performEdit(hostile, TOKEN);
+    const logged = JSON.stringify(log.mock.calls);
+    for (const secret of ["SECRET-BODY", TOKEN, PATH]) expect(logged).not.toContain(secret);
+  });
+});

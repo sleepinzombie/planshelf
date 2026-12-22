@@ -58,7 +58,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
-| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first |
+| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first. The editor has no rate limit: the free plan allows one rate-limit rule and sign-in uses it, and every editor request needs a signed-in, allowlisted user. The preview sends about 30 to 50 requests in an editing session, far below the plan's monthly invocations |
 | Environment variables | The ones listed under "Environment variables" below, all marked Sensitive: one set scoped to Production only, and one scoped to Preview for the `main` branch only. None for Development. Other branches' preview deployments have no variables, so sign-in does not work there |
 
 ## GitHub App
@@ -263,8 +263,10 @@ repository Planshelf reads is renamed or moved, update all four values.
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
   from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
-- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
-  and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
+- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
+  editor pages and a signed-out post to each save action, which must answer a redirect to sign-in with
+  `Cache-Control: private, no-store`. It runs in CI and, after a release, against production:
+  `bun run smoke https://planshelf.vercel.app`.
 - Saving (`src/lib/github/write/`) makes one commit on the repository's default branch with the signed-in user's
   token, holding every file of the save at once. It reads the branch head, refuses when the head is not the one the
   editor started from, builds the tree and the commit with the author and committer set to `PLANS_COMMIT_NAME` and
@@ -293,6 +295,15 @@ repository Planshelf reads is renamed or moved, update all four values.
   and a new project's name has to be kebab-case and unused. The file's date and the dates in it come from
   `PLANS_TIMEZONE`, and the commit subject follows the repository's own filing script. The text it starts from is
   built into the app, and the repository's own templates are not read.
+
+- What the write path is held to, by tests that fail the build: `write-callers.test.ts` reads the source and allows only
+  the two `perform` modules to ask for the writer, only from files that start with `"use server"`, and only the three
+  action files to exist, each calling `requireUser()` before it reads anything from the form, with no route handler
+  touching the writer. Values that go into front matter may not hold a line break of any kind the reader splits on
+  (including `\r`, `\x85` and the Unicode line and paragraph separators) or a control character, a title may not hold
+  `](` or end in a backslash, and `supersedes` and `related` must be writable entry paths. The live preview is attacked
+  with the same vectors as the document page. The session cookie is `SameSite=Lax`, which lets the cookie through on
+  GitHub's redirect back and is not sent on a cross-site `POST`, which Next.js refuses by origin as well.
 
 ## Tracking
 

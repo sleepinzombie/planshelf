@@ -9,7 +9,7 @@
  * a mistake in the app's list cannot hide behind a copy of itself.
  *
  * Under `/auth/` the whole run makes four requests, well below the 20 a minute the production
- * rate limit allows.
+ * rate limit allows, and the two posts to the editor pages are far below the limit on those.
  *
  * Run it from the repository root, against a server that is already up:
  *
@@ -70,6 +70,8 @@ const CSP_DIRECTIVES = [
  * @property {boolean} csp - Whether the response must carry the Content Security Policy of a page.
  * @property {string} [policy] - A different policy, written out in full, that the response must carry
  * instead, such as the one the images from the repository get.
+ * @property {string} [method] - The request's method. Defaults to GET.
+ * @property {string} [requestBody] - The body to send with it, for a method that has one.
  * @property {Record<string, string>} [headers] - Request headers to send.
  * @property {boolean} [clearsSession] - Whether the response must clear the session cookie.
  */
@@ -105,6 +107,51 @@ export const ROUTES = [
     path: "/view/plans/example/2026-01-01-example.md",
     status: 303,
     location: /\/auth\/login\?returnTo=%2Fview%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "editor page",
+    path: "/edit/plans/example/2026-01-01-example.md",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fedit%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "new entry page",
+    path: "/new",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fnew$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    // What a save from the editor sends. With no session the gate turns it away before the action runs.
+    name: "save from the editor",
+    method: "POST",
+    path: "/edit/plans/example/2026-01-01-example.md",
+    headers: {
+      "next-action": "00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "content-type": "text/plain;charset=UTF-8",
+    },
+    requestBody: "[]",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fedit%2Fplans%2Fexample%2F2026-01-01-example\.md$/,
+    body: "text",
+    csp: true,
+  },
+  {
+    name: "save from the new entry page",
+    method: "POST",
+    path: "/new",
+    headers: {
+      "next-action": "00aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "content-type": "text/plain;charset=UTF-8",
+    },
+    requestBody: "[]",
+    status: 303,
+    location: /\/auth\/login\?returnTo=%2Fnew$/,
     body: "text",
     csp: true,
   },
@@ -337,6 +384,8 @@ export const runSmoke = async (baseUrl, fetchImpl = fetch) => {
     let problems;
     try {
       const response = await fetchImpl(new URL(route.path, baseUrl), {
+        method: route.method,
+        body: route.requestBody,
         redirect: "manual",
         headers: route.headers,
         signal: AbortSignal.timeout(15_000),

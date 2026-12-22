@@ -131,6 +131,49 @@ describe("runSmoke", () => {
   });
 });
 
+describe("the editor's routes", () => {
+  it("are requested without a session, and the saves are sent as a POST with an action header", () => {
+    const names = ROUTES.map((route) => route.name);
+    for (const name of [
+      "editor page",
+      "new entry page",
+      "save from the editor",
+      "save from the new entry page",
+    ]) {
+      expect(names).toContain(name);
+    }
+    for (const route of ROUTES.filter((candidate) => candidate.name.startsWith("save from"))) {
+      expect(route.method).toBe("POST");
+      expect(route.headers["next-action"]).toMatch(/^[0-9a-f]{42}$/);
+      expect(route.status).toBe(303);
+    }
+  });
+
+  it("send their method and body, and fail when a save is answered with anything but a redirect to sign-in", async () => {
+    /** @type {{ method: string | undefined, body: string | undefined }[]} */
+    const seen = [];
+    /**
+     * Answers like a server that lets a save through.
+     * @param {string | URL | Request} input - The address.
+     * @param {RequestInit} [init] - The request options.
+     * @returns {Promise<Response>} A page that was not refused.
+     */
+    const lenient = async (input, init) => {
+      seen.push({ method: init?.method, body: init?.body });
+      return new Response("", { status: 200, headers: goodHeaders() });
+    };
+    const failures = await runSmoke("http://localhost:1", lenient);
+
+    expect(seen.filter((request) => request.method === "POST")).toHaveLength(2);
+    expect(
+      seen.filter((request) => request.method === "POST").every((request) => request.body === "[]"),
+    ).toBe(true);
+    expect(failures.map((failure) => failure.route.name)).toEqual(
+      expect.arrayContaining(["save from the editor", "save from the new entry page"]),
+    );
+  });
+});
+
 describe("parseArgs and nonceOf", () => {
   it("reads the origin and the wait, and refuses anything else", () => {
     expect(parseArgs(["http://localhost:3000"])).toEqual({
