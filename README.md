@@ -225,6 +225,36 @@ bun run dev
 
 Open <http://localhost:3000> and sign in with GitHub. Without the variables above the app shows nothing: every page answers `503` with "Sign-in is not set up", which is the safe default.
 
+### 4. Deploy to Vercel
+
+1. In Vercel, choose **Add New, Project**, import your fork and keep the detected **Next.js** framework. Vercel finds `bun.lock` and installs with Bun, and `package.json` pins Node 24.
+2. Before the first deploy, add the ten variables from the table above in **Settings, Environment Variables**, for the **Production** environment. Mark them **Sensitive**. Set `APP_ORIGIN` to the address you will serve it from, such as `https://your-project.vercel.app`, and use a new `SESSION_SECRET` that differs from your local one.
+3. Back in your GitHub App, add `https://your-project.vercel.app/auth/callback` as a callback URL, and set the homepage URL to the same origin.
+4. Deploy, open the address and sign in. If it answers `503` with "Sign-in is not set up", a variable is missing or malformed. Redeploy after changing a variable.
+5. Run `bun run smoke https://your-project.vercel.app` to check every route without a session. Every request should pass.
+
+Notes:
+
+- Vercel's **Preview** deployments get random addresses that your GitHub App's callback URLs do not list, so sign-in works only on addresses you add. A preview that should work needs its own stable address, its own callback URL and its own variables, as the project's own `main` preview has. Most self-hosters skip previews and deploy `main`.
+- Sign-in stays behind the allowlist whatever the address is: only the user IDs in `ALLOWED_GITHUB_USER_IDS` get in.
+- The project's own deployment limits the number of sign-in attempts with a Vercel firewall rule on `/auth/`. You may do the same: **Firewall, Custom Rules, Rate Limit**, for requests whose path starts with `/auth/`, about 20 a minute per IP address. The free plan allows one such rule. There is no limit on the editor, because every request there needs a signed-in, allowlisted user.
+- The project's own production builds from a branch named `release` and moves it only through reviewed pull requests ([docs/releasing.md](docs/releasing.md)). You do not need that: point your production at `main`, or at any branch you like.
+
+### The free tier's limits
+
+Vercel's free Hobby plan is for personal, non-commercial use, and it has monthly limits. At the time of writing they are 4 hours of active CPU, 1,000,000 function invocations and 360 GB-hours of memory, and going over one can **pause the whole account**, and a paused account does not resume on its own. Check Vercel's current limits, because they change. One person reading and editing uses a tiny part of them: the editor's live preview sends a request after each pause in typing, about 30 to 50 in an editing session. A search engine or a crawler is not a risk, because every page asks for sign-in first and `robots.txt` disallows everything. Do not give the address to many people, and do not point load tests at it.
+
+## Forking
+
+A fork is a normal repository with the project's CI and scripts in it. What to know:
+
+- **`leak-check` needs two secrets, or it fails.** It guards a public repository against mentioning the private one it reads, and it fails closed when its secrets are missing, so a fork's CI is red until you act. Either add `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` as Actions secrets (and as Dependabot secrets, which Dependabot's pull requests read) naming your own plans repository, or, if your fork is private and never mentions it, delete the `leak-check` job from `.github/workflows/ci.yml` and from any required checks. Run the same check locally with `bun run check:leaks`.
+- **GitHub turns Actions off in a new fork** until you enable it in the fork's Actions tab.
+- **The release workflow does nothing unless a branch named `release` moves.** `.github/workflows/release.yml` tags a version and publishes a GitHub Release when `release` is pushed to. If you do not use that branch, ignore it or delete the file. [docs/releasing.md](docs/releasing.md) explains the process the project itself follows.
+- **`bun run status` is the maintainer's.** `scripts/set-status.mjs` moves issues on the maintainer's own project board and is hard-coded to it, so it will refuse to run for you. The workflow rules in `AGENTS.md` that mention the board are the maintainer's too. Change or remove them if you contribute through your own board.
+- **Keep your plans repository's name out of the fork's code and commits**, as `AGENTS.md` asks, if your fork is public. The variables are the only place it should appear.
+- **Pull upstream changes** by adding this repository as a remote named `upstream`, then fetching it and merging or rebasing when you want them. Planshelf has no database, so there is nothing to migrate.
+
 ## Scripts
 
 | Command | What it does |
