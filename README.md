@@ -41,7 +41,7 @@ It reads the repository through the GitHub API with **your own token** and rende
 
 Plans and docs belong next to the code, in Markdown, in a repository. A repository is a poor place to read them: there is no overview, no search that understands them, and no way to see at a glance which plans are active.
 
-Planshelf puts a reading layer over that repository without copying it anywhere. It is **private** (only accounts you list can sign in), **safe** (content is fetched with the signed-in user's own GitHub token, so GitHub itself decides who may read it) and **read-only** (it can show, search and compare files, and never changes them).
+Planshelf puts a reading layer over that repository without copying it anywhere. It is **private** (only accounts you list can sign in), **safe** (content is fetched with the signed-in user's own GitHub token, so GitHub itself decides who may read it) and **careful with writes** (it can show, search and compare files, and an edit or a new plan or doc is saved as one commit made with your own token, only to the one repository you configure).
 
 The repository it reads is configured through environment variables, never in the code.
 
@@ -54,6 +54,7 @@ The repository it reads is configured through environment variables, never in th
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
 | **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
+| **Editing** | Edit a plan or doc, or make a new one, with a live preview, a review of exactly what will change, and a field guide. Each save is one commit that holds the file and its row in the index, with the same front matter, dates and commit subject as the repository's own filing script. A save is refused when the branch moved, or when the text holds something that looks like a secret. |
 | **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
 | **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
 | **Safe by default** | Sign-in with a GitHub App, an allowlist of numeric user IDs, an encrypted session cookie, sanitised Markdown, a nonce based Content Security Policy and nothing cached publicly. See [the security model](#security-model). |
@@ -151,6 +152,7 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 | Tokens | They live only in an encrypted, `HttpOnly` session cookie with the `__Host-` prefix, expire, and are revoked on GitHub when you sign out. They are never sent to the browser or logged. |
 | Repository content | Treated as untrusted. Markdown and HTML are parsed, sanitised against a GitHub-like allowlist and rendered as React elements, never inserted as an HTML string. An XSS test suite attacks the pipeline on every change. |
 | Scripts and styles | A Content Security Policy with a fresh nonce on every response and `strict-dynamic`. Inline styles from a file are removed. Diagrams are checked against an allowlist and shown as images that can run nothing. |
+| Saving | Saves are server actions, so Next.js accepts them only by POST and compares the request's origin with the host, and the session cookie is `SameSite=Lax`. Each action checks the session and the allowlist again. The code that writes takes the repository from the same configuration as the reader, never from a request, and writes only to the index and to plans and docs. A save refuses a stale branch head, never forces a push, and scans the text for secrets with no way past a finding. Failures are logged as fixed lines with no text, path or token. There is no rate limit on the editor: every action needs a signed-in, allowlisted user, and what a save can do is bounded by the checks above. |
 | Caching | Every route renders on request and answers `Cache-Control: private, no-store`. Only the framework's static files may be cached. |
 | Images and links | A relative link or image is resolved from the repository's own file list, never copied from the file, and other sites' images are never requested. |
 | The public repository | A CI job fails on any mention of the private repository, so this code can stay public. |
@@ -173,10 +175,10 @@ Planshelf uses a GitHub App for **user sign-in only**. In your account's develop
 | Expire user authorisation tokens | On |
 | Request user authorisation during installation | Off |
 | Webhook | Inactive |
-| Repository permissions | Contents: read-only, Metadata: read-only. Nothing else. |
+| Repository permissions | Contents: read and write (so a save can be a commit), Metadata: read-only. Issues and Pull requests: read-only, only for the optional lookup of pull request and issue details. |
 | Where it can be installed | Only on your account |
 
-Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
+Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so install it on that repository alone, or on others only when you want the lookup of their pull requests and issues. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
 
 ### 2. Install and configure
 
@@ -197,6 +199,9 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Yours is `gh api user -q .id` |
 | `PLANS_REPO_OWNER` | The owner of the repository Planshelf reads |
 | `PLANS_REPO_NAME` | The name of the repository Planshelf reads |
+| `PLANS_COMMIT_NAME` | The name on every commit made from the app. Saving is refused when it is unset |
+| `PLANS_COMMIT_EMAIL` | The email address on every commit made from the app |
+| `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
 | `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000` |
 
 ### 3. Run it
