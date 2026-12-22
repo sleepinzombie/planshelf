@@ -4,9 +4,11 @@
  * is changed line by line so the lines nobody touched stay exactly as they were.
  */
 
-import { DOC_KINDS, ENTRY_PATH, type EntryType } from "@/lib/catalog/entries";
+import { DOC_KINDS, type EntryType } from "@/lib/catalog/entries";
 import { parseFlowList, type FrontMatter } from "@/lib/catalog/front-matter";
+import { INDEX_PATH } from "@/lib/catalog/index-file";
 import { DOC_ORDER, PLAN_ORDER } from "@/lib/catalog/statuses";
+import { isWritablePath } from "@/lib/github/write/paths";
 
 import { KEBAB } from "./slug";
 
@@ -69,16 +71,22 @@ export const isIsoDate = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 
+// Every character that ends a line for the reader or for another tool that splits lines (the
+// filing script does), and the other control characters. A tab is the one control character a value
+// may hold. A value with any of these would be read back as more than one line, which is how a
+// value could add a key of its own.
+const LINE_OR_CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f\u0085\u2028\u2029]/;
+
 /**
  * Says what would go wrong if a value were written on a front matter line. The reader treats
  * a `#` after white space as the start of a comment and strips quotes around a value, so a value
- * that has either would not read back as it was written.
+ * that has either would not read back as written.
  * @param value - The text of one field.
  * @returns What is wrong, or null when the value is safe.
  */
 const unsafe = (value: string): string | null => {
-  if (/[\n\r]/.test(value)) {
-    return "must be on one line";
+  if (LINE_OR_CONTROL.test(value)) {
+    return "must be on one line, with no control characters";
   }
   if (/(^|\s)#/.test(value)) {
     return "cannot have a # after a space, because it would start a comment";
@@ -88,6 +96,31 @@ const unsafe = (value: string): string | null => {
   }
   return null;
 };
+
+/**
+ * Says what is wrong with a title, which is also written as the text of a link in the index, where
+ * the index reader finds an entry's path by looking for `](`.
+ * @param value - The title.
+ * @returns What is wrong, or null.
+ */
+const titleProblem = (value: string): string | null => {
+  if (value === "") {
+    return "is required";
+  }
+  if (value.includes("](")) {
+    return "cannot contain ](, because it would break the link in the index";
+  }
+  return value.endsWith("\\")
+    ? "cannot end with a backslash, because it would break the link in the index"
+    : null;
+};
+
+/**
+ * Tells whether a value is the path of an entry, the same shape the app is willing to write.
+ * @param value - A path from a field.
+ * @returns Whether it is a plan or a doc, with no part that could mean another place.
+ */
+const isEntryPath = (value: string): boolean => isWritablePath(value) && value !== INDEX_PATH;
 
 /**
  * Checks one value for the key it belongs to.
@@ -103,7 +136,7 @@ const checkValue = (type: EntryType, key: string, value: string): string | null 
   }
   switch (key) {
     case "title":
-      return value === "" ? "is required" : null;
+      return titleProblem(value);
     case "project":
       return KEBAB.test(value) ? null : "must be kebab-case";
     case "status":
@@ -120,11 +153,9 @@ const checkValue = (type: EntryType, key: string, value: string): string | null 
         ? null
         : "must list repositories as owner/name";
     case "supersedes":
-      return value === "" || ENTRY_PATH.test(value) ? null : "must be the path of an entry";
+      return value === "" || isEntryPath(value) ? null : "must be the path of an entry";
     case "related":
-      return parseFlowList(value).every((path) => ENTRY_PATH.test(path))
-        ? null
-        : "must list paths of entries";
+      return parseFlowList(value).every(isEntryPath) ? null : "must list paths of entries";
     default:
       return null;
   }

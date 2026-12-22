@@ -115,6 +115,84 @@ describe("validateFields", () => {
   });
 });
 
+describe("values that would be read back as more than one line", () => {
+  // The reader splits on all of these, and so does the repository's own filing script.
+  it.each(["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"])(
+    "refuses %j in any field, so a value cannot add a key of its own",
+    (separator) => {
+      for (const key of ["title", "source", "repos", "supersedes", "related"]) {
+        const problems = validateFields("doc", { [key]: `value${separator}status: archived` });
+        expect(problems.length, key).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  it("refuses other control characters, and allows a tab", () => {
+    for (const control of ["\0", "\x01", "\x08", "\x1b", "\x7f"]) {
+      expect(validateFields("plan", { source: `a${control}b` })).toHaveLength(1);
+    }
+    expect(validateFields("plan", { source: "a\tb" })).toEqual([]);
+  });
+
+  it("reads a value that is accepted back as written, on one line", () => {
+    const title = "Plan: a | b, c & d <e> 日本語 \u00e9";
+    const fields = parseFrontMatter(renderFrontMatter("plan", { title, source: "s" }));
+    expect(validateFields("plan", { title })).toEqual([]);
+    expect(fields.title).toBe(title);
+    expect(Object.keys(fields)).toEqual([
+      "title",
+      "project",
+      "repos",
+      "status",
+      "created",
+      "updated",
+      "supersedes",
+      "source",
+    ]);
+  });
+});
+
+describe("a title is also a link in the index", () => {
+  it.each([
+    ["a link that points at another entry", "x](docs/alpha/notes.md) y"],
+    ["the start of a link", "see ](this"],
+    ["a trailing backslash, which would escape the bracket", "ends with a backslash\\"],
+  ])("refuses %s", (_name, title) => {
+    expect(validateFields("plan", { title })).toHaveLength(1);
+  });
+
+  it("allows brackets and parentheses that do not form a link", () => {
+    for (const title of ["[WIP] a plan", "a (b) c", "a [b] (c)", "a ] b ( c"]) {
+      expect(validateFields("plan", { title }), title).toEqual([]);
+    }
+  });
+});
+
+describe("paths in front matter", () => {
+  it.each([
+    "plans/../README.md",
+    "plans/./a.md",
+    "docs/../../x.md",
+    "plans/a/../b.md",
+    "plans/a%2e%2e/b.md",
+    "plans\\a\\b.md",
+    "/plans/a/b.md",
+    "plans/a/b.md/",
+    "plans/a/.hidden.md",
+    "plans/é/b.md",
+    "INDEX.md",
+  ])("refuses %j as what an entry replaces or relates to", (path) => {
+    expect(validateFields("doc", { supersedes: path })).toHaveLength(1);
+    expect(validateFields("doc", { related: `[${path}]` })).toHaveLength(1);
+  });
+
+  it("accepts the path of a plan or a doc", () => {
+    expect(
+      validateFields("doc", { supersedes: "plans/a/2026-01-01-b.md", related: "[docs/a/b.md]" }),
+    ).toEqual([]);
+  });
+});
+
 describe("isIsoDate", () => {
   it("accepts real dates only", () => {
     expect(isIsoDate("2026-02-28")).toBe(true);
