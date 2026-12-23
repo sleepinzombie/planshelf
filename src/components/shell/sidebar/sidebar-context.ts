@@ -17,7 +17,6 @@ export type SidebarState = {
 
 /**
  * Does nothing, for a sidebar that is shown without a frame.
- * @returns Nothing.
  */
 const noop = (): void => undefined;
 

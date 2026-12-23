@@ -210,7 +210,6 @@ describe("ReviewPanel", () => {
   };
   /**
    * Does nothing, as the message field is not typed into here.
-   * @returns Nothing.
    */
   const ignore = (): void => undefined;
   /**
