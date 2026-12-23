@@ -6,7 +6,7 @@
 import { activityOf } from "@/features/dashboard/activity";
 import type { ActivityEntry } from "@/features/dashboard/load-activity";
 import type { PaletteResponse } from "@/components/shell/command-palette/palette";
-import type { DiffRow } from "@/features/history/diff";
+import type { DiffRow } from "@/lib/diff/diff";
 import type { Catalog } from "@/lib/catalog/catalog";
 import { readEntry, type Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";

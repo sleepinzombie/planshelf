@@ -17,6 +17,7 @@ import { SECURITY_HEADERS } from "./src/lib/security/headers";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {

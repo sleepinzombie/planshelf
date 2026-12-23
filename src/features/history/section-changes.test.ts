@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { MAX_DIFF_LINES } from "./diff";
+import { MAX_DIFF_LINES } from "@/lib/diff/diff";
 import { compareSections } from "./section-changes";
 
 /**

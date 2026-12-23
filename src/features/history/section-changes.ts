@@ -5,7 +5,7 @@
  * been read, so it asks GitHub for nothing, and it keeps the limits of the line comparison.
  */
 
-import { MAX_DIFF_LINES, diffLines, linesOf, withContext, type DiffRow } from "./diff";
+import { MAX_DIFF_LINES, diffLines, linesOf, withContext, type DiffRow } from "@/lib/diff/diff";
 import { splitSections, type Section } from "./sections";
 
 /** One section that is not the same in both versions. */

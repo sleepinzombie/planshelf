@@ -7,15 +7,14 @@
  * with what could be read from it instead of being dropped.
  */
 
+import { dataLines } from "@/lib/text/lines";
+
 /** The fields of a front matter block, by name. A value is always text, never a list or a date. */
 export type FrontMatter = Record<string, string>;
 
 // A comment starts at a "#" that follows white space, so a value such as "C# rewrite" keeps its
 // "#" and a value such as "draft  # still thinking" loses everything from the "#" on.
 const FIELD = /^([A-Za-z_][\w-]*):\s*(.*?)(?:\s+#.*)?\s*$/;
-
-// The characters that end a line, so a file saved with any of them splits the same way.
-const LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
 
 /**
  * Reads the front matter at the top of a file.
@@ -38,7 +37,7 @@ export const parseFrontMatter = (text: string): FrontMatter => {
     return {};
   }
   const fields: FrontMatter = {};
-  for (const line of text.slice(4, end).split(LINE_BREAK)) {
+  for (const line of dataLines(text.slice(4, end))) {
     const match = FIELD.exec(line);
     if (match?.[1] !== undefined && match[2] !== undefined) {
       fields[match[1]] = match[2].trim().replace(/^['"]+|['"]+$/g, "");

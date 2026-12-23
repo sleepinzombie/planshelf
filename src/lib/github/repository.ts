@@ -11,8 +11,22 @@ import { requireAccessToken } from "@/lib/auth/viewer";
 import { createReader } from "./reader/reader";
 import { type Reader, type Snapshot } from "./reader/types";
 import { getRepoConfig } from "./config";
+import { getWriteConfig } from "./write/config";
+import { createWriter, type Writer } from "./write/commit";
 
 let reader: Reader | undefined;
+let writer: Writer | undefined;
+
+/**
+ * Returns the server instance's writer, creating it on first use. It is created from the same
+ * repository configuration as the reader, so it can only ever write to the repository that is
+ * shown. It throws, naming the variable, when the author or the time zone is not set.
+ * @returns The writer.
+ */
+export const getWriter = (): Writer => {
+  writer ??= createWriter({ repo: getRepoConfig(), author: getWriteConfig().author });
+  return writer;
+};
 
 /**
  * Returns the server instance's reader, creating it on first use.

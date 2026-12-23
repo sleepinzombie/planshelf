@@ -9,7 +9,7 @@ import type { ReactElement } from "react";
 
 import { viewHref } from "@/lib/navigation/hrefs";
 
-import { DiffTable } from "@/features/history/diff-view/diff-table";
+import { DiffTable } from "@/components/diff/diff-table";
 import type { SectionChange } from "@/features/history/section-changes";
 
 /** The word and the colour of the dot for each kind of change. */

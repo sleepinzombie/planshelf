@@ -115,6 +115,12 @@ describe("DocumentView", () => {
     expect(hasLink(out, "/changes/plans/alpha/2026-01-02-b.md", "Changes")).toBe(true);
   });
 
+  it("has an Edit tab for the current version of an entry, and none for an earlier version or the README", () => {
+    expect(hasLink(view(), "/edit/plans/alpha/2026-01-02-b.md", "Edit")).toBe(true);
+    expect(view({ banner: "An earlier version" })).not.toContain(">Edit<");
+    expect(view({ entry: null })).not.toContain(">Edit<");
+  });
+
   it("has no Changes tab for a document with no history page", () => {
     expect(view()).not.toContain(">Changes<");
   });
