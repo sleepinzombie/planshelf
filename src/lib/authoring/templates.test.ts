@@ -52,7 +52,7 @@ describe("createSubject", () => {
     expect(createSubject("plan", "a-project-with-a-rather-long-name-indeed-yes", "x")).toBe(
       "Add a-project-with-a-rather-long-name-indeed-yes plan: x",
     );
-    // The filing script cuts at the last space inside 72 characters, so a name with none gives "Add".
+    // The subject is cut at the last space inside 72 characters, so a name with none gives "Add".
     expect(createSubject("plan", "a".repeat(80), "Title")).toBe("Add");
   });
 });

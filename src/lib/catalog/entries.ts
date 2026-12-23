@@ -58,7 +58,7 @@ export const entryLabel = (entry: { type: EntryType }): "Plan" | "Doc" =>
 
 /**
  * The date an entry is listed and ordered by: when a plan was started, and when a doc was last
- * updated, as in the repository's own tooling.
+ * updated.
  * @param entry - An entry, or anything with its type and dates.
  * @returns The date, as written in the file.
  * @example

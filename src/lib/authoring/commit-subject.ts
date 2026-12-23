@@ -1,6 +1,6 @@
 /**
- * @file The subject of the commit that adds a new plan or doc, in the form the repository's own
- * filing script uses, so a history that mixes the two reads the same.
+ * @file The subject of the commit that adds a new plan or doc, in the form `Add <project> plan: <title>`
+ * and cut at 72 characters, so every such commit in a history reads the same.
  */
 
 import type { EntryType } from "@/lib/catalog/entries";
