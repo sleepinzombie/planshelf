@@ -94,6 +94,22 @@ The repository it reads is configured through environment variables, never in th
       <br><sub><b>The list</b>: filters, chips and a collapsed sidebar.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/editing-dark.webp">
+        <img alt="The editor for a plan: a guide to the fields, the fields, the text on the left and its live preview on the right." src="docs/images/screenshots/editing-light.webp">
+      </picture>
+      <br><sub><b>Editing</b>: fields, text, a live preview that scrolls with it, and a review before each commit.</sub>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/creating-dark.webp">
+        <img alt="The page for a new plan or doc: the type, the project, the title, the file name made from it and the text to start from." src="docs/images/screenshots/creating-light.webp">
+      </picture>
+      <br><sub><b>Creating</b>: a plan or a doc in an existing or a new project, with its index row.</sub>
+    </td>
+  </tr>
 </table>
 
 <div align="center">
@@ -269,7 +285,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
-| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (`dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `phone`) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
+| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (the README's are `dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `editing`, `creating` and `phone`; `scripts/screenshots/run.mjs` lists them all) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
 | `bun run bump` | Sets the version for the next release |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 
@@ -280,15 +296,18 @@ Run `bun run format` and then all five checks (`format:check`, `lint`, `typechec
 ```text
 src/
   app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
-  features/       One folder per area: dashboard, entries, document, history, search and drift
+  features/       One folder per area: dashboard, entries, document, history, search, drift, editor and settings
   components/
     shell/        The frame around every page: sidebar, header, command palette, account menu
-    markdown/     The Markdown renderer, code blocks, diagrams and their styles
+    markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+    diff/         The unified and side by side views of a comparison, shared by history and the editor
     ui/           Small building blocks: icon, tooltip, badge, chip, skeleton
   hooks/          Hooks shared by components and features
   lib/
     auth/         Sign-in, PKCE, the encrypted session and the allowlist check
-    github/       The GitHub client: snapshots, history and failures
+    github/       The GitHub client: snapshots, history and failures, and the write layer that makes a commit
+    authoring/    What a save writes: front matter, index rows, the secret scan, the files for one commit
+    diff/         Comparing two texts line by line
     markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
     catalog/      Reading the repository into entries, statuses, summaries and search
     navigation/   Addresses, reading paths from requests, breadcrumbs
