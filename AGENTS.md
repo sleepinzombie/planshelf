@@ -51,14 +51,17 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page loads data and puts components together
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  ├─ dashboard/  entries/  document/  history/  search/  drift/
+│  ├─ dashboard/  entries/  document/  history/  search/  drift/  editor/  settings/
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
-│  ├─ markdown/         the Markdown renderer, code blocks, diagrams and their styles
+│  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+│  ├─ diff/             the views of a comparison, shared by history and the editor
 │  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
-│  ├─ auth/  security/  github/  markdown/ (the pipeline)
+│  ├─ auth/  security/  github/ (reading, and write/ for a commit)  markdown/ (the pipeline)
+│  ├─ authoring/        what a save writes: front matter, index rows, the secret scan, the files for one commit
+│  ├─ diff/             comparing two texts line by line
 │  ├─ catalog/          reading the repository into entries, statuses, summaries, search
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
 │  ├─ preferences/      the theme and sidebar cookies

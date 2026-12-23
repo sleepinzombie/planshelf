@@ -97,6 +97,18 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
 
+## The starter repository
+
+A second public repository, `planshelf-starter` on the owner's account, is what a person copies with "Use this template"
+to begin their own plans repository. It is outside this repository's code and is kept in step with it by hand.
+
+| Setting | State |
+| --- | --- |
+| Visibility and kind | Public, and marked as a template repository. Licence MIT, with the same holder as this repository |
+| Content | Made-up plans and docs in two projects that follow [the repository format](repository-format.md), an `INDEX.md`, a README that explains the layout and is shown as the Conventions page, templates for a plan, a doc and a decision, and a short writing guide. No scripts, no agent skills, and nothing copied from a real plans repository |
+| Protection | None beyond GitHub's defaults for a new repository: no rulesets, no branch protection, no workflows and no secrets. Secret scanning and push protection are on. Changes are pushed to `main` by the owner |
+| Keeping it true | A change to what Planshelf reads (see [repository-format.md](repository-format.md)) is checked against the starter by reading its files with the catalog code, which showed no drift, no unknown status and a summary for every entry when it was made. Nothing repeats that check automatically |
+
 ## Rendering and caching
 
 - The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
