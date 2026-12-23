@@ -31,4 +31,9 @@ describe("the preview", () => {
     expect(output).not.toContain("<img");
     expect(output).toContain("&lt;");
   });
+
+  it("keeps the line of a code block, which is drawn as a plain block", () => {
+    const output = renderToStaticMarkup(renderPreview("Text\n\n```js\ncode\n```\n"));
+    expect(output).toContain('<pre data-source-line="3">');
+  });
 });
