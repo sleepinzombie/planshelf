@@ -1,5 +1,5 @@
 /**
- * @file Prepares a new plan or doc the way `scripts/add-plan` files one: the front matter, the
+ * @file Prepares a new plan or doc: the front matter, the
  * file's path, its index row, and, when it replaces an older entry, that entry's new status in its
  * file and its row. Everything goes in one commit, so a file and its row are never out of step.
  */

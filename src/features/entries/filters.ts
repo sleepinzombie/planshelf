@@ -99,8 +99,7 @@ export const applyFilters = (entries: readonly Entry[], filters: Filters): Entry
 
 /**
  * Orders entries for the list: by project, plans before docs, the most useful status first, then
- * the newest first. A plan's date is when it was started and a doc's is its last update, as in
- * the repository's own tooling.
+ * the newest first. A plan's date is when it was started and a doc's is its last update.
  * @param entries - The entries to order.
  * @returns A new, ordered list.
  */

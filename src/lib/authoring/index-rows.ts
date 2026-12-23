@@ -1,13 +1,13 @@
 /**
- * @file Adds and changes rows of the repository's index file, the way `scripts/add-plan` does, and
- * touches nothing else in it. The index lists each project under its own heading, with its plans in
+ * @file Adds and changes rows of the repository's index file, and touches nothing else in it. The index lists each project under its own heading, with its plans in
  * a table straight under the heading and its docs in a table after a bold Docs line, newest first.
  */
 
 import type { EntryType } from "@/lib/catalog/entries";
 import type { FrontMatter } from "@/lib/catalog/front-matter";
 
-// The badge colours are the repository's own, so the raw Markdown reads and renders the same.
+// The badge colours are the ones an index file uses throughout, so the raw Markdown reads and renders
+// the same.
 const BADGE_COLOURS: Record<string, string> = {
   draft: "6E7781",
   active: "2EA043",

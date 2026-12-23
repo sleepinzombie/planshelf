@@ -184,8 +184,7 @@ export const validateFields = (type: EntryType, fields: FrontMatter): Problem[] 
 };
 
 /**
- * Renders a whole new block the way `scripts/add-plan` writes one, with every key of the type in
- * order and an empty value left bare.
+ * Renders a whole new block with every key of the type in order and an empty value left bare.
  * @param type - Plan or doc.
  * @param fields - The values by key. A missing key is written empty.
  * @returns The block with its `---` lines, ending in a newline.

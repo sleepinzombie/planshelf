@@ -37,7 +37,7 @@ const ready = (over: Partial<CreateInput> = {}): Ready => {
 };
 
 describe("prepareCreate", () => {
-  it("writes a plan exactly as the repository's own script does", () => {
+  it("writes a plan with its front matter in order and an empty value left bare", () => {
     const result = ready();
     expect(result.path).toBe("plans/alpha/2026-04-01-a-new-plan.md");
     expect(result.files[0]?.text).toBe(
