@@ -204,16 +204,18 @@ to begin their own plans repository. It is outside this repository's code and is
   without a script and what stays when a diagram cannot be drawn (a source that is not a diagram, a type Mermaid
   fails on, a result that does not pass the check below, or a drawing over 15 seconds). A block over 20,000
   characters is left as code. In the browser the page loads Mermaid only when a diagram is in it, runs it with
-  `securityLevel: "strict"`, HTML labels off, a 20,000 character source limit and 300 edges, checks its SVG against
-  an allowlist of elements and attributes (`src/lib/markdown/diagram-svg.ts`) and shows it in an `img` through a
-  `data:` address, so the browser draws it but runs nothing from it and loads nothing for it. The Content Security
-  Policy is unchanged: the diagram's own `<style>` and style attributes live inside that picture. The cost is that
-  while Mermaid measures a diagram it builds a temporary SVG in the page, and the browser blocks that SVG's inline
-  styles and one inline handler a hostile source asks for (`style-src-elem`, `style-src-attr` and `script-src-attr`
-  reports, a few hundred in the console for a page of diagrams). Nothing is drawn from them, and loosening
-  `style-src-attr` would only quieten the console, so it stays closed. Mermaid 12.4.1 drew flowcharts, sequence,
-  class, state, ER, pie, gantt, journey, mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4,
-  radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
+  `securityLevel: "stricter"`, a 20,000 character source limit and 300 edges, checks its SVG against an allowlist of
+  elements, attributes and values (`src/lib/markdown/svg-allowlist.ts`, applied by `diagram-svg.ts`) and shows it in an
+  `img` through a `data:` address, so the browser draws it but runs nothing from it and loads nothing for it. The
+  Content Security Policy is unchanged, and Mermaid 13 builds nothing in the page while it draws, so the browser
+  reports no violations. Labels are always SVG text: Mermaid 13 has no HTML labels without an extension, which the app
+  does not register, and a diagram's own configuration cannot change the security settings. A link to another site is
+  drawn as plain text. A relative link is still written as a link, so the allowlist refuses that diagram and its source
+  is shown. Colours are written as plain values (`output.cssVariables: false`), because an older browser ignores the
+  relative colours Mermaid would use. Mermaid 13.0.0 draws flowcharts, sequence, class, state, ER, pie, gantt, journey,
+  mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4, radar, kanban, block, treemap and architecture
+  diagrams in this setup. It draws without a browser too, so `src/lib/markdown/draw-diagram.test.ts` runs each of them
+  through the allowlist, and an upgrade that changes the SVG fails there.
 - A document can be summarised with the browser's built-in AI model, in a browser that has the Summarizer API (desktop
   Chrome and Edge for now, and not a phone). After the page loads, the browser is asked `Summarizer.availability()`,
   so the server renders nothing for it and the page is the same for everyone until the answer arrives; where there is
