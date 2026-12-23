@@ -294,6 +294,7 @@ src/
     navigation/   Addresses, reading paths from requests, breadcrumbs
     preferences/  The theme and sidebar cookies
     format/       Dates
+    text/         Where a line ends, for data files and for Markdown
     security/     The Content Security Policy and the response headers
   test/           Helpers and made-up fixtures that tests share
   proxy.ts        The request gate that runs before every request

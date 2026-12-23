@@ -62,7 +62,8 @@ src/
 │  ├─ catalog/          reading the repository into entries, statuses, summaries, search
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
 │  ├─ preferences/      the theme and sidebar cookies
-│  └─ format/           dates
+│  ├─ format/           dates
+│  └─ text/             where a line ends, for data and for Markdown
 ├─ test/                helpers and made-up fixtures that tests share
 └─ proxy.ts             the request gate
 ```

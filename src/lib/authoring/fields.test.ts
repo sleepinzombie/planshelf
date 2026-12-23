@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseFrontMatter } from "@/lib/catalog/front-matter";
+import { dataLines } from "@/lib/text/lines";
 
 import { editLines, formatFlowList, isIsoDate, renderFrontMatter, validateFields } from "./fields";
 
@@ -116,7 +117,7 @@ describe("validateFields", () => {
 });
 
 describe("values that would be read back as more than one line", () => {
-  // The reader splits on all of these, and so does the repository's own filing script.
+  // The reader splits on all of these.
   it.each(["\n", "\r", "\r\n", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"])(
     "refuses %j in any field, so a value cannot add a key of its own",
     (separator) => {
@@ -126,6 +127,18 @@ describe("values that would be read back as more than one line", () => {
       }
     },
   );
+
+  it("refuses every character that the reader would split a line at", () => {
+    // Found by trying every UTF-16 code unit, so a character added to the reader's set is covered
+    // without anyone remembering to list it here.
+    const splitting = Array.from({ length: 0x10000 }, (_, code) =>
+      String.fromCharCode(code),
+    ).filter((char) => dataLines(`a${char}b`).length > 1);
+    expect(splitting.length).toBeGreaterThanOrEqual(9);
+    for (const char of splitting) {
+      expect(validateFields("plan", { source: `a${char}b` }), JSON.stringify(char)).toHaveLength(1);
+    }
+  });
 
   it("refuses other control characters, and allows a tab", () => {
     for (const control of ["\0", "\x01", "\x08", "\x1b", "\x7f"]) {

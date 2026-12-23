@@ -7,6 +7,8 @@
  * Matched values are masked in every finding, so the report never repeats a credential.
  */
 
+import { markdownLines } from "@/lib/text/lines";
+
 /** One thing found in the text. */
 export type Finding = {
   /** The line it was found on, counting from 1. */
@@ -82,8 +84,6 @@ const BARE_REFERENCE = /(?<![\w/&#])#[1-9]\d{0,6}\b/g;
 // Text a renderer never links inside, blanked out before looking for references.
 const UNLINKED_TEXT = /`[^`\n]*`|\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+/g;
 
-const LINE_BREAK = /\r\n|[\n\r]/;
-
 /**
  * Hides most of a matched value, keeping its first four characters and its length.
  * @param value - The matched text.
@@ -100,7 +100,7 @@ const mask = (value: string): string => `${value.slice(0, 4)}...(${value.length}
  */
 export const scanText = (text: string): ScanResult => {
   const result: ScanResult = { blocking: [], warnings: [] };
-  text.split(LINE_BREAK).forEach((line, index) => {
+  markdownLines(text).forEach((line, index) => {
     const number = index + 1;
     for (const [label, pattern] of SECRET_PATTERNS) {
       for (const match of line.matchAll(pattern)) {
@@ -140,7 +140,7 @@ export const scanText = (text: string): ScanResult => {
  */
 export const referenceWarnings = (text: string, repos: readonly string[]): Finding[] => {
   const warnings: Finding[] = [];
-  const lines = text.split(LINE_BREAK);
+  const lines = markdownLines(text);
   const closing = lines[0] === "---" ? lines.indexOf("---", 1) : -1;
   let inCode = false;
   for (let i = closing + 1; i < lines.length; i += 1) {
