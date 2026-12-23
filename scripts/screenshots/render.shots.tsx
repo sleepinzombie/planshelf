@@ -101,6 +101,7 @@ import { summarise } from "@/lib/catalog/summary";
 import { diffLines, withContext } from "@/lib/diff/diff";
 import { NO_REPO } from "@/lib/markdown/context";
 
+import { diagramsText, withDiagrams } from "./diagrams";
 import {
   activity,
   catalog,
@@ -340,7 +341,7 @@ const newReview = (): ReactElement => {
 };
 
 describe("README screenshots", () => {
-  it("renders every page, in light and dark", () => {
+  it("renders every page, in light and dark", async () => {
     const assets = builtAssets();
     const pages: Record<string, string> = {
       dashboard: framed(createElement(Dashboard, { catalog, activity }), { path: "/" }),
@@ -363,6 +364,19 @@ describe("README screenshots", () => {
           entry: entries[0] ?? null,
           path: DOCUMENT,
           text: loggedDocumentText,
+          titles,
+          githubUrl: "https://github.com/example/plans/blob/main/example.md",
+          context: NO_REPO,
+          historyHref: `/history/${DOCUMENT}`,
+        }),
+        { path: `/view/${DOCUMENT}` },
+      ),
+      diagrams: framed(
+        createElement(DocumentView, {
+          title: "Webhook delivery diagrams",
+          entry: null,
+          path: DOCUMENT,
+          text: diagramsText,
           titles,
           githubUrl: "https://github.com/example/plans/blob/main/example.md",
           context: NO_REPO,
@@ -462,7 +476,11 @@ describe("README screenshots", () => {
       for (const theme of ["light", "dark"] as const) {
         writeFileSync(
           path.join(CHUNKS, `shot-${name}-${theme}.html`),
-          pageDocument(body, theme, assets),
+          pageDocument(
+            name === "diagrams" ? await withDiagrams(body, theme === "dark") : body,
+            theme,
+            assets,
+          ),
         );
       }
     }

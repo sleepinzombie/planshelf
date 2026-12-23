@@ -2,8 +2,10 @@
  * @file Draws a Mermaid diagram in the browser. Mermaid is loaded the first time a page has a
  * diagram to draw and never otherwise, so a page without one does not download it.
  *
- * Mermaid runs in `strict` mode with HTML labels off, so a label is drawn as text and a click
- * action does nothing. Its SVG is then checked again by {@link inspectSvg} and shown in an `img`
+ * Mermaid runs in `stricter` mode, where a link to another site is drawn as plain text and a click
+ * action does nothing, and it draws every label as SVG text and never as HTML. A diagram's own
+ * configuration cannot change the security settings. A link to an address inside the app is still
+ * written as a link, so that diagram is refused and its source stays on the page. The SVG is then checked again by {@link inspectSvg} and shown in an `img`
  * through a `data:` address, which lets a browser draw it but never run or load anything from it.
  * Because of that the page's Content Security Policy needs no change: the diagram's own styles
  * belong to the picture and are not the page's.
@@ -59,9 +61,13 @@ export const drawDiagram = (source: string, dark: boolean): Promise<DrawnDiagram
     const { default: mermaid } = await import("mermaid");
     mermaid.initialize({
       startOnLoad: false,
-      securityLevel: "strict",
+      securityLevel: "stricter",
       theme: dark ? "dark" : "default",
-      htmlLabels: false,
+      // Off by default, and said here because a picture in a label would load an address.
+      imageLabels: false,
+      // Plain colours instead of CSS variables and relative colours, which a browser that does not
+      // know them would ignore, leaving text unreadable.
+      output: { cssVariables: false },
       fontFamily: FONT_FAMILY,
       maxTextSize: MAX_DIAGRAM_SOURCE,
       maxEdges: 300,
