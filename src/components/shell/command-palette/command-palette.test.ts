@@ -24,8 +24,10 @@ describe("CommandPalette", () => {
     expect(out).toMatch(/<input[^>]*role="combobox"[^>]*aria-label="Search plans and docs"/);
     for (const [label, href] of [
       ["Dashboard", "/"],
+      ["New", "/new"],
       ["Conventions", "/conventions"],
       ["Drift", "/drift"],
+      ["Settings", "/settings"],
     ]) {
       expect(out).toContain(`>${label}</span>`);
       expect(href).toBeTruthy();

@@ -24,7 +24,7 @@ It reads the repository through the GitHub API with **your own token** and rende
 [![Bun](https://img.shields.io/badge/Bun-packages%20and%20scripts-fbf0df?logo=bun&logoColor=black)](https://bun.com)
 [![Node.js](https://img.shields.io/badge/Node.js-24-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
-[Live site](https://planshelf.vercel.app) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Releasing](docs/releasing.md) · [Contributing](#contributing)
+[Live site](https://planshelf.vercel.app) · [Features](#features) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Repository format](docs/repository-format.md) · [Releasing](docs/releasing.md) · [Contributing](#contributing)
 
 <br>
 
@@ -41,7 +41,7 @@ It reads the repository through the GitHub API with **your own token** and rende
 
 Plans and docs belong next to the code, in Markdown, in a repository. A repository is a poor place to read them: there is no overview, no search that understands them, and no way to see at a glance which plans are active.
 
-Planshelf puts a reading layer over that repository without copying it anywhere. It is **private** (only accounts you list can sign in), **safe** (content is fetched with the signed-in user's own GitHub token, so GitHub itself decides who may read it) and **read-only** (it can show, search and compare files, and never changes them).
+Planshelf puts a reading layer over that repository without copying it anywhere. It is **private** (only accounts you list can sign in), **safe** (content is fetched with the signed-in user's own GitHub token, so GitHub itself decides who may read it) and **careful with writes** (it can show, search and compare files, and an edit or a new plan or doc is saved as one commit made with your own token, only to the one repository you configure).
 
 The repository it reads is configured through environment variables, never in the code.
 
@@ -54,6 +54,7 @@ The repository it reads is configured through environment variables, never in th
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
 | **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
+| **Editing** | Edit a plan or doc, or make a new one, with a live preview, a review of exactly what will change, and a field guide. Each save is one commit that holds the file and its row in the index, with front matter, dates and a commit subject in one consistent form. A save is refused when the branch moved, or when the text holds something that looks like a secret. |
 | **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
 | **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
 | **Safe by default** | Sign-in with a GitHub App, an allowlist of numeric user IDs, an encrypted session cookie, sanitised Markdown, a nonce based Content Security Policy and nothing cached publicly. See [the security model](#security-model). |
@@ -91,6 +92,22 @@ The repository it reads is configured through environment variables, never in th
         <img alt="The list page with the sidebar collapsed to a rail of icons, filters at the top and a row for each plan and doc." src="docs/images/screenshots/list-light.webp">
       </picture>
       <br><sub><b>The list</b>: filters, chips and a collapsed sidebar.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/editing-dark.webp">
+        <img alt="The editor for a plan: a guide to the fields, the fields, the text on the left and its live preview on the right." src="docs/images/screenshots/editing-light.webp">
+      </picture>
+      <br><sub><b>Editing</b>: fields, text, a live preview that scrolls with it, and a review before each commit.</sub>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/creating-dark.webp">
+        <img alt="The page for a new plan or doc: the type, the project, the title, the file name made from it and the text to start from." src="docs/images/screenshots/creating-light.webp">
+      </picture>
+      <br><sub><b>Creating</b>: a plan or a doc in an existing or a new project, with its index row.</sub>
     </td>
   </tr>
 </table>
@@ -151,6 +168,7 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 | Tokens | They live only in an encrypted, `HttpOnly` session cookie with the `__Host-` prefix, expire, and are revoked on GitHub when you sign out. They are never sent to the browser or logged. |
 | Repository content | Treated as untrusted. Markdown and HTML are parsed, sanitised against a GitHub-like allowlist and rendered as React elements, never inserted as an HTML string. An XSS test suite attacks the pipeline on every change. |
 | Scripts and styles | A Content Security Policy with a fresh nonce on every response and `strict-dynamic`. Inline styles from a file are removed. Diagrams are checked against an allowlist and shown as images that can run nothing. |
+| Saving | Saves are server actions, so Next.js accepts them only by POST and compares the request's origin with the host, and the session cookie is `SameSite=Lax`. Each action checks the session and the allowlist again. The code that writes takes the repository from the same configuration as the reader, never from a request, and writes only to the index and to plans and docs. A save refuses a stale branch head, never forces a push, and scans the text for secrets with no way past a finding. Failures are logged as fixed lines with no text, path or token. There is no rate limit on the editor: every action needs a signed-in, allowlisted user, and what a save can do is bounded by the checks above. |
 | Caching | Every route renders on request and answers `Cache-Control: private, no-store`. Only the framework's static files may be cached. |
 | Images and links | A relative link or image is resolved from the repository's own file list, never copied from the file, and other sites' images are never requested. |
 | The public repository | A CI job fails on any mention of the private repository, so this code can stay public. |
@@ -160,34 +178,47 @@ Planshelf is built to be pointed at a private repository, so the rules are stric
 ### Prerequisites
 
 - [Bun](https://bun.com) to install packages and run scripts, and Node 24 (see `.nvmrc`), which Next.js runs on.
-- A private GitHub repository of Markdown plans and docs that you can read.
-- A GitHub account, to create the GitHub App that handles sign-in.
+- A private GitHub repository of Markdown plans and docs that you can read, laid out as [the repository format](docs/repository-format.md) describes. To start one, press "Use this template" on [planshelf-starter](https://github.com/sleepinzombie/planshelf-starter), which holds made-up plans and docs in that layout, with templates and a writing guide.
+- A GitHub account, to create the GitHub App that handles sign-in, and to fork this repository if you deploy your own copy.
+- Optionally a [Vercel](https://vercel.com) account, to deploy it. Any host that runs Next.js works, and these steps use Vercel because that is what the project itself runs on.
 
-### 1. Create the GitHub App
+### 1. Create your own GitHub App
 
-Planshelf uses a GitHub App for **user sign-in only**. In your account's developer settings, create an app with these settings:
+Planshelf uses a GitHub App to sign you in and to read and save files **with your own token**. It has no private key, so it never acts as the app itself. Each person who runs Planshelf creates their own app, which then trusts nobody but its owner.
+
+In your account's **Settings, Developer settings, GitHub Apps**, choose **New GitHub App** and set:
 
 | Setting | Value |
 | --- | --- |
-| Callback URL | `http://localhost:3000/auth/callback` (add your deployed origin's callback too) |
+| GitHub App name | Any name that is free, such as `my-planshelf`. It cannot be changed to one that is taken |
+| Homepage URL | Your deployed address, or `http://localhost:3000` for now |
+| Callback URL | `http://localhost:3000/auth/callback`. Add one for each address you serve it from later, such as `https://your-project.vercel.app/auth/callback`. GitHub matches them exactly, with no wildcards |
 | Expire user authorisation tokens | On |
-| Request user authorisation during installation | Off |
-| Webhook | Inactive |
-| Repository permissions | Contents: read-only, Metadata: read-only. Nothing else. |
-| Where it can be installed | Only on your account |
+| Request user authorisation (OAuth) during installation | Off |
+| Webhook | Untick Active |
+| Repository permissions | **Contents: read and write**, so that a save can be a commit. **Issues: read-only** and **Pull requests: read-only**, only for the optional lookup of pull request and issue details. **Metadata: read-only**, which GitHub adds itself |
+| Account, organisation and enterprise permissions | None |
+| Where can this GitHub App be installed? | Only on this account |
 
-Install the app on your account, choose "Only select repositories" and pick the repository Planshelf will read. Then generate a client secret. [docs/baseline.md](docs/baseline.md#github-app) lists every setting.
+Then, on the app's page:
 
-### 2. Install and configure
+1. Copy the **Client ID**, and choose **Generate a new client secret** and copy it at once, because GitHub shows it only once. Do not generate a private key.
+2. Choose **Install App**, pick your account, select **Only select repositories** and pick the one repository Planshelf will read. A GitHub App's permissions apply to every repository it is installed on, so keep the installation to that repository. Add another only if you want the lookup to show titles from a private repository, and know that the write permission then applies to it too. Planshelf itself writes only to the repository you name in its variables.
+
+[docs/baseline.md](docs/baseline.md#github-app) lists every setting of the project's own app.
+
+### 2. Get the code and configure it
+
+Fork this repository if you will deploy it, so that your host can build your copy, then clone your fork. To only try it locally, clone this one.
 
 ```sh
-git clone https://github.com/sleepinzombie/planshelf.git
+git clone https://github.com/<you>/planshelf.git
 cd planshelf
 bun install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
+Fill in `.env.local`. It is ignored by git, and no real value is ever committed. The commit name and email are one pair for the whole deployment, so use the identity you want in your plans repository's history.
 
 | Variable | Holds |
 | --- | --- |
@@ -197,7 +228,10 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Yours is `gh api user -q .id` |
 | `PLANS_REPO_OWNER` | The owner of the repository Planshelf reads |
 | `PLANS_REPO_NAME` | The name of the repository Planshelf reads |
-| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000` |
+| `PLANS_COMMIT_NAME` | The name on every commit made from the app. Saving is refused when it is unset |
+| `PLANS_COMMIT_EMAIL` | The email address on every commit made from the app |
+| `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
+| `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000`. It must be one of the callback URLs of your GitHub App, with `/auth/callback` added |
 
 ### 3. Run it
 
@@ -207,6 +241,36 @@ bun run dev
 
 Open <http://localhost:3000> and sign in with GitHub. Without the variables above the app shows nothing: every page answers `503` with "Sign-in is not set up", which is the safe default.
 
+### 4. Deploy to Vercel
+
+1. In Vercel, choose **Add New, Project**, import your fork and keep the detected **Next.js** framework. Vercel finds `bun.lock` and installs with Bun, and `package.json` pins Node 24.
+2. Before the first deploy, add the ten variables from the table above in **Settings, Environment Variables**, for the **Production** environment. Mark them **Sensitive**. Set `APP_ORIGIN` to the address you will serve it from, such as `https://your-project.vercel.app`, and use a new `SESSION_SECRET` that differs from your local one.
+3. Back in your GitHub App, add `https://your-project.vercel.app/auth/callback` as a callback URL, and set the homepage URL to the same origin.
+4. Deploy, open the address and sign in. If it answers `503` with "Sign-in is not set up", a variable is missing or malformed. Redeploy after changing a variable.
+5. Run `bun run smoke https://your-project.vercel.app` to check every route without a session. Every request should pass.
+
+Notes:
+
+- Vercel's **Preview** deployments get random addresses that your GitHub App's callback URLs do not list, so sign-in works only on addresses you add. A preview that should work needs its own stable address, its own callback URL and its own variables, as the project's own `main` preview has. Most self-hosters skip previews and deploy `main`.
+- Sign-in stays behind the allowlist whatever the address is: only the user IDs in `ALLOWED_GITHUB_USER_IDS` get in.
+- The project's own deployment limits the number of sign-in attempts with a Vercel firewall rule on `/auth/`. You may do the same: **Firewall, Custom Rules, Rate Limit**, for requests whose path starts with `/auth/`, about 20 a minute per IP address. The free plan allows one such rule. There is no limit on the editor, because every request there needs a signed-in, allowlisted user.
+- The project's own production builds from a branch named `release` and moves it only through reviewed pull requests ([docs/releasing.md](docs/releasing.md)). You do not need that: point your production at `main`, or at any branch you like.
+
+### The free tier's limits
+
+Vercel's free Hobby plan is for personal, non-commercial use, and it has monthly limits. At the time of writing they are 4 hours of active CPU, 1,000,000 function invocations and 360 GB-hours of memory, and going over one can **pause the whole account**, and a paused account does not resume on its own. Check Vercel's current limits, because they change. One person reading and editing uses a tiny part of them: the editor's live preview sends a request after each pause in typing, about 30 to 50 in an editing session. A search engine or a crawler is not a risk, because every page asks for sign-in first and `robots.txt` disallows everything. Do not give the address to many people, and do not point load tests at it.
+
+## Forking
+
+A fork is a normal repository with the project's CI and scripts in it. What to know:
+
+- **`leak-check` needs two secrets, or it fails.** It guards a public repository against mentioning the private one it reads, and it fails closed when its secrets are missing, so a fork's CI is red until you act. Either add `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` as Actions secrets (and as Dependabot secrets, which Dependabot's pull requests read) naming your own plans repository, or, if your fork is private and never mentions it, delete the `leak-check` job from `.github/workflows/ci.yml` and from any required checks. Run the same check locally with `bun run check:leaks`.
+- **GitHub turns Actions off in a new fork** until you enable it in the fork's Actions tab.
+- **The release workflow does nothing unless a branch named `release` moves.** `.github/workflows/release.yml` tags a version and publishes a GitHub Release when `release` is pushed to. If you do not use that branch, ignore it or delete the file. [docs/releasing.md](docs/releasing.md) explains the process the project itself follows.
+- **`bun run status` is the maintainer's.** `scripts/set-status.mjs` moves issues on the maintainer's own project board and is hard-coded to it, so it will refuse to run for you. The workflow rules in `AGENTS.md` that mention the board are the maintainer's too. Change or remove them if you contribute through your own board.
+- **Keep your plans repository's name out of the fork's code and commits**, as `AGENTS.md` asks, if your fork is public. The variables are the only place it should appear.
+- **Pull upstream changes** by adding this repository as a remote named `upstream`, then fetching it and merging or rebasing when you want them. Planshelf has no database, so there is nothing to migrate.
+
 ## Scripts
 
 | Command | What it does |
@@ -215,13 +279,13 @@ Open <http://localhost:3000> and sign in with GitHub. Without the variables abov
 | `bun run build` | Builds the app |
 | `bun run start` | Serves the built app |
 | `bun run format` / `bun run format:check` | Formats the code with Prettier, or only checks it |
-| `bun run lint` | ESLint, including the documentation and function style rules |
+| `bun run lint` | ESLint, including the documentation and function style rules, and an error for any deprecated API |
 | `bun run typecheck` | Generates the route types and runs TypeScript in strict mode |
 | `bun run test` | Runs the Vitest suite |
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
-| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (`dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `phone`) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
+| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (the README's are `dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `editing`, `creating` and `phone`; `scripts/screenshots/run.mjs` lists them all) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
 | `bun run bump` | Sets the version for the next release |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 
@@ -232,20 +296,24 @@ Run `bun run format` and then all five checks (`format:check`, `lint`, `typechec
 ```text
 src/
   app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
-  features/       One folder per area: dashboard, entries, document, history, search and drift
+  features/       One folder per area: dashboard, entries, document, history, search, drift, editor and settings
   components/
     shell/        The frame around every page: sidebar, header, command palette, account menu
-    markdown/     The Markdown renderer, code blocks, diagrams and their styles
+    markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+    diff/         The unified and side by side views of a comparison, shared by history and the editor
     ui/           Small building blocks: icon, tooltip, badge, chip, skeleton
   hooks/          Hooks shared by components and features
   lib/
     auth/         Sign-in, PKCE, the encrypted session and the allowlist check
-    github/       The GitHub client: snapshots, history and failures
+    github/       The GitHub client: snapshots, history and failures, and the write layer that makes a commit
+    authoring/    What a save writes: front matter, index rows, the secret scan, the files for one commit
+    diff/         Comparing two texts line by line
     markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
     catalog/      Reading the repository into entries, statuses, summaries and search
     navigation/   Addresses, reading paths from requests, breadcrumbs
     preferences/  The theme and sidebar cookies
     format/       Dates
+    text/         Where a line ends, for data files and for Markdown
     security/     The Content Security Policy and the response headers
   test/           Helpers and made-up fixtures that tests share
   proxy.ts        The request gate that runs before every request

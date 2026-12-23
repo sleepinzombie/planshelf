@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { DocumentView } from "@/features/document/document-view";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { getRepoConfig } from "@/lib/github/config";
+import { referenceLookup } from "@/lib/github/reference-lookup";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
 import { parseViewPath } from "@/lib/navigation/paths";
@@ -43,6 +44,7 @@ const View = async ({ params }: PageProps<"/view/[...path]">) => {
       githubUrl={githubFileUrl(repo, result.sha, result.path)}
       context={repoContextFor(result, repo)}
       historyHref={historyHref(path)}
+      lookup={await referenceLookup()}
     />
   );
 };

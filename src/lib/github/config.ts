@@ -23,6 +23,19 @@ const OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 const NAME = /^[A-Za-z0-9._-]{1,100}$/;
 
 /**
+ * Tells whether a repository's owner and name are ones that can safely go into a request path.
+ * The write path checks the repository it is given again, so a value that did not come from
+ * {@link getRepoConfig} cannot change where a request goes.
+ * @param repo - The repository to check.
+ * @returns Whether the owner and the name are valid.
+ * @example
+ * isValidRepo({ owner: "example-owner", name: "example-plans" }); // true
+ * isValidRepo({ owner: "example-owner", name: "../other" }); // false
+ */
+export const isValidRepo = (repo: RepoConfig): boolean =>
+  OWNER.test(repo.owner) && NAME.test(repo.name) && repo.name !== "." && repo.name !== "..";
+
+/**
  * Reads and checks the repository's owner and name. Both end up in request paths, so anything
  * that could change the path, such as a slash, a dot-only name or whitespace, is refused.
  * @param env - Environment to read. Defaults to `process.env`.

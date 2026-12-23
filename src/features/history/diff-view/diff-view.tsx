@@ -10,13 +10,13 @@ import type { HistoryCommit } from "@/lib/github/reader/types";
 import { historyHref } from "@/lib/navigation/hrefs";
 import { PageHeader } from "@/components/ui/page-header";
 
-import type { DiffRow } from "@/features/history/diff";
-import { DiffTable } from "./diff-table";
-import type { DiffLayout } from "./diff-styles";
+import type { DiffRow } from "@/lib/diff/diff";
+import { DiffTable } from "@/components/diff/diff-table";
+import type { DiffLayout } from "@/components/diff/diff-styles";
 import { LayoutSwitch } from "./layout-switch";
 import { Side } from "./side";
 
-export type { DiffLayout } from "./diff-styles";
+export type { DiffLayout } from "@/components/diff/diff-styles";
 
 /**
  * Renders the comparison.

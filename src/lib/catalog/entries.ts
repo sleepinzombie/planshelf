@@ -58,7 +58,7 @@ export const entryLabel = (entry: { type: EntryType }): "Plan" | "Doc" =>
 
 /**
  * The date an entry is listed and ordered by: when a plan was started, and when a doc was last
- * updated, as in the repository's own tooling.
+ * updated.
  * @param entry - An entry, or anything with its type and dates.
  * @returns The date, as written in the file.
  * @example
@@ -74,7 +74,7 @@ export const DOC_KINDS = ["write-up", "reference", "decision"] as const;
 export const README_PATH = "README.md";
 
 // One level of project folder and one Markdown file below it: nothing deeper is an entry.
-const ENTRY_PATH = /^(plans|docs)\/([^/]+)\/([^/]+)\.md$/;
+export const ENTRY_PATH = /^(plans|docs)\/([^/]+)\/([^/]+)\.md$/;
 
 /**
  * Tells what a path is, if it is an entry at all.

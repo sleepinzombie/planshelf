@@ -45,12 +45,14 @@ export type PalettePage = {
   href: string;
 };
 
-/** The pages of the app, in the order the sidebar lists them. */
+/** The pages of the app: the ones the sidebar lists, in its order, then Settings, which is in the account menu. */
 export const PALETTE_PAGES: readonly PalettePage[] = [
   { label: "Dashboard", href: "/" },
   { label: "List", href: "/entries" },
+  { label: "New", href: "/new" },
   { label: "Conventions", href: CONVENTIONS_HREF },
   { label: "Drift", href: "/drift" },
+  { label: "Settings", href: "/settings" },
 ];
 
 /**

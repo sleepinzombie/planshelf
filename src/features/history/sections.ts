@@ -10,7 +10,7 @@ import GithubSlugger from "github-slugger";
 
 import { ID_PREFIX } from "@/lib/markdown/anchors";
 
-import { linesOf } from "./diff";
+import { linesOf } from "@/lib/diff/diff";
 
 /** What the section before the first heading is called. */
 export const TOP_TITLE = "Top of the file";

@@ -55,7 +55,16 @@ const functionStyle = {
 // `app` may import anything, a feature imports `components`, `hooks` and `lib` but never another
 // feature, `components` import `hooks` and `lib`, and `lib` imports only `lib`. Imports across
 // folders use the `@/` alias, so these patterns can see where one leads.
-const FEATURES = ["dashboard", "document", "drift", "entries", "history", "search"];
+const FEATURES = [
+  "dashboard",
+  "document",
+  "drift",
+  "editor",
+  "entries",
+  "history",
+  "search",
+  "settings",
+];
 
 // Every layer lists this too, because a later config replaces the rule's options instead of adding to them.
 const upwardImports = {
@@ -196,6 +205,14 @@ const eslintConfig = defineConfig([
       "src/lib/markdown/diagram-svg.ts",
     ],
     rules: { "max-lines-per-function": "off" },
+  },
+  // Deprecated APIs are only editor hints to the compiler, so this rule is what makes them fail.
+  {
+    files: ["**/*.{ts,tsx,mts}"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: { "@typescript-eslint/no-deprecated": "error" },
   },
   // Last, so it overrides any formatting rule enabled above.
   prettier,

@@ -10,8 +10,9 @@ import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/components/markdown/markdown";
 import type { Entry } from "@/lib/catalog/entries";
 import { datedLogOf } from "@/lib/markdown/dated-log";
+import type { ReferenceLookup } from "@/lib/github/reference-lookup";
 import { rowsOf } from "@/lib/markdown/reference-rows";
-import { logHref } from "@/lib/navigation/hrefs";
+import { editHref, logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
 import { LatestLog } from "./latest-log";
@@ -35,6 +36,8 @@ import { TableOfContents } from "./table-of-contents";
  * @param props.historyHref - Where the file's history is, if it has a page.
  * @param props.banner - Something to show above the document, such as a note that it is an old
  * version.
+ * @param props.lookup - Asks GitHub for the title and state of the pull requests and issues the
+ * document mentions. Missing when the viewer has not turned that on.
  * @returns The document.
  * @example
  * <DocumentView title={t} entry={entry} path={p} text={text} titles={titles} githubUrl={url} context={c} />
@@ -49,6 +52,7 @@ export const DocumentView = ({
   context,
   historyHref,
   banner,
+  lookup,
 }: {
   title: string;
   entry: Entry | null;
@@ -59,6 +63,7 @@ export const DocumentView = ({
   context: RepoContext;
   historyHref?: string;
   banner?: ReactNode;
+  lookup?: ReferenceLookup;
 }): ReactElement => {
   // The current version of a plan or doc shows its latest entries and a link in place of the log.
   const log = banner === undefined && entry ? datedLogOf(text) : null;
@@ -67,6 +72,9 @@ export const DocumentView = ({
     context,
     log ? <LatestLog entries={log} href={logHref(path)} context={context} /> : undefined,
   );
+  const rows = rowsOf(references, log, context.repos);
+  // The request starts here, before the body is rendered, and the card streams its answer in later.
+  const details = rows.length > 0 ? lookup?.(rows.map((row) => row.reference)) : undefined;
   return (
     <article className="flex flex-col gap-8">
       <BackToTop />
@@ -78,11 +86,12 @@ export const DocumentView = ({
         titles={titles}
         githubUrl={githubUrl}
         historyHref={historyHref}
+        editHref={banner === undefined && entry ? editHref(path) : undefined}
         log={log ? "available" : undefined}
         readingCurrent={banner === undefined}
       />
       <DocumentDigest digest={digest} summary={entry?.summary} />
-      <ReferencedLinks rows={rowsOf(references, log, context.repos)} />
+      <ReferencedLinks rows={rows} details={details} />
       <SummarisePanel />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0" data-document-body>

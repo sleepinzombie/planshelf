@@ -5,6 +5,8 @@
  * rendered, and the result is cut to a length that fits in a list.
  */
 
+import { markdownLines } from "@/lib/text/lines";
+
 import { stripFrontMatter } from "./front-matter";
 
 /** The longest summary, in characters, before it is cut at a sentence or a word. */
@@ -13,7 +15,6 @@ export const MAX_SUMMARY_LENGTH = 200;
 // A sentence is only a good place to cut when it leaves enough text to say something.
 const MIN_SENTENCE_LENGTH = 60;
 
-const LINE_BREAK = /\r\n|[\n\r]/;
 const SUMMARY_HEADING = /^ {0,3}#{1,6}[ \t]+summary[ \t#]*$/i;
 const ANY_HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
 const FENCE = /^ {0,3}(?:```|~~~)/;
@@ -122,7 +123,7 @@ const flatten = (line: string): string =>
  * @returns The paragraph's lines, empty when there is no usable one.
  */
 const firstParagraph = (body: string): string[] => {
-  const lines = body.split(LINE_BREAK);
+  const lines = markdownLines(body);
   let inFence = false;
   let start = -1;
   for (const [index, line] of lines.entries()) {

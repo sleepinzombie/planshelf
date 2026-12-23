@@ -80,7 +80,6 @@ export const AppFrame = ({
     }
     /**
      * Closes the drawer.
-     * @returns Nothing.
      */
     const close = (): void => setOpenOn(null);
     /**

@@ -14,7 +14,7 @@ hosting or GitHub App setting, an environment variable) updates this file in the
 | Ruleset `main: squash only` | Pull requests into `main` merge only by squashing; conversations resolved |
 | Ruleset `release` | Pull request required with 0 approvals, merged only with a merge commit; `checks`, `leak-check`, `linked-issue` and `release-version` (from GitHub Actions) required, but not up to date with `release`, because each release adds a merge commit that `main` does not have; conversations resolved; no force push or deletion; no bypass, admins included |
 | Merging | Squash and merge commits are allowed, and the rulesets decide which applies where; rebase merging is off. A squash commit's subject is the pull request title, so it follows Conventional Commits, and its body lists the branch's commit messages. A merge commit's title is the pull request title and its body the pull request description. Branches are deleted after merge |
-| CodeQL | Default setup for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule |
+| CodeQL | Run from `.github/workflows/codeql.yml` for JavaScript/TypeScript and GitHub Actions, on pushes to `main`, pull requests and a weekly schedule. GitHub's default setup is off, because it stopped scanning some pull requests and its triggers cannot be seen |
 | Secret scanning and push protection | On |
 | Dependabot alerts and security updates | On |
 | Dependabot version updates | On, weekly, for Bun packages and GitHub Actions (`.github/dependabot.yml`). Major updates of `typescript` (until typescript-eslint supports TypeScript 7) and `@types/node` (follows the Node major in `.nvmrc`) are ignored |
@@ -58,7 +58,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Preview | `main` is also served at `planshelf-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs |
 | Build | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`. Node.js 24.x, set in the project and pinned by `engines` in `package.json`, which Vercel follows over the project setting |
 | Deployment Protection | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in. Password protection and protection bypass are off |
-| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first |
+| Firewall | One custom rule, `Rate-limit auth routes`: request path starts with `/auth/`, fixed window of 60 seconds, 20 requests per IP address, then 429. The 21st request in a minute to `/auth/login` on the production domain gets a 429. The preview address is not rate limited in practice, because Vercel's sign-in answers its requests first. The editor has no rate limit: the free plan allows one rate-limit rule and sign-in uses it, and every editor request needs a signed-in, allowlisted user. The preview sends about 30 to 50 requests in an editing session, far below the plan's monthly invocations |
 | Environment variables | The ones listed under "Environment variables" below, all marked Sensitive: one set scoped to Production only, and one scoped to Preview for the `main` branch only. None for Development. Other branches' preview deployments have no variables, so sign-in does not work there |
 
 ## GitHub App
@@ -66,7 +66,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Setting | State |
 | --- | --- |
 | App | `Planshelf` (slug `planshelf`), owned by the repository owner's personal account |
-| Purpose | User sign-in only, through its user authorisation flow. Content is read with the signed-in user's own token, never an installation token |
+| Purpose | User sign-in, and reading and saving content with the signed-in user's own token, never an installation token |
 | Homepage URL | `https://planshelf.vercel.app` |
 | Callback URLs | `https://planshelf.vercel.app/auth/callback`, `https://planshelf-preview.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`, without wildcard matching |
 | User tokens | Expire, with a refresh token |
@@ -74,9 +74,9 @@ repository Planshelf reads is renamed or moved, update all four values.
 | Device flow | Off |
 | Setup URL | None |
 | Webhook | Inactive, with no events subscribed |
-| Permissions | Repository: Contents read-only and Metadata read-only. No organisation, account or enterprise permissions |
+| Permissions | Repository: Contents read and write, Issues read-only, Pull requests read-only and Metadata read-only. Contents is read and write so that the app can save an edit as a commit; Issues and Pull requests are for the optional lookup of pull request and issue details. All of it is used only with the signed-in user's own token. A GitHub App's permissions apply to every repository it is installed on, so the write code only ever writes to the repository named by `PLANS_REPO_OWNER` and `PLANS_REPO_NAME`, and the installation is kept to that repository alone. No organisation, account or enterprise permissions |
 | Where it can be installed | Only on the owner's account. Being private, the app can also be authorised only by the owner: GitHub answers any other account's authorisation request with a 404 before Planshelf is reached, so the allowlist is a second check |
-| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else |
+| Installation | On the owner's account, with "Only select repositories" set to the repository Planshelf reads and nothing else. The Contents write permission is accepted on it, and applies to that repository only. A user token reads a public repository that is not installed too, which is how the lookup of pull request and issue details answers for public repositories, but only what any signed-in user can read there. A private repository that is not installed gets no titles in that lookup |
 | Credentials | One client secret, kept in the Vercel variables and local `.env.local` files. No private key |
 | Owner account | Two-factor authentication on |
 
@@ -92,12 +92,35 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `ALLOWED_GITHUB_USER_IDS` | Numeric GitHub user IDs allowed to sign in, separated by commas. Set to the owner's ID alone |
 | `PLANS_REPO_OWNER` | Owner of the repository Planshelf reads |
 | `PLANS_REPO_NAME` | Name of the repository Planshelf reads |
+| `PLANS_COMMIT_NAME` | Name on every commit made from the app, as author and as committer. Saving is refused when it is unset |
+| `PLANS_COMMIT_EMAIL` | Email address on every commit made from the app. The app never uses the signed-in account's own identity, so GitHub cannot fill in a `noreply` address. Saving is refused when it is unset |
+| `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
+
+## The starter repository
+
+A second public repository, `planshelf-starter` on the owner's account, is what a person copies with "Use this template"
+to begin their own plans repository. It is outside this repository's code and is kept in step with it by hand.
+
+| Setting | State |
+| --- | --- |
+| Visibility and kind | Public, and marked as a template repository. Licence MIT, with the same holder as this repository |
+| Content | Made-up plans and docs in two projects that follow [the repository format](repository-format.md), an `INDEX.md`, a README that explains the layout and is shown as the Conventions page, templates for a plan, a doc and a decision, and a short writing guide. No scripts, no agent skills, and nothing copied from a real plans repository |
+| Protection | None beyond GitHub's defaults for a new repository: no rulesets, no branch protection, no workflows and no secrets. Secret scanning and push protection are on. Changes are pushed to `main` by the owner |
+| Keeping it true | A change to what Planshelf reads (see [repository-format.md](repository-format.md)) is checked against the starter by reading its files with the catalog code, which showed no drift, no unknown status and a summary for every entry when it was made. Nothing repeats that check automatically |
 
 ## Rendering and caching
 
 - The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
   every route `ƒ (Dynamic)`.
+- The app needs a script to show a page in a browser. Each page streams its main content behind a loading state (the
+  `loading.tsx` files under `src/app/(app)/`) so a click shows a skeleton at once while the server reads the repository,
+  and a small script moves the content into place when it arrives. With scripts off a browser shows the sidebar and no
+  page content, on every page. There is no `<noscript>` fallback, because the only way to make every page visible
+  without a script is to remove those loading states, which would leave a slow read looking like nothing happened. The
+  markup the server sends is still ordinary HTML: links are links and forms post to their server actions or are plain
+  `GET` forms, so a plain request gets the complete page and the forms are tested that way. Where this file says
+  something works without a script, it means that server-rendered markup, not what a script-less browser displays.
 - `cacheComponents` and `partialPrefetching` are off in `next.config.ts`. They prerender static shells, which
   cannot carry a per-request Content Security Policy nonce.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
@@ -105,9 +128,22 @@ repository Planshelf reads is renamed or moved, update all four values.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
   (`light` or `dark`, one year, no secret), and the root layout turns it into `data-theme` on the `html` element. With
   a script the account menu changes the scheme in the browser, at once and with no reload: it sets `data-theme` and the
-  same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to `POST /theme`,
-  which sets the cookie and redirects back. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
+  same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to a server action,
+  which sets the cookie and the page is rendered again with it. The action checks the session again, and Next.js compares the
+  request's `Origin` with the host before it runs. The design tokens in `src/app/globals.css`, Tailwind's `dark:` variant, the Markdown and
   highlight stylesheets and Mermaid all follow `data-theme`, and fall back to `prefers-color-scheme` without it.
+- `/settings`, linked from the account menu, is the home for the viewer's preferences. It renders on request like every
+  page, checks the session itself and reads only the viewer's cookies. For now it holds the colour scheme choice, which
+  the account menu keeps too. Both use one form that applies the choice in the browser when a script runs and posts to that
+  server action when it does not.
+  It also holds a switch for the title and state of the pull requests and issues a document mentions, shown on every
+  deployment. The choice is a plain `planshelf-lookup` cookie (`on`, one year, no secret), set by a server action that the
+  switch's form posts to. The action checks the session again, and Next.js compares the request's `Origin` with the host
+  before it runs. Without a script the form is an ordinary post and the page is rendered again. With one, a press is handled in
+  the browser: the switch flips on the same frame with `useOptimistic`, and the action runs in a transition behind it, so
+  there is no reload and no wait for the server. The optimistic state lasts only while the action is pending, and the state
+  the server has replaces it when the page is rendered again. No cookie means off. No setting names the repositories to look up:
+  the lookup asks about the ones a document itself names, and GitHub answers only for what the viewer's token may see.
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
   first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
@@ -140,10 +176,24 @@ repository Planshelf reads is renamed or moved, update all four values.
   `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
   carries a `data-reference` attribute with the reference it stands for.
 - The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
-  It is read from the links described above, the log's included, so what is listed is exactly what is linked, and it
-  needs no request to GitHub. Each row shows the link, how many places mention it, the first and last date of the log
-  entries that name it, and a Merged marker when a log entry tagged Merged names that reference and no other. It says
-  nothing about a title or whether a pull request is still open. A document with no reference has no list.
+  It is read from the links described above, the log's included, so what is listed is exactly what is linked. Each row
+  shows the link, how many places mention it, the first and last date of the log entries that name it, and a Merged
+  marker when a log entry tagged Merged names that reference and no other. A document with no reference has no list.
+  By default that is all it shows and it makes no request to GitHub.
+- When the viewer turns on "Show titles and status of pull requests and issues" in Settings, the same list also shows
+  each reference's title and state (Open, Draft, Merged, Closed, or Closed as not planned), and GitHub's state replaces
+  the Merged marker read from the log. The page asks GitHub with the viewer's own token, so GitHub decides what is
+  answered: one GraphQL request for the page (`src/lib/github/reference-details.ts`), with an aliased lookup for each
+  reference, passing owners, names and numbers as variables, at most 50 references in the order the list shows them, a
+  3 second timeout and no cache, so each view asks again. The page does not wait for it. The list is sent at once with
+  the rows it always has, inside a Suspense boundary, and the answer is streamed in behind it and swaps only the rows,
+  so a list the reader has opened stays open. The streamed script carries the page's nonce, and the response is still
+  `private, no-store`. A title is untrusted: it is cut to 300 characters and shown as plain text, never as Markdown or
+  markup. A reference GitHub does not answer for (a number that does not exist, a repository the token cannot see, one
+  past the cap) keeps its row, and a failed lookup (an HTTP error, a timeout, an answer that cannot be read) keeps the
+  whole list as it was and logs one line with no token and no repository name. Only the Read page of a current version
+  does this. A lookup of 50 references took about 1 second in one repository and 1.5 to 1.9 seconds across 10, and costs
+  one GraphQL point, against 5,000 per hour per user.
 - Fenced code blocks with a language the app knows are coloured by Shiki (the One Light and One Dark Pro themes, a fixed
   list of languages, the JavaScript regex engine) after sanitising. Tokens get classes, never inline styles, and the
   text of the block is unchanged. The classes are defined in `src/components/markdown/highlight.css`, generated from the
@@ -225,8 +275,47 @@ repository Planshelf reads is renamed or moved, update all four values.
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
   from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
-- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers. It runs in CI
-  and, after a release, against production: `bun run smoke https://planshelf.vercel.app`.
+- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
+  editor pages and a signed-out post to each save action, which must answer a redirect to sign-in with
+  `Cache-Control: private, no-store`. It runs in CI and, after a release, against production:
+  `bun run smoke https://planshelf.vercel.app`.
+- Saving (`src/lib/github/write/`) makes one commit on the repository's default branch with the signed-in user's
+  token, holding every file of the save at once. It reads the branch head, refuses when the head is not the one the
+  editor started from, builds the tree and the commit with the author and committer set to `PLANS_COMMIT_NAME` and
+  `PLANS_COMMIT_EMAIL`, and moves the branch without force, so a push made in the meantime is never overwritten. It
+  writes only to the repository named by `PLANS_REPO_OWNER` and `PLANS_REPO_NAME`, fixed when the writer is created
+  and never taken from a request, and only to `INDEX.md` and Markdown files one level below a project folder under
+  `plans/` or `docs/`. It does not refresh tokens: the request gate does that, and an expired token is reported so
+  the user signs in again. Its failures are logged as one fixed line with an HTTP status, with no token, repository
+  name, path or text.
+- The editor (`/edit/<path>`, reached from the Edit tab of a plan or doc) is the one caller. It has no route handlers:
+  its two buttons, Review and Save, post to one server action, and its live preview posts to another, so Next.js
+  accepts them only by POST and compares the request's origin with the host. Each action checks the session and the
+  allowlist again. Both run in the page's own request, so the request gate has already refreshed a token that was
+  about to expire. Save works everything out on the server from what GitHub holds: it opens the repository as the
+  signed-in user, refuses when the head is not the one the editor loaded, reads the file and the index at that head,
+  prepares the files with the authoring rules and makes one commit holding the entry and its index row. Nothing
+  taken from the form names a file other than the entry's own path, which has to be a plan or a doc the repository
+  lists. The text is scanned for secrets with no way to save past a finding. The scan looks for credential patterns, with one exception: a value after a `--flag=` that is only lower-case or only upper-case words joined by hyphens or underscores is read as a resource name, such as a secret's name in a command, and not as a credential. A failure leaves the page as it was, so
+  the text the user typed is kept, and says why in fixed words. The preview renders with the same sanitising pipeline
+  as the document page and is limited to 900,000 characters. A save redirects to the document.
+- The New page (`/new`, linked from the sidebar and the command palette) makes a plan or a doc the same way, through
+  one server action for Review and Save, and the same preview action. It reads the repository only to list the
+  projects and the entries a new one could replace, and sends the page nothing of any file's content. Save works the
+  new file, its row in the index and the change to an entry it replaces (abandoned for a plan, archived for a doc)
+  out on the server and commits them together. The project has to exist, unless the user chose a new one on purpose,
+  and a new project's name has to be kebab-case and unused. The file's date and the dates in it come from
+  `PLANS_TIMEZONE`, and the commit subject is `Add <project> plan: <title>`, cut at 72 characters. The text it starts from is
+  built into the app.
+
+- What the write path is held to, by tests that fail the build: `write-callers.test.ts` reads the source and allows only
+  the two `perform` modules to ask for the writer, only from files that start with `"use server"`, and only the three
+  action files to exist, each calling `requireUser()` before it reads anything from the form, with no route handler
+  touching the writer. Values that go into front matter may not hold a line break of any kind the reader splits on
+  (including `\r`, `\x85` and the Unicode line and paragraph separators) or a control character, a title may not hold
+  `](` or end in a backslash, and `supersedes` and `related` must be writable entry paths. The live preview is attacked
+  with the same vectors as the document page. The session cookie is `SameSite=Lax`, which lets the cookie through on
+  GitHub's redirect back and is not sent on a cross-site `POST`, which Next.js refuses by origin as well.
 
 ## Tracking
 

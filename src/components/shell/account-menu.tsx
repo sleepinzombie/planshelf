@@ -1,6 +1,6 @@
 /**
  * @file The account at the bottom of the sidebar: a button that shows who is signed in and opens a
- * menu with the colour scheme choice and Sign out. The menu is a native popover, so it is drawn in the
+ * menu with the colour scheme choice, a link to Settings and Sign out. The menu is a native popover, so it is drawn in the
  * top layer where no box around the sidebar can clip it, and the browser closes it on Escape or a
  * click outside and gives focus back to the button. The scheme choices and Sign out are plain form
  * posts, so they work without a script.
@@ -12,26 +12,19 @@
 
 "use client";
 
-import { Check, ChevronsUpDown, LogOut, Monitor, Moon, Sun } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { Check, ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 import { useId, useRef, useState, type ReactElement } from "react";
 
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { WIDE } from "./screen";
-import { THEME_PATH, type ForcedTheme, type ThemeChoice } from "@/lib/preferences/theme";
+import type { ForcedTheme, ThemeChoice } from "@/lib/preferences/theme";
 
 import { Icon } from "@/components/ui/icon";
 import { useSidebar } from "@/components/shell/sidebar/sidebar-context";
+import { THEME_CHOICES, ThemeChoiceForm } from "./theme-choice-form";
 import { useTheme } from "./theme-provider";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
-
-/** The scheme choices, in the order they are listed. */
-const CHOICES: readonly { choice: ThemeChoice; label: string; icon: LucideIcon }[] = [
-  { choice: "system", label: "System", icon: Monitor },
-  { choice: "light", label: "Light", icon: Sun },
-  { choice: "dark", label: "Dark", icon: Moon },
-];
 
 /** How far the menu sits from the button, in pixels. */
 const GAP = 8;
@@ -66,9 +59,6 @@ export const AccountMenu = ({
   const button = useRef<HTMLButtonElement>(null);
   const { collapsed } = useSidebar();
   const wide = useMediaQuery(WIDE);
-  const pathname = usePathname() ?? "/";
-  const query = useSearchParams()?.toString() ?? "";
-  const returnTo = query ? `${pathname}?${query}` : pathname;
   const live = useTheme();
   const current: ThemeChoice = (live ? live.theme : theme) ?? "system";
   const initial = [...login][0] ?? "?";
@@ -142,21 +132,12 @@ export const AccountMenu = ({
         <p className="truncate px-2.5 pt-1.5 pb-1 font-medium">{login}</p>
         <p className="px-2.5 pb-1 text-xs tracking-wider text-muted uppercase">Theme</p>
         <div role="group" aria-label="Theme" className="flex flex-col">
-          {CHOICES.map(({ choice, label, icon }) => (
-            <form
+          {THEME_CHOICES.map(({ choice, label, icon }) => (
+            <ThemeChoiceForm
               key={choice}
-              method="post"
-              action={THEME_PATH}
-              onSubmit={(event) => {
-                if (live) {
-                  event.preventDefault();
-                  live.setTheme(choice);
-                  menu.current?.hidePopover();
-                }
-              }}
+              choice={choice}
+              onChosen={() => menu.current?.hidePopover()}
             >
-              <input type="hidden" name="theme" value={choice} />
-              <input type="hidden" name="returnTo" value={returnTo} />
               <button
                 type="submit"
                 aria-current={choice === current ? "true" : undefined}
@@ -166,10 +147,18 @@ export const AccountMenu = ({
                 {label}
                 {choice === current && <Icon icon={Check} className="ml-auto" />}
               </button>
-            </form>
+            </ThemeChoiceForm>
           ))}
         </div>
         <hr className="my-1.5 border-line" />
+        <Link
+          href="/settings"
+          className={`${ITEM} text-muted hover:text-foreground`}
+          onClick={() => menu.current?.hidePopover()}
+        >
+          <Icon icon={Settings} />
+          Settings
+        </Link>
         <form method="post" action="/auth/logout">
           <button type="submit" className={`${ITEM} text-muted hover:text-foreground`}>
             <Icon icon={LogOut} />

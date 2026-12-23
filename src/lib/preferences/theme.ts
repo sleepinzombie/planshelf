@@ -7,9 +7,6 @@
 /** The cookie that stores the choice. */
 export const THEME_COOKIE = "planshelf-theme";
 
-/** The route that changes the choice. */
-export const THEME_PATH = "/theme";
-
 /** A choice the viewer can make. "system" removes the cookie. */
 export type ThemeChoice = "light" | "dark" | "system";
 
@@ -22,18 +19,36 @@ const CHOICES: readonly ThemeChoice[] = ["light", "dark", "system"];
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 /**
- * Builds the cookie that stores a choice. The server sets it for the form post and the browser sets
- * it when the choice is made without a reload, so both write exactly the same cookie. The system's
- * scheme removes the cookie, since that is what no cookie means.
+ * Builds the cookie that stores a choice, for the browser to write when the choice is made without a
+ * reload. It writes the same cookie the server action does, so either way the next page the server
+ * renders has the same scheme. The system's scheme removes the cookie, since that is what no cookie
+ * means.
  * @param choice - The choice made.
  * @param secure - Whether the page is served over HTTPS, so the cookie is only sent over it.
- * @returns The cookie, as a `Set-Cookie` header or `document.cookie` takes it.
+ * @returns The cookie, as `document.cookie` takes it.
  * @example
  * themeCookie("dark", false); // "planshelf-theme=dark; Path=/; Max-Age=31536000; SameSite=Lax"
  * themeCookie("system", false); // "planshelf-theme=; Path=/; Max-Age=0; SameSite=Lax"
  */
 export const themeCookie = (choice: ThemeChoice, secure: boolean): string =>
   `${THEME_COOKIE}=${choice === "system" ? "" : choice}; Path=/; Max-Age=${choice === "system" ? 0 : ONE_YEAR}; SameSite=Lax${secure ? "; Secure" : ""}`;
+
+/**
+ * The options of the cookie that stores "light" or "dark", for the server action to set. Choosing
+ * the system's scheme deletes the cookie instead, which is what no cookie means.
+ * @param secure - Whether the page is served over HTTPS, so the cookie is only sent over it.
+ * @returns The options for `cookies().set`.
+ * @example
+ * themeCookieOptions(false); // { path: "/", maxAge: 31536000, sameSite: "lax", secure: false }
+ */
+export const themeCookieOptions = (
+  secure: boolean,
+): { path: string; maxAge: number; sameSite: "lax"; secure: boolean } => ({
+  path: "/",
+  maxAge: ONE_YEAR,
+  sameSite: "lax",
+  secure,
+});
 
 /**
  * Checks a submitted value against the choices.

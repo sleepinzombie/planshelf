@@ -27,7 +27,7 @@ bun install
 bun run dev          # http://localhost:3000
 bun run format       # Prettier, rewrites files
 bun run format:check # Prettier, fails on unformatted files
-bun run lint         # ESLint, including the documentation and function-style rules
+bun run lint         # ESLint, including the documentation and function-style rules and deprecated APIs
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
@@ -51,18 +51,22 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page loads data and puts components together
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  ├─ dashboard/  entries/  document/  history/  search/  drift/
+│  ├─ dashboard/  entries/  document/  history/  search/  drift/  editor/  settings/
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
-│  ├─ markdown/         the Markdown renderer, code blocks, diagrams and their styles
+│  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+│  ├─ diff/             the views of a comparison, shared by history and the editor
 │  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
-│  ├─ auth/  security/  github/  markdown/ (the pipeline)
+│  ├─ auth/  security/  github/ (reading, and write/ for a commit)  markdown/ (the pipeline)
+│  ├─ authoring/        what a save writes: front matter, index rows, the secret scan, the files for one commit
+│  ├─ diff/             comparing two texts line by line
 │  ├─ catalog/          reading the repository into entries, statuses, summaries, search
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
 │  ├─ preferences/      the theme and sidebar cookies
-│  └─ format/           dates
+│  ├─ format/           dates
+│  └─ text/             where a line ends, for data and for Markdown
 ├─ test/                helpers and made-up fixtures that tests share
 └─ proxy.ts             the request gate
 ```
@@ -88,6 +92,9 @@ src/
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - ESLint enforces the first two points (`eslint-plugin-jsdoc`, `func-style`, `prefer-arrow-callback`).
+- A deprecated API is an error (`@typescript-eslint/no-deprecated`, which is why linting reads the type information of
+  TypeScript files): the compiler and the editor only hint at them. Use what the deprecation message recommends. When
+  there is nothing to switch to, silence the one line with `// eslint-disable-next-line @typescript-eslint/no-deprecated -- <why>`.
 - Size is counted in lines of code, without blank lines and comments, because every function carries a JSDoc
   block. ESLint fails a source file over 300, a test file over 400 and a function over 80 (`max-lines`,
   `max-lines-per-function`). Aim lower: about 150 for a component file, 80 for a component, 200 for a module
@@ -100,6 +107,9 @@ src/
 
 ## Security and rendering rules
 
+- The app needs a script to show a page in a browser, because pages stream their content behind a loading state, and
+  that is accepted. Still write links and forms as ordinary HTML that works without one (a link, a `GET` form, or a form
+  posting to a server action), because it is simpler and it is how the forms are tested.
 - Every route renders on request: the root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
   prefetching, ISR and static generation stay off for anything that shows content. Pages and API responses send
   `Cache-Control: private, no-store`.
