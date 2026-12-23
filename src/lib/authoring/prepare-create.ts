@@ -114,7 +114,6 @@ const checkChoices = (input: CreateInput, slug: string, path: string): Problem[]
    * Records one problem.
    * @param field - The key it is about.
    * @param message - What is wrong.
-   * @returns Nothing.
    */
   const add = (field: string, message: string): void => void problems.push({ field, message });
   if (!KEBAB.test(slug)) {
