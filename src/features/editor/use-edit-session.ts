@@ -91,7 +91,6 @@ export const useEditSession = (
 
   /**
    * Notes that the draft as it is now is the one being reviewed.
-   * @returns Nothing.
    */
   const noteReview = (): void => setReviewedDraft(draft);
 

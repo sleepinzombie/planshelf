@@ -210,7 +210,6 @@ const editorPage = (extra: ReactElement[] = []): ReactElement => {
 
 /**
  * Does nothing, as nothing is typed into the picture.
- * @returns Nothing.
  */
 const ignore = (): void => undefined;
 
