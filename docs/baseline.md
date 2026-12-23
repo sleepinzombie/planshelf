@@ -296,7 +296,7 @@ to begin their own plans repository. It is outside this repository's code and is
   signed-in user, refuses when the head is not the one the editor loaded, reads the file and the index at that head,
   prepares the files with the authoring rules and makes one commit holding the entry and its index row. Nothing
   taken from the form names a file other than the entry's own path, which has to be a plan or a doc the repository
-  lists. The text is scanned for secrets with no way to save past a finding. The scan uses the same patterns as the repository's own filing script, with one exception: a value after a `--flag=` that is only lower-case or only upper-case words joined by hyphens or underscores is read as a resource name, such as a secret's name in a command, and not as a credential. A failure leaves the page as it was, so
+  lists. The text is scanned for secrets with no way to save past a finding. The scan looks for credential patterns, with one exception: a value after a `--flag=` that is only lower-case or only upper-case words joined by hyphens or underscores is read as a resource name, such as a secret's name in a command, and not as a credential. A failure leaves the page as it was, so
   the text the user typed is kept, and says why in fixed words. The preview renders with the same sanitising pipeline
   as the document page and is limited to 900,000 characters. A save redirects to the document.
 - The New page (`/new`, linked from the sidebar and the command palette) makes a plan or a doc the same way, through
@@ -305,8 +305,8 @@ to begin their own plans repository. It is outside this repository's code and is
   new file, its row in the index and the change to an entry it replaces (abandoned for a plan, archived for a doc)
   out on the server and commits them together. The project has to exist, unless the user chose a new one on purpose,
   and a new project's name has to be kebab-case and unused. The file's date and the dates in it come from
-  `PLANS_TIMEZONE`, and the commit subject follows the repository's own filing script. The text it starts from is
-  built into the app, and the repository's own templates are not read.
+  `PLANS_TIMEZONE`, and the commit subject is `Add <project> plan: <title>`, cut at 72 characters. The text it starts from is
+  built into the app.
 
 - What the write path is held to, by tests that fail the build: `write-callers.test.ts` reads the source and allows only
   the two `perform` modules to ask for the writer, only from files that start with `"use server"`, and only the three
