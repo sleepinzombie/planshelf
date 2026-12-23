@@ -93,6 +93,13 @@ export const FieldGuide = ({ type }: { type: EntryType }): ReactElement => (
           was.
         </dd>
       </div>
+      <div className="contents">
+        <dt className="font-medium">Scrolling</dt>
+        <dd className="text-muted">
+          When the text and the preview sit side by side, scrolling one scrolls the other to the
+          same place. Untick the box above the text to scroll them separately.
+        </dd>
+      </div>
     </dl>
   </details>
 );

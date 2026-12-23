@@ -8,11 +8,16 @@
 
 "use client";
 
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
 import { FIELD } from "@/components/ui/styles";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 import { usePreview } from "./use-preview";
+import { useScrollSync } from "./use-scroll-sync";
+
+// Where the two panes sit side by side. Below it they stack, and there is nothing to line up.
+const SIDE_BY_SIDE = "(min-width: 64rem)";
 
 /**
  * Renders the textarea and the preview.
@@ -31,14 +36,33 @@ export const BodyEditor = ({
   onChange: (value: string) => void;
 }): ReactElement => {
   const { content, failed } = usePreview(value);
+  const [follow, setFollow] = useState(true);
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE);
+  const { textRef, previewRef, onTextScroll, onPreviewScroll } = useScrollSync({
+    active: follow && sideBySide,
+    content,
+    lineCount: value.split("\n").length,
+  });
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="flex flex-col gap-1">
-        <label htmlFor="body" className="text-sm font-medium">
-          Text
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="body" className="text-sm font-medium">
+            Text
+          </label>
+          <label className="hidden items-center gap-1.5 text-sm text-muted lg:flex">
+            <input
+              type="checkbox"
+              checked={follow}
+              onChange={(event) => setFollow(event.target.checked)}
+            />
+            Scroll the preview with the text
+          </label>
+        </div>
         <textarea
           id="body"
+          ref={textRef}
+          onScroll={onTextScroll}
           name="body"
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -50,6 +74,8 @@ export const BodyEditor = ({
       <div className="flex flex-col gap-1">
         <h2 className="text-sm font-medium">Preview</h2>
         <div
+          ref={previewRef}
+          onScroll={onPreviewScroll}
           className="h-[70vh] min-h-[24rem] overflow-auto rounded-lg border border-line bg-surface px-4 py-3"
           aria-live="off"
         >
