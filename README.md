@@ -94,6 +94,22 @@ The repository it reads is configured through environment variables, never in th
       <br><sub><b>The list</b>: filters, chips and a collapsed sidebar.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/editing-dark.webp">
+        <img alt="The editor for a plan: a guide to the fields, the fields, the text on the left and its live preview on the right." src="docs/images/screenshots/editing-light.webp">
+      </picture>
+      <br><sub><b>Editing</b>: fields, text, a live preview that scrolls with it, and a review before each commit.</sub>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/creating-dark.webp">
+        <img alt="The page for a new plan or doc: the type, the project, the title, the file name made from it and the text to start from." src="docs/images/screenshots/creating-light.webp">
+      </picture>
+      <br><sub><b>Creating</b>: a plan or a doc in an existing or a new project, with its index row.</sub>
+    </td>
+  </tr>
 </table>
 
 <div align="center">
@@ -269,7 +285,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
-| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (`dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `phone`) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
+| `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (the README's are `dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `editing`, `creating` and `phone`; `scripts/screenshots/run.mjs` lists them all) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
 | `bun run bump` | Sets the version for the next release |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 
