@@ -10,7 +10,7 @@
  * instruction, a stray `<` and a tag that does not close are all refusals.
  */
 
-import { ALLOWED_ELEMENTS, allowedAttribute } from "./svg-allowlist";
+import { ALLOWED_ELEMENTS, allowedAttribute, allowedValue } from "./svg-allowlist";
 
 /** What the page needs to show a checked picture. */
 export type SvgInfo = {
@@ -25,7 +25,7 @@ export const MAX_SVG_CHARS = 2_000_000;
 /** The largest width or height of a picture that is accepted, in pixels. */
 export const MAX_SVG_SIZE = 10_000;
 
-const NAMESPACES = new Set(["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xhtml"]);
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 // A start or end tag, with every attribute quoted. A value cannot hold `<`, so a tag cannot be
 // closed early or opened inside a value.
@@ -34,16 +34,16 @@ const TAG =
 const ATTRIBUTE = /([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const VIEW_BOX =
   /^\s*-?\d+(?:\.\d+)?[\s,]+-?\d+(?:\.\d+)?[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)\s*$/;
-// Void elements have no end tag.
-const VOID = new Set(["br"]);
+// The attributes a browser reads as CSS and that could name an address there.
+const CSS_ATTRIBUTES = new Set(["style", "color", "fill", "filter", "stop-color", "stroke"]);
 
 /**
- * Decides whether a piece of CSS can only style things. A stylesheet cannot run script, but it can
+ * Decides whether a piece of CSS can only style things. CSS cannot run script, but it can
  * ask for another address and an old browser could treat some values as code, so anything that
  * names an address other than a part of the same picture, imports something, or hides what it
  * means behind an escape is refused.
- * @param css - The text of a `style` element or a `style` attribute.
- * @returns Whether it holds nothing but ordinary declarations and rules.
+ * @param css - The value of a `style` attribute, or of another attribute that is read as CSS.
+ * @returns Whether it holds nothing but ordinary declarations or values.
  * @example
  * isInertCss("fill: red; stroke-width: 2"); // true
  * isInertCss("background: url(https://example.com/x)"); // false
@@ -68,7 +68,6 @@ export const inspectSvg = (svg: string): SvgInfo | null => {
   }
   const open: string[] = [];
   let info: SvgInfo | null = null;
-  let styleText = "";
   let rootClosed = false;
   let position = 0;
   while (position < svg.length) {
@@ -77,9 +76,6 @@ export const inspectSvg = (svg: string): SvgInfo | null => {
       const text = svg.slice(position, next < 0 ? svg.length : next);
       if (open.length === 0 && text.trim() !== "") {
         return null;
-      }
-      if (open.at(-1) === "style") {
-        styleText += text;
       }
       position = next < 0 ? svg.length : next;
       continue;
@@ -101,12 +97,6 @@ export const inspectSvg = (svg: string): SvgInfo | null => {
       if (selfClosing || open.pop() !== name) {
         return null;
       }
-      if (name === "style" && !isInertCss(styleText)) {
-        return null;
-      }
-      if (name === "style") {
-        styleText = "";
-      }
       rootClosed = open.length === 0;
       continue;
     }
@@ -120,17 +110,15 @@ export const inspectSvg = (svg: string): SvgInfo | null => {
       if (seen.has(attributeName) || !allowedAttribute(attributeName)) {
         return null;
       }
+      if (!allowedValue(attributeName, value)) {
+        return null;
+      }
       seen.add(attributeName);
-      if (attributeName === "xmlns" && !NAMESPACES.has(value)) {
+      if (attributeName === "xmlns" && value !== SVG_NAMESPACE) {
         return null;
       }
-      if (attributeName === "style" && !isInertCss(value)) {
+      if (CSS_ATTRIBUTES.has(attributeName) && !isInertCss(value)) {
         return null;
-      }
-      if (/^(?:marker-\w+|filter|clip-path|mask|fill|stroke)$/.test(attributeName)) {
-        if (/url\s*\(\s*(?!["']?#)/i.test(value)) {
-          return null;
-        }
       }
       if (open.length === 0 && attributeName === "viewBox") {
         const box = VIEW_BOX.exec(value);
@@ -151,7 +139,7 @@ export const inspectSvg = (svg: string): SvgInfo | null => {
     if (open.length === 0 && !seen.has("xmlns")) {
       return null;
     }
-    if (selfClosing || VOID.has(name)) {
+    if (selfClosing) {
       rootClosed = open.length === 0;
     } else {
       open.push(name);
