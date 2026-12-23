@@ -4,6 +4,8 @@
  * difference is a problem in the index, and it is reported rather than corrected.
  */
 
+import { dataLines } from "@/lib/text/lines";
+
 import type { Entry } from "./entries";
 
 /** The path of the index file from the repository root. */
@@ -32,7 +34,6 @@ export type Drift =
 
 const LINK = /\]\(((?:plans|docs)\/[^)]+\.md)\)/;
 const BADGE = /!\[([a-z]+)\]/;
-const LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
 
 /**
  * Maps each entry the index links to the status in that row's badge.
@@ -49,7 +50,7 @@ const LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
 export const parseIndexRows = (text: string): Map<string, string> => {
   const rows = new Map<string, string>();
   let inCode = false;
-  for (const line of text.split(LINE_BREAK)) {
+  for (const line of dataLines(text)) {
     if (line.startsWith("```")) {
       inCode = !inCode;
       continue;

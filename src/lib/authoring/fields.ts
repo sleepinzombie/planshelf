@@ -9,6 +9,7 @@ import { parseFlowList, type FrontMatter } from "@/lib/catalog/front-matter";
 import { INDEX_PATH } from "@/lib/catalog/index-file";
 import { DOC_ORDER, PLAN_ORDER } from "@/lib/catalog/statuses";
 import { isWritablePath } from "@/lib/github/write/paths";
+import { DATA_LINE_BREAK } from "@/lib/text/lines";
 
 import { KEBAB } from "./slug";
 
@@ -71,11 +72,10 @@ export const isIsoDate = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
 
-// Every character that ends a line for the reader or for another tool that splits lines (the
-// filing script does), and the other control characters. A tab is the one control character a value
-// may hold. A value with any of these would be read back as more than one line, which is how a
-// value could add a key of its own.
-const LINE_OR_CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f\u0085\u2028\u2029]/;
+// The control characters that do not end a line. A tab is the one control character a value may
+// hold. A value with a line end, or with any of these, would not be read back as written, and a
+// line end is how a value could add a key of its own.
+const CONTROL = /[\u0000-\u0008\u000e-\u001f\u007f]/;
 
 /**
  * Says what would go wrong if a value were written on a front matter line. The reader treats
@@ -85,7 +85,7 @@ const LINE_OR_CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f\u0085\u2028\u2029]/;
  * @returns What is wrong, or null when the value is safe.
  */
 const unsafe = (value: string): string | null => {
-  if (LINE_OR_CONTROL.test(value)) {
+  if (DATA_LINE_BREAK.test(value) || CONTROL.test(value)) {
     return "must be on one line, with no control characters";
   }
   if (/(^|\s)#/.test(value)) {
