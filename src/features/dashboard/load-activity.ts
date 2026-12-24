@@ -18,7 +18,7 @@ import { repoContextOf, type RepoContext } from "@/lib/markdown/context";
 import { activityOf, type ActivityItem } from "./activity";
 
 /** How many entries the feed shows. */
-export const ACTIVITY_COUNT = 10;
+const ACTIVITY_COUNT = 10;
 
 /** An activity item with what its text needs to be rendered in its own document. */
 export type ActivityEntry = ActivityItem & {

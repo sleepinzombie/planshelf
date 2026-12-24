@@ -7,7 +7,7 @@
 export const SIGN_IN_PATH = "/auth/login";
 
 /** Where to go after sign-in when `returnTo` is missing or unsafe. */
-export const DEFAULT_RETURN_TO = "/";
+const DEFAULT_RETURN_TO = "/";
 
 /** Longer values are refused rather than trimmed, since nothing in the app needs them. */
 const MAX_LENGTH = 2048;

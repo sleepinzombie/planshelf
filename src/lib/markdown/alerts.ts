@@ -10,7 +10,7 @@ import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 
 /** The kinds of alert GitHub knows, with the title each one shows. */
-export const ALERTS = {
+const ALERTS = {
   note: "Note",
   tip: "Tip",
   important: "Important",

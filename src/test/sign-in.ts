@@ -11,10 +11,10 @@ import { GET as callback } from "@/app/auth/callback/route";
 import { GET as login } from "@/app/auth/login/route";
 
 export const ORIGIN = "https://planshelf.example";
-export const ALLOWED_ID = 1001;
+const ALLOWED_ID = 1001;
 export const OTHER_ID = 2002;
-export const ACCESS_TOKEN = "ghu_madeUpAccessToken";
-export const REFRESH_TOKEN = "ghr_madeUpRefreshToken";
+const ACCESS_TOKEN = "ghu_madeUpAccessToken";
+const REFRESH_TOKEN = "ghr_madeUpRefreshToken";
 
 /**
  * The access token the fake GitHub issues on its nth exchange.

@@ -51,7 +51,7 @@ export const SESSION_TTL_SECONDS = 8 * 60 * 60;
 /** However often the token is refreshed, a session ends 7 days after sign-in. */
 export const MAX_SESSION_AGE_SECONDS = 7 * 24 * 60 * 60;
 /** A sign-in that has not come back from GitHub within 10 minutes has to start again. */
-export const LOGIN_TTL_SECONDS = 10 * 60;
+const LOGIN_TTL_SECONDS = 10 * 60;
 
 // iron-session sets the cookie's Max-Age to the seal's lifetime minus 60 seconds, so a lifetime
 // at or below that would give a cookie that expires immediately.
