@@ -22,7 +22,7 @@ export type Problem = {
 };
 
 /** The keys of each type, in the order every file of that type writes them. */
-export const KEY_ORDER: Record<EntryType, readonly string[]> = {
+const KEY_ORDER: Record<EntryType, readonly string[]> = {
   plan: ["title", "project", "repos", "status", "created", "updated", "supersedes", "source"],
   doc: [
     "title",

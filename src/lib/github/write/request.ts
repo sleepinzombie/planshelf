@@ -31,7 +31,7 @@ export const MAX_FILES = 5;
 /** The largest file that is written, in bytes. */
 export const MAX_FILE_BYTES = 1_000_000;
 /** The longest commit message, in characters. */
-export const MAX_MESSAGE_LENGTH = 4000;
+const MAX_MESSAGE_LENGTH = 4000;
 
 /**
  * Checks a commit request and throws when it is not allowed. Nothing has been sent to GitHub when

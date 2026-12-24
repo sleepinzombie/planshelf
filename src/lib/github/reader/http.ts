@@ -25,7 +25,7 @@ import { errorFor, githubError, invalid } from "./errors";
 export const OBJECT_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 /** Sends one request to the GitHub API and answers with the response, whatever its status. */
-export type Call = (
+type Call = (
   token: string,
   path: string,
   accept: string,

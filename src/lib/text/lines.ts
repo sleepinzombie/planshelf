@@ -14,7 +14,7 @@
 export const DATA_LINE_BREAK = /\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/;
 
 /** The line ends of Markdown: a line feed, a carriage return, or both together. */
-export const MARKDOWN_LINE_BREAK = /\r\n|[\n\r]/;
+const MARKDOWN_LINE_BREAK = /\r\n|[\n\r]/;
 
 /**
  * Splits a file that is read as data into lines.

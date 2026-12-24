@@ -7,7 +7,7 @@
  * The type comes from this list and never from the file, so a file cannot choose how a browser
  * treats it. Only pictures are here: nothing that is a page, a script or a style.
  */
-export const IMAGE_TYPES: Readonly<Record<string, string>> = {
+const IMAGE_TYPES: Readonly<Record<string, string>> = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
