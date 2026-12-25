@@ -71,6 +71,10 @@ src/
 └─ proxy.ts             the request gate
 ```
 
+The scripts outside `src/` are grouped by who runs them: `scripts/ci/` (the leak check, the linked issue check and
+the smoke test), `scripts/release/` (choosing and checking a version), `scripts/maintainer/` (the board script),
+`scripts/generate/` and `scripts/screenshots/`. They follow the same size limits as `src/`.
+
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature. `components`
   import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports only `lib` and
   no React, apart from the server-side `cache`. Hooks import `lib` and other hooks.

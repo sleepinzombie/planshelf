@@ -7,7 +7,7 @@
  * Run it from the repository root, with the tags fetched:
  *
  * ```sh
- * node scripts/check-version.mjs
+ * node scripts/release/check-version.mjs
  * ```
  */
 

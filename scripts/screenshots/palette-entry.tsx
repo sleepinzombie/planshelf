@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 
 import { CommandPalette, OPEN_PALETTE } from "@/components/shell/command-palette/command-palette";
 
-import { paletteAnswer } from "./fixtures";
+import { paletteAnswer } from "./fixtures/dashboard";
 
 /** What is typed into the palette. */
 const QUERY = "retry";

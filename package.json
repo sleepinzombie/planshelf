@@ -15,11 +15,11 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:leaks": "node scripts/check-leaks.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "bump": "node scripts/bump.mjs",
-    "status": "node scripts/set-status.mjs",
-    "highlight:css": "bun scripts/generate-highlight-css.ts",
+    "check:leaks": "node scripts/ci/check-leaks.mjs",
+    "smoke": "node scripts/ci/smoke/smoke.mjs",
+    "bump": "node scripts/release/bump.mjs",
+    "status": "node scripts/maintainer/set-status.mjs",
+    "highlight:css": "bun scripts/generate/generate-highlight-css.ts",
     "screenshots": "node scripts/screenshots/run.mjs"
   },
   "dependencies": {
