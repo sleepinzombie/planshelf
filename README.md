@@ -267,7 +267,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 - **`leak-check` needs two secrets, or it fails.** It guards a public repository against mentioning the private one it reads, and it fails closed when its secrets are missing, so a fork's CI is red until you act. Either add `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` as Actions secrets (and as Dependabot secrets, which Dependabot's pull requests read) naming your own plans repository, or, if your fork is private and never mentions it, delete the `leak-check` job from `.github/workflows/ci.yml` and from any required checks. Run the same check locally with `bun run check:leaks`.
 - **GitHub turns Actions off in a new fork** until you enable it in the fork's Actions tab.
 - **The release workflow does nothing unless a branch named `release` moves.** `.github/workflows/release.yml` tags a version and publishes a GitHub Release when `release` is pushed to. If you do not use that branch, ignore it or delete the file. [docs/releasing.md](docs/releasing.md) explains the process the project itself follows.
-- **`bun run status` is the maintainer's.** `scripts/set-status.mjs` moves issues on the maintainer's own project board and is hard-coded to it, so it will refuse to run for you. The workflow rules in `AGENTS.md` that mention the board are the maintainer's too. Change or remove them if you contribute through your own board.
+- **`bun run status` is the maintainer's.** `scripts/maintainer/set-status.mjs` moves issues on the maintainer's own project board and is hard-coded to it, so it will refuse to run for you. The workflow rules in `AGENTS.md` that mention the board are the maintainer's too. Change or remove them if you contribute through your own board.
 - **Keep your plans repository's name out of the fork's code and commits**, as `AGENTS.md` asks, if your fork is public. The variables are the only place it should appear.
 - **Pull upstream changes** by adding this repository as a remote named `upstream`, then fetching it and merging or rebasing when you want them. Planshelf has no database, so there is nothing to migrate.
 
@@ -317,7 +317,12 @@ src/
     security/     The Content Security Policy and the response headers
   test/           Helpers and made-up fixtures that tests share
   proxy.ts        The request gate that runs before every request
-scripts/          Checks that run in CI, the release helpers and the screenshot tooling
+scripts/
+  ci/             The checks CI runs: the leak check, the linked issue check and the smoke test
+  release/        Choosing and checking a version
+  maintainer/     The maintainer's board script
+  generate/       Regenerates the code colour classes
+  screenshots/    Renders made-up content into screenshots
 docs/             The baseline, the release guide and the README's images
 .github/          CI, the release workflow, Dependabot and the pull request template
 ```

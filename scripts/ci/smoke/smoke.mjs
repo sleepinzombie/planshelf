@@ -14,8 +14,8 @@
  * Run it from the repository root, against a server that is already up:
  *
  * ```sh
- * node scripts/smoke.mjs http://localhost:3000
- * node scripts/smoke.mjs https://production.example --wait 60
+ * node scripts/ci/smoke/smoke.mjs http://localhost:3000
+ * node scripts/ci/smoke/smoke.mjs https://production.example --wait 60
  * ```
  */
 
@@ -437,7 +437,7 @@ const waitForServer = async (baseUrl, seconds) => {
  * parseArgs(["http://localhost:3000", "--wait", "30"]); // { baseUrl: "http://localhost:3000", wait: 30 }
  */
 export const parseArgs = (args) => {
-  const usage = "Usage: node scripts/smoke.mjs <origin> [--wait <seconds>]";
+  const usage = "Usage: node scripts/ci/smoke/smoke.mjs <origin> [--wait <seconds>]";
   const [baseUrl, flag, seconds] = args;
   if (!baseUrl || !/^https?:\/\/[^/]+\/?$/.test(baseUrl)) {
     throw new Error(usage);

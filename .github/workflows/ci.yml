@@ -90,7 +90,7 @@ jobs:
           elif [ -n "$PUSH_BEFORE_SHA" ] && ! echo "$PUSH_BEFORE_SHA" | grep -Eq '^0+$'; then
             export LEAK_CHECK_RANGE="$PUSH_BEFORE_SHA..$PUSH_AFTER_SHA"
           fi
-          node scripts/check-leaks.mjs
+          node scripts/ci/check-leaks.mjs
 
   linked-issue:
     name: linked-issue
@@ -112,7 +112,7 @@ jobs:
       - name: Check the description closes an issue
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: node scripts/check-linked-issue.mjs
+        run: node scripts/ci/check-linked-issue.mjs
 
   # Stops a release pull request whose version cannot be released: not a plain version, already
   # tagged, or lower than the latest release. Runs only for pull requests into release.
@@ -129,4 +129,4 @@ jobs:
           fetch-depth: 0
 
       - name: Check the version can be released
-        run: node scripts/check-version.mjs
+        run: node scripts/release/check-version.mjs

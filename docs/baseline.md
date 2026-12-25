@@ -27,10 +27,10 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/smoke.mjs` against it |
-| `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
-| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
-| `release-version` | `scripts/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
+| `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
+| `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
+| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
 
 `.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
 one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
@@ -277,7 +277,7 @@ to begin their own plans repository. It is outside this repository's code and is
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
   from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
-- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
+- `scripts/ci/smoke/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
   editor pages and a signed-out post to each save action, which must answer a redirect to sign-in with
   `Cache-Control: private, no-store`. It runs in CI and, after a release, against production:
   `bun run smoke https://planshelf.vercel.app`.
@@ -323,7 +323,7 @@ to begin their own plans repository. It is outside this repository's code and is
 
 - The GitHub project "Planshelf" on the owner's account, linked to this repository. It holds issues only.
 - Its Status field has four options: Todo, In Progress, In Review and Done. Sessions set them with
-  `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
+  `bun run status` (`scripts/maintainer/set-status.mjs`), and the project's built-in workflows move an item to Done when its
   issue is closed.
 - Milestones group the issues: "Scaffold, sign-in and security baseline", "Read path", "Finding and history", "Modern UI",
   "Modern UI refinements", "Documentation", "Summaries" and "Codebase structure".

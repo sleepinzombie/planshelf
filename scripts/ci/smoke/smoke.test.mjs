@@ -187,7 +187,7 @@ describe("parseArgs and nonceOf", () => {
       ["https://example.com", "--wait"],
       ["https://a.b/c"],
     ]) {
-      expect(() => parseArgs(args)).toThrow(/Usage: node scripts\/smoke.mjs/);
+      expect(() => parseArgs(args)).toThrow(/Usage: node scripts\/ci\/smoke\/smoke.mjs/);
     }
     expect(nonceOf("script-src 'nonce-xyz=='")).toBe("xyz==");
     expect(nonceOf("default-src 'self'")).toBeUndefined();
