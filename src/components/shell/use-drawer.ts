@@ -35,6 +35,11 @@ export const useDrawer = (pathname: string): Drawer => {
   // The drawer remembers the page it was opened on, so it is closed again as soon as the page
   // changes, without an effect that sets state.
   const [openOn, setOpenOn] = useState<string | null>(null);
+  // Forgetting the page as well, in the same render, keeps the drawer from opening again when the
+  // user comes back to the page it was opened on, such as with the browser's back button.
+  if (openOn !== null && openOn !== pathname) {
+    setOpenOn(null);
+  }
   const open = openOn !== null && openOn === pathname;
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
