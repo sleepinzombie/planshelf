@@ -209,7 +209,6 @@ const eslintConfig = defineConfig([
   // a reason, and prefer splitting it.
   {
     files: [
-      "src/components/shell/account-menu.tsx",
       "src/components/shell/app-frame.tsx",
       "src/features/history/history-list.tsx",
       "src/lib/markdown/diagram-svg.ts",
