@@ -12,7 +12,7 @@ import type { ReactElement } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { MAX_QUERY_LENGTH } from "@/lib/catalog/search";
 
-import { OPEN_PALETTE } from "@/components/shell/command-palette/command-palette";
+import { OPEN_PALETTE } from "@/components/shell/command-palette/use-palette-dialog";
 import { Icon } from "@/components/ui/icon";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
 
