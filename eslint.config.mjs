@@ -208,7 +208,7 @@ const eslintConfig = defineConfig([
   // reads one list in order. Each was weighed when the limit was added. Add a file here only with
   // a reason, and prefer splitting it.
   {
-    files: ["src/features/history/history-list.tsx", "src/lib/markdown/diagram-svg.ts"],
+    files: ["src/lib/markdown/diagram-svg.ts"],
     rules: { "max-lines-per-function": "off" },
   },
   // Deprecated APIs are only editor hints to the compiler, so this rule is what makes them fail.

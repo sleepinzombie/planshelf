@@ -32,6 +32,105 @@ const CommitOption = ({ commit }: { commit: HistoryCommit }): ReactElement => (
 );
 
 /**
+ * The form that compares any two versions, which is an ordinary GET request.
+ * @param props - The component's props.
+ * @param props.path - The file's path from the repository root.
+ * @param props.commits - The commits that changed it, newest first. There are at least two.
+ * @returns The form.
+ */
+const CompareForm = ({
+  path,
+  commits,
+}: {
+  path: string;
+  commits: readonly HistoryCommit[];
+}): ReactElement => (
+  <form
+    method="get"
+    action={compareAction(path)}
+    className={`${CARD} flex flex-wrap items-end gap-4`}
+  >
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="font-medium text-muted">From (older)</span>
+      <SelectField name="from" defaultValue={commits[1]?.sha} className="max-w-md">
+        {commits.map((commit) => (
+          <CommitOption key={commit.sha} commit={commit} />
+        ))}
+      </SelectField>
+    </label>
+    <label className="flex flex-col gap-1 text-sm">
+      <span className="font-medium text-muted">To (newer)</span>
+      <SelectField name="to" defaultValue={commits[0]?.sha} className="max-w-md">
+        {commits.map((commit) => (
+          <CommitOption key={commit.sha} commit={commit} />
+        ))}
+      </SelectField>
+    </label>
+    <button type="submit" className={BUTTON_PRIMARY}>
+      Compare
+    </button>
+  </form>
+);
+
+/**
+ * One commit on the timeline, with the links to read that version and to compare it with the one
+ * before.
+ * @param props - The component's props.
+ * @param props.commits - The commits that changed the file, newest first.
+ * @param props.index - Which of them to show.
+ * @param props.path - The file's path from the repository root.
+ * @returns The list item.
+ */
+const CommitItem = ({
+  commits,
+  index,
+  path,
+}: {
+  commits: readonly HistoryCommit[];
+  index: number;
+  path: string;
+}): ReactElement => {
+  const commit = commits[index] as HistoryCommit;
+  const previous = commits[index + 1];
+  return (
+    <li className="relative flex gap-4 pb-6 last:pb-0">
+      {index < commits.length - 1 && (
+        <span aria-hidden="true" className="absolute top-4 bottom-0 left-[5px] w-px bg-line" />
+      )}
+      <span
+        aria-hidden="true"
+        className={`relative mt-1.5 size-3 shrink-0 rounded-full border-2 ${
+          index === 0 ? "border-accent bg-accent" : "border-line bg-background"
+        }`}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="font-medium break-words">
+          {commit.message || commit.sha.slice(0, 7)}
+          {index === 0 && (
+            <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 align-middle text-xs font-medium text-accent">
+              current
+            </span>
+          )}
+        </div>
+        <div className="text-xs text-muted">
+          {[formatWhen(commit.date), commit.author, commit.sha.slice(0, 7)]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
+        <div className="flex flex-wrap gap-x-4 text-sm">
+          <TextLink href={versionHref(path, commit.sha)}>View this version</TextLink>
+          {previous && (
+            <TextLink href={compareHref(path, previous.sha, commit.sha)}>
+              Compare with the version before
+            </TextLink>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+};
+
+/**
  * Renders a file's history.
  * @param props - The component's props.
  * @param props.title - What to call the file.
@@ -72,77 +171,12 @@ export const HistoryList = ({
           .
         </p>
 
-        {commits.length > 1 && (
-          <form
-            method="get"
-            action={compareAction(path)}
-            className={`${CARD} flex flex-wrap items-end gap-4`}
-          >
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium text-muted">From (older)</span>
-              <SelectField name="from" defaultValue={commits[1]?.sha} className="max-w-md">
-                {commits.map((commit) => (
-                  <CommitOption key={commit.sha} commit={commit} />
-                ))}
-              </SelectField>
-            </label>
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium text-muted">To (newer)</span>
-              <SelectField name="to" defaultValue={commits[0]?.sha} className="max-w-md">
-                {commits.map((commit) => (
-                  <CommitOption key={commit.sha} commit={commit} />
-                ))}
-              </SelectField>
-            </label>
-            <button type="submit" className={BUTTON_PRIMARY}>
-              Compare
-            </button>
-          </form>
-        )}
+        {commits.length > 1 && <CompareForm path={path} commits={commits} />}
 
         <ol className="flex flex-col">
-          {commits.map((commit, index) => {
-            const previous = commits[index + 1];
-            return (
-              <li key={commit.sha} className="relative flex gap-4 pb-6 last:pb-0">
-                {index < commits.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-4 bottom-0 left-[5px] w-px bg-line"
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className={`relative mt-1.5 size-3 shrink-0 rounded-full border-2 ${
-                    index === 0 ? "border-accent bg-accent" : "border-line bg-background"
-                  }`}
-                />
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <div className="font-medium break-words">
-                    {commit.message || commit.sha.slice(0, 7)}
-                    {index === 0 && (
-                      <span className="ml-2 rounded-full bg-accent-soft px-2 py-0.5 align-middle text-xs font-medium text-accent">
-                        current
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-muted">
-                    {[formatWhen(commit.date), commit.author, commit.sha.slice(0, 7)]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </div>
-                  <div className="flex flex-wrap gap-x-4 text-sm">
-                    <TextLink href={versionHref(path, commit.sha)}>View this version</TextLink>
-                    {previous && (
-                      <TextLink href={compareHref(path, previous.sha, commit.sha)}>
-                        Compare with the version before
-                      </TextLink>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+          {commits.map((commit, index) => (
+            <CommitItem key={commit.sha} commits={commits} index={index} path={path} />
+          ))}
         </ol>
       </>
     )}
