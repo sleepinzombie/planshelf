@@ -29,7 +29,7 @@ bun run format       # Prettier, rewrites files
 bun run format:check # Prettier, fails on unformatted files
 bun run lint         # ESLint, including the documentation and function-style rules and deprecated APIs
 bun run typecheck    # next typegen, then tsc
-bun run test         # Vitest, Node environment
+bun run test         # Vitest, in Node, and in happy-dom for the files that ask for it
 bun run build
 bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
 bun run bump         # set the version for the next release; see docs/releasing.md
@@ -85,6 +85,10 @@ the smoke test), `scripts/release/` (choosing and checking a version), `scripts/
   import the module itself, so it is clear what a client component pulls in.
 - A test sits beside its module and is named after it (`entries.ts`, `entries.test.ts`). One file tests one
   module. Tests share helpers and made-up fixtures from `@/test/...`, and tests that render a component sit with it.
+- Tests run in Node. A test of a client hook, which needs a browser's DOM, starts with the comment
+  `// @vitest-environment happy-dom` and runs the hook with `renderHook` from `@/test/render-hook`, so only that file
+  has a DOM. A DOM has no layout, so what depends on one (scroll positions, sizes, wrapping) is not tested there; it
+  needs a real browser. Do not turn on JavaScript evaluation in happy-dom: it runs only the code the test gives it.
 
 ## Code conventions
 
