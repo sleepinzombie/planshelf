@@ -6,7 +6,8 @@
 
 import { createRoot } from "react-dom/client";
 
-import { CommandPalette, OPEN_PALETTE } from "@/components/shell/command-palette/command-palette";
+import { CommandPalette } from "@/components/shell/command-palette/command-palette";
+import { OPEN_PALETTE } from "@/components/shell/command-palette/use-palette-dialog";
 
 import { paletteAnswer } from "./fixtures/dashboard";
 
