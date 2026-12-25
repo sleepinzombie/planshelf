@@ -186,10 +186,21 @@ const eslintConfig = defineConfig([
       "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
     },
   },
+  // The scripts have the same budgets as the app: a check that CI runs deserves the same care as the
+  // code it checks. A script that the Vitest runs as a test, such as the screenshot pages, is
+  // limited as a test is.
+  {
+    files: ["scripts/**/*.{js,mjs,ts,tsx}"],
+    ignores: ["scripts/**/*.test.mjs", "scripts/**/*.shots.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
+    },
+  },
   // A test file is long when it has many cases. A `describe` is one long function, so it is not
   // limited, and the file limit is a little higher.
   {
-    files: ["src/**/*.test.{ts,tsx}"],
+    files: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "scripts/**/*.shots.tsx"],
     rules: { "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }] },
   },
   // These functions are longer than 80 lines for a reason that splitting would not remove:
