@@ -27,7 +27,16 @@ console.log(step);
 \`\`\`
 `;
 
-const LONG_BODY = Array.from({ length: 25 }, (_, index) => section(index + 1)).join("\n");
+// A log with a short entry and one far longer than the three lines shown of an entry.
+const LONG_LOG = `## Log
+
+- 2026-01-04: ${"moved one more part of the logging to the shared format. ".repeat(20)}
+- 2026-01-03: created.
+`;
+
+const LONG_BODY = [...Array.from({ length: 25 }, (_, index) => section(index + 1)), LONG_LOG].join(
+  "\n",
+);
 
 /** @type {Readonly<Record<string, string>>} */
 export const FILES = {

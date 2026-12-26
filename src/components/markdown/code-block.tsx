@@ -7,17 +7,14 @@
 
 "use client";
 
+import { useClipboard, useHydrated } from "@altalyst/hookify";
 import {
   Children,
   isValidElement,
-  useEffect,
   useRef,
-  useState,
   type ComponentPropsWithoutRef,
   type ReactElement,
 } from "react";
-
-import { useHydrated } from "@/hooks/use-hydrated";
 
 /** How long the button says it has copied, in milliseconds. */
 const COPIED_FOR = 1500;
@@ -51,27 +48,9 @@ const languageOf = (children: ComponentPropsWithoutRef<"pre">["children"]): stri
  */
 export const CodeBlock = ({ children }: ComponentPropsWithoutRef<"pre">): ReactElement => {
   const block = useRef<HTMLPreElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [copied, setCopied] = useState(false);
+  const { copy, copied } = useClipboard({ timeout: COPIED_FOR });
   const interactive = useHydrated();
   const language = languageOf(children);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  /**
-   * Copies the block's text to the clipboard and says so for a moment.
-   * @returns Nothing.
-   */
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(block.current?.textContent ?? "");
-    } catch {
-      return;
-    }
-    setCopied(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), COPIED_FOR);
-  };
 
   return (
     <div className="markdown-code">
@@ -81,7 +60,7 @@ export const CodeBlock = ({ children }: ComponentPropsWithoutRef<"pre">): ReactE
           <button
             type="button"
             aria-label={copied ? "Code copied" : "Copy code"}
-            onClick={() => void copy()}
+            onClick={() => void copy(block.current?.textContent ?? "")}
           >
             {copied ? "Copied" : "Copy"}
           </button>

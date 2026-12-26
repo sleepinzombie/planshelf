@@ -9,9 +9,9 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
+import { useMediaQuery } from "@altalyst/hookify";
 
 import { FIELD } from "@/components/ui/styles";
-import { useMediaQuery } from "@/hooks/use-media-query";
 
 import { usePreview } from "./use-preview";
 import { useScrollSync } from "./use-scroll-sync";

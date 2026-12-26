@@ -6,10 +6,9 @@
 
 "use client";
 
+import { useHydrated } from "@altalyst/hookify";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { ReactElement } from "react";
-
-import { useHydrated } from "@/hooks/use-hydrated";
 
 import { Icon } from "@/components/ui/icon";
 import { useSidebar } from "./sidebar-context";

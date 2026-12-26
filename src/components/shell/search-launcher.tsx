@@ -6,10 +6,10 @@
 
 "use client";
 
+import { useHydrated } from "@altalyst/hookify";
 import { Search } from "lucide-react";
 import type { ReactElement } from "react";
 
-import { useHydrated } from "@/hooks/use-hydrated";
 import { MAX_QUERY_LENGTH } from "@/lib/catalog/search";
 
 import { OPEN_PALETTE } from "@/components/shell/command-palette/use-palette-dialog";

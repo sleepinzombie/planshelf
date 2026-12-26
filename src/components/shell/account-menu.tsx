@@ -11,9 +11,9 @@
 "use client";
 
 import { useId, useRef, type ReactElement } from "react";
+import { useMediaQuery } from "@altalyst/hookify";
 
 import { useSidebar } from "@/components/shell/sidebar/sidebar-context";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import type { ForcedTheme, ThemeChoice } from "@/lib/preferences/theme";
 
 import { AccountButton } from "./account-button";

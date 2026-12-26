@@ -58,7 +58,6 @@ src/
 │  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
 │  ├─ diff/             the views of a comparison, shared by history and the editor
 │  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
-├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ auth/  security/  github/ (reading, and write/ for a commit)  markdown/ (the pipeline)
 │  ├─ authoring/        what a save writes: front matter, index rows, the secret scan, the files for one commit
@@ -88,8 +87,10 @@ the smoke test), `scripts/release/` (choosing and checking a version), `scripts/
 - When a second feature, or the shell, needs something, it moves down into `components` or `lib`. That is why
   search and the status counts are in `lib/catalog`: the command palette and the sidebar use them.
 - A loader keeps `import "server-only"`, so importing one into a client component fails the build.
-- Generic hooks go in `hooks/`; a hook used by one component sits beside it. No `index.ts` that only re-exports:
-  import the module itself, so it is clear what a client component pulls in.
+- A generic hook comes from `@altalyst/hookify`, so look there before writing one, and report a gap in it
+  upstream. A hook it does not have, and that more than one component needs, goes in `hooks/`; a hook used by one
+  component sits beside it. No `index.ts` that only re-exports: import the module itself, so it is clear what a
+  client component pulls in.
 - A test sits beside its module and is named after it (`entries.ts`, `entries.test.ts`). One file tests one
   module. Tests share helpers and made-up fixtures from `@/test/...`, and tests that render a component sit with it.
 - Tests run in Node. A test of a client hook, which needs a browser's DOM, starts with the comment

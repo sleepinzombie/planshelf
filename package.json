@@ -24,6 +24,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@altalyst/hookify": "0.17.1",
     "github-slugger": "2.0.0",
     "hast-util-to-jsx-runtime": "2.3.7",
     "iron-session": "9.1.1",
