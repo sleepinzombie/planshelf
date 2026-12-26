@@ -32,6 +32,7 @@ bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, in Node, and in happy-dom for the files that ask for it
 bun run build
 bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run e2e          # browser tests of the built app against a fake GitHub; build first
 bun run bump         # set the version for the next release; see docs/releasing.md
 ```
 
@@ -70,6 +71,12 @@ src/
 ├─ test/                helpers and made-up fixtures that tests share
 └─ proxy.ts             the request gate
 ```
+
+`e2e/` holds the browser tests (`bun run e2e`, after `bun run build`). Playwright starts the built app with
+`e2e/fake-github/preload.mjs`, which answers every call to GitHub from a made-up repository kept in a temporary file,
+so no app code knows it is being tested and no account or secret is needed. They sign in through the real routes, with
+only GitHub's approval page stood in for. Use them for what needs a real browser and a server: a flow across pages, a
+server action, layout and scrolling. The first run needs `bunx playwright install chromium`.
 
 The scripts outside `src/` are grouped by who runs them: `scripts/ci/` (the leak check, the linked issue check and
 the smoke test), `scripts/release/` (choosing and checking a version), `scripts/maintainer/` (the board script),
