@@ -14,6 +14,7 @@ import type { ReactElement, ReactNode } from "react";
 
 import { Breadcrumbs } from "./breadcrumbs";
 import { HistoryButtons } from "./history-buttons";
+import { RefreshButton } from "./refresh-button";
 import { Icon } from "@/components/ui/icon";
 import { SidebarContext } from "@/components/shell/sidebar/sidebar-context";
 import { useDrawer } from "./use-drawer";
@@ -82,6 +83,7 @@ export const AppFrame = ({
             </button>
             <HistoryButtons />
             <Breadcrumbs />
+            <RefreshButton />
           </header>
           <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>
         </div>

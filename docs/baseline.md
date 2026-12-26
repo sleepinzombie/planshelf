@@ -124,6 +124,10 @@ to begin their own plans repository. It is outside this repository's code and is
   something works without a script, it means that server-rendered markup, not what a script-less browser displays.
 - `cacheComponents` and `partialPrefetching` are off in `next.config.ts`. They prerender static shells, which
   cannot carry a per-request Content Security Policy nonce.
+- The button at the right of the header calls `router.refresh()`, which renders the page and the sidebar again and drops
+  the pages the browser keeps for Back and Forward, with no reload. The Edit and New pages have no button, and their
+  forms keep the commit they were loaded at, so a save is still refused when the repository has moved since. An image
+  replaced under the same name needs a reload, because its address does not change.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
