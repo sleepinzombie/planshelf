@@ -45,6 +45,7 @@ export const NewForm = ({
   today: string;
   canSave: boolean;
 }): ReactElement => {
+  const [loadedAt] = useState(base);
   const [draft, setDraft] = useState<NewDraft>(() => initialDraft(projects));
   const [message, setMessage] = useState("");
   const { state, pending, reviewing, barState, results, onSubmit, noteReview } = useEditSession(
@@ -54,7 +55,7 @@ export const NewForm = ({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
-      <input type="hidden" name="base" value={base} />
+      <input type="hidden" name="base" value={loadedAt} />
       <NewFields
         draft={draft}
         projects={projects}

@@ -52,6 +52,7 @@ export const EditorForm = ({
   body: string;
   canSave: boolean;
 }): ReactElement => {
+  const [loadedAt] = useState(base);
   const [values, setValues] = useState<Record<string, string>>({ ...fields });
   const [text, setText] = useState(body);
   const [message, setMessage] = useState("");
@@ -63,7 +64,7 @@ export const EditorForm = ({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <input type="hidden" name="path" value={path} />
-      <input type="hidden" name="base" value={base} />
+      <input type="hidden" name="base" value={loadedAt} />
       <FrontMatterFields
         type={type}
         keys={keys}
