@@ -20,7 +20,8 @@
     "bump": "node scripts/release/bump.mjs",
     "status": "node scripts/maintainer/set-status.mjs",
     "highlight:css": "bun scripts/generate/generate-highlight-css.ts",
-    "screenshots": "node scripts/screenshots/run.mjs"
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "github-slugger": "2.0.0",
@@ -41,6 +42,7 @@
     "unist-util-visit": "5.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/hast": "3.0.5",
     "@types/node": "^24",

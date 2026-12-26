@@ -282,6 +282,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 | `bun run lint` | ESLint, including the documentation and function style rules, and an error for any deprecated API |
 | `bun run typecheck` | Generates the route types and runs TypeScript in strict mode |
 | `bun run test` | Runs the Vitest suite |
+| `bun run e2e` | Drives the built app in Chromium against a fake GitHub, so it needs no account. Run `bun run build` first, and `bunx playwright install chromium` once |
 | `bun run smoke <origin>` | Requests every route without a session and checks status, body and headers, such as `bun run smoke http://localhost:3000` |
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
@@ -323,17 +324,19 @@ scripts/
   maintainer/     The maintainer's board script
   generate/       Regenerates the code colour classes
   screenshots/    Renders made-up content into screenshots
+e2e/              Browser tests of the built app against a fake GitHub
 docs/             The baseline, the release guide and the README's images
 .github/          CI, the release workflow, Dependabot and the pull request template
 ```
 
 ## Quality and CI
 
-Every pull request runs four jobs, and `main` only accepts a pull request when they pass.
+Every pull request runs these jobs, and `main` only accepts a pull request when `checks`, `leak-check` and `linked-issue` pass.
 
 | Job | What it checks |
 | --- | --- |
 | `checks` | Formatting, lint, types, tests and the build, then a smoke test of every route on the built app |
+| `e2e` | That the built app, driven in a browser against a fake GitHub, still signs in, reads, edits, creates and scrolls its panes together. Not required to merge |
 | `leak-check` | That no file, commit message or pull request text mentions the repository Planshelf reads |
 | `linked-issue` | That the pull request closes an issue, such as `Closes #12` |
 | `release-version` | On a release, that the version is new and higher than the last |
