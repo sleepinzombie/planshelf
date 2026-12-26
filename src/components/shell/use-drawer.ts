@@ -6,6 +6,7 @@
 
 "use client";
 
+import { useHotkey, useMediaQuery } from "@altalyst/hookify";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { WIDE } from "./screen";
@@ -54,42 +55,6 @@ export const useDrawer = (pathname: string): Drawer => {
     wasOpen.current = open;
   }, [open]);
 
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-    /**
-     * Closes the drawer.
-     */
-    const close = (): void => setOpenOn(null);
-    /**
-     * Closes the drawer on Escape.
-     * @param event - The key press.
-     */
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        close();
-      }
-    };
-    const wide = window.matchMedia(WIDE);
-    /**
-     * Closes the drawer when the window becomes wide enough to show the sidebar for good, so the
-     * page is not left inert.
-     * @param event - The media query change.
-     */
-    const onResize = (event: MediaQueryListEvent): void => {
-      if (event.matches) {
-        close();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    wide.addEventListener("change", onResize);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onResize);
-    };
-  }, [open]);
-
   /**
    * Opens the drawer on the page that is showing.
    */
@@ -98,6 +63,23 @@ export const useDrawer = (pathname: string): Drawer => {
    * Closes the drawer.
    */
   const hide = (): void => setOpenOn(null);
+
+  // Escape closes the drawer from anywhere in it, a field included, and is still left to the
+  // browser and to whatever else listens for it.
+  useHotkey("escape", hide, { enabled: open, enableOnFormTags: true, preventDefault: false });
+  // The drawer also closes when the window becomes wide enough to show the sidebar for good, so
+  // the page is not left inert.
+  useMediaQuery(WIDE, {
+    /**
+     * Closes the drawer on a window that has become wide.
+     * @param wide - Whether it is wide now.
+     */
+    onChange: (wide) => {
+      if (wide) {
+        hide();
+      }
+    },
+  });
 
   return { open, show, hide, button, panel };
 };
