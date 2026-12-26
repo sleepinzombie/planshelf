@@ -145,6 +145,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Written by the end-to-end tests.
+    "test-results/**",
+    "playwright-report/**",
   ]),
   {
     ...jsdoc.configs["flat/recommended-typescript-error"],
@@ -190,7 +193,7 @@ const eslintConfig = defineConfig([
   // code it checks. A script that the Vitest runs as a test, such as the screenshot pages, is
   // limited as a test is.
   {
-    files: ["scripts/**/*.{js,mjs,ts,tsx}"],
+    files: ["scripts/**/*.{js,mjs,ts,tsx}", "e2e/**/*.{mjs,ts}"],
     ignores: ["scripts/**/*.test.mjs", "scripts/**/*.shots.tsx"],
     rules: {
       "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
