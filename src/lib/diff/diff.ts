@@ -71,7 +71,7 @@ export const MAX_DIFF_LINES = 5000;
 // its memory. Four million cells of four bytes is 16 MiB.
 const MAX_CELLS = 4_000_000;
 /** How many unchanged lines are kept around each change. */
-export const CONTEXT_LINES = 3;
+const CONTEXT_LINES = 3;
 
 /**
  * Splits text into lines. A final line break does not start another line.

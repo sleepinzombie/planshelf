@@ -145,6 +145,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Written by the end-to-end tests.
+    "test-results/**",
+    "playwright-report/**",
   ]),
   {
     ...jsdoc.configs["flat/recommended-typescript-error"],
@@ -186,10 +189,21 @@ const eslintConfig = defineConfig([
       "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
     },
   },
+  // The scripts have the same budgets as the app: a check that CI runs deserves the same care as the
+  // code it checks. A script that the Vitest runs as a test, such as the screenshot pages, is
+  // limited as a test is.
+  {
+    files: ["scripts/**/*.{js,mjs,ts,tsx}", "e2e/**/*.{mjs,ts}"],
+    ignores: ["scripts/**/*.test.mjs", "scripts/**/*.shots.tsx"],
+    rules: {
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": ["error", { max: 80, skipBlankLines: true, skipComments: true }],
+    },
+  },
   // A test file is long when it has many cases. A `describe` is one long function, so it is not
   // limited, and the file limit is a little higher.
   {
-    files: ["src/**/*.test.{ts,tsx}"],
+    files: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "scripts/**/*.shots.tsx"],
     rules: { "max-lines": ["error", { max: 400, skipBlankLines: true, skipComments: true }] },
   },
   // These functions are longer than 80 lines for a reason that splitting would not remove:
@@ -197,13 +211,7 @@ const eslintConfig = defineConfig([
   // reads one list in order. Each was weighed when the limit was added. Add a file here only with
   // a reason, and prefer splitting it.
   {
-    files: [
-      "src/components/shell/account-menu.tsx",
-      "src/components/shell/app-frame.tsx",
-      "src/components/shell/command-palette/command-palette.tsx",
-      "src/features/history/history-list.tsx",
-      "src/lib/markdown/diagram-svg.ts",
-    ],
+    files: ["src/lib/markdown/diagram-svg.ts"],
     rules: { "max-lines-per-function": "off" },
   },
   // Deprecated APIs are only editor hints to the compiler, so this rule is what makes them fail.

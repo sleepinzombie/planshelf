@@ -121,7 +121,7 @@ Because no earlier release exists, its generated notes list every pull request s
 | --- | --- | --- |
 | Bump pull request into `main` | `checks`, `leak-check` | The usual checks. `linked-issue` is skipped for `chore/release-v*` branches |
 | Release pull request into `release` | `checks`, `leak-check` | The usual checks |
-| Release pull request into `release` | `release-version` | `scripts/check-version.mjs`: fails unless `package.json` holds a plain `major.minor.patch` version, `v<version>` is not already a tag, and the version is not lower than the latest release |
+| Release pull request into `release` | `release-version` | `scripts/release/check-version.mjs`: fails unless `package.json` holds a plain `major.minor.patch` version, `v<version>` is not already a tag, and the version is not lower than the latest release |
 | Push to `release` | `publish` (release workflow) | Tags and publishes. Fails with a clear message when the version is invalid or its tag exists |
 
 `release-version` is what stops a release that forgot its bump before production moves, not after.
@@ -172,5 +172,5 @@ own context and `package.json`, so nothing a contributor writes in a pull reques
   Commits, so a second record in the repository would only repeat them.
 - **No release tooling.** Tools such as release-please, Changesets and semantic-release open their own pull requests
   or push on their own. Here that needs a token that can trigger the required checks, and a third-party action with
-  write access. The two small scripts in `scripts/` do the only parts that need code: suggesting the bump and
+  write access. The small scripts in `scripts/release/` do the only parts that need code: suggesting the bump and
   checking the version.

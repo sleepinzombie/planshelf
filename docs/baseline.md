@@ -27,10 +27,11 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/smoke.mjs` against it |
-| `leak-check` | `scripts/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
-| `linked-issue` | `scripts/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
-| `release-version` | `scripts/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
+| `e2e` | `bun run build`, then Playwright (`bun run e2e`) drives the built app in Chromium against a fake GitHub loaded into the server: sign-in, reading, the command palette, editing, creating, the preview and the synced scrolling. It uses no secrets, uploads its report only when it fails, and is not required by any ruleset |
+| `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
+| `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
+| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
 
 `.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
 one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
@@ -204,16 +205,18 @@ to begin their own plans repository. It is outside this repository's code and is
   without a script and what stays when a diagram cannot be drawn (a source that is not a diagram, a type Mermaid
   fails on, a result that does not pass the check below, or a drawing over 15 seconds). A block over 20,000
   characters is left as code. In the browser the page loads Mermaid only when a diagram is in it, runs it with
-  `securityLevel: "strict"`, HTML labels off, a 20,000 character source limit and 300 edges, checks its SVG against
-  an allowlist of elements and attributes (`src/lib/markdown/diagram-svg.ts`) and shows it in an `img` through a
-  `data:` address, so the browser draws it but runs nothing from it and loads nothing for it. The Content Security
-  Policy is unchanged: the diagram's own `<style>` and style attributes live inside that picture. The cost is that
-  while Mermaid measures a diagram it builds a temporary SVG in the page, and the browser blocks that SVG's inline
-  styles and one inline handler a hostile source asks for (`style-src-elem`, `style-src-attr` and `script-src-attr`
-  reports, a few hundred in the console for a page of diagrams). Nothing is drawn from them, and loosening
-  `style-src-attr` would only quieten the console, so it stays closed. Mermaid 12.4.1 drew flowcharts, sequence,
-  class, state, ER, pie, gantt, journey, mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4,
-  radar and kanban diagrams in this setup, and failed on `block-beta`, which shows its source.
+  `securityLevel: "stricter"`, a 20,000 character source limit and 300 edges, checks its SVG against an allowlist of
+  elements, attributes and values (`src/lib/markdown/svg-allowlist.ts`, applied by `diagram-svg.ts`) and shows it in an
+  `img` through a `data:` address, so the browser draws it but runs nothing from it and loads nothing for it. The
+  Content Security Policy is unchanged, and Mermaid 13 builds nothing in the page while it draws, so the browser
+  reports no violations. Labels are always SVG text: Mermaid 13 has no HTML labels without an extension, which the app
+  does not register, and a diagram's own configuration cannot change the security settings. A link to another site is
+  drawn as plain text. A relative link is still written as a link, so the allowlist refuses that diagram and its source
+  is shown. Colours are written as plain values (`output.cssVariables: false`), because an older browser ignores the
+  relative colours Mermaid would use. Mermaid 13.0.0 draws flowcharts, sequence, class, state, ER, pie, gantt, journey,
+  mindmap, git, timeline, quadrant, requirement, sankey, XY, packet, C4, radar, kanban, block, treemap and architecture
+  diagrams in this setup. It draws without a browser too, so `src/lib/markdown/draw-diagram.test.ts` runs each of them
+  through the allowlist, and an upgrade that changes the SVG fails there.
 - A document can be summarised with the browser's built-in AI model, in a browser that has the Summarizer API (desktop
   Chrome and Edge for now, and not a phone). After the page loads, the browser is asked `Summarizer.availability()`,
   so the server renders nothing for it and the page is the same for everyone until the answer arrives; where there is
@@ -275,7 +278,7 @@ to begin their own plans repository. It is outside this repository's code and is
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load
   from the app itself and from `avatars.githubusercontent.com`, which serves the profile picture in the sidebar.
   Requests under `/api/files/` get the image policy above instead, with no nonce.
-- `scripts/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
+- `scripts/ci/smoke/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
   editor pages and a signed-out post to each save action, which must answer a redirect to sign-in with
   `Cache-Control: private, no-store`. It runs in CI and, after a release, against production:
   `bun run smoke https://planshelf.vercel.app`.
@@ -321,7 +324,7 @@ to begin their own plans repository. It is outside this repository's code and is
 
 - The GitHub project "Planshelf" on the owner's account, linked to this repository. It holds issues only.
 - Its Status field has four options: Todo, In Progress, In Review and Done. Sessions set them with
-  `bun run status` (`scripts/set-status.mjs`), and the project's built-in workflows move an item to Done when its
+  `bun run status` (`scripts/maintainer/set-status.mjs`), and the project's built-in workflows move an item to Done when its
   issue is closed.
 - Milestones group the issues: "Scaffold, sign-in and security baseline", "Read path", "Finding and history", "Modern UI",
   "Modern UI refinements", "Documentation", "Summaries" and "Codebase structure".

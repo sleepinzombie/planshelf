@@ -8,7 +8,7 @@ import type { Drift } from "@/lib/catalog/index-file";
 import { hasKnownStatus, unknownStatusMessage } from "@/lib/catalog/statuses";
 
 /** One problem on the drift page. */
-export type DriftItem = {
+type DriftItem = {
   /** The file the problem is about. */
   path: string;
   /** What is wrong, in a sentence. */

@@ -59,6 +59,7 @@ const SHOTS = [
   { name: "reader-log", width: 1440, height: 1500 },
   { name: "references", width: 1440, height: 1100 },
   { name: "log", width: 1440, height: 900 },
+  { name: "diagrams", width: 1440, height: 1500 },
   { name: "palette", width: 1440, height: 900, wait: 4000 },
   { name: "compare", width: 1440, height: 760 },
   { name: "list", width: 1440, height: 760 },

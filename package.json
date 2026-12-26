@@ -1,6 +1,6 @@
 {
   "name": "planshelf",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "packageManager": "bun@1.4.5",
   "engines": {
@@ -15,19 +15,21 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:leaks": "node scripts/check-leaks.mjs",
-    "smoke": "node scripts/smoke.mjs",
-    "bump": "node scripts/bump.mjs",
-    "status": "node scripts/set-status.mjs",
-    "highlight:css": "bun scripts/generate-highlight-css.ts",
-    "screenshots": "node scripts/screenshots/run.mjs"
+    "check:leaks": "node scripts/ci/check-leaks.mjs",
+    "smoke": "node scripts/ci/smoke/smoke.mjs",
+    "bump": "node scripts/release/bump.mjs",
+    "status": "node scripts/maintainer/set-status.mjs",
+    "highlight:css": "bun scripts/generate/generate-highlight-css.ts",
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
+    "@altalyst/hookify": "0.17.1",
     "github-slugger": "2.0.0",
     "hast-util-to-jsx-runtime": "2.3.7",
     "iron-session": "9.1.1",
     "lucide-react": "^1.94.0",
-    "mermaid": "12.4.1",
+    "mermaid": "13.0.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -41,9 +43,9 @@
     "unist-util-visit": "5.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@types/hast": "3.0.5",
-    "@types/mdast": "4.0.4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -51,6 +53,7 @@
     "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsdoc": "^65.8.6",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "^5",

@@ -14,7 +14,7 @@
  * Run it from the repository root:
  *
  * ```sh
- * PR_BODY="Closes #12" node scripts/check-linked-issue.mjs
+ * PR_BODY="Closes #12" node scripts/ci/check-linked-issue.mjs
  * ```
  */
 

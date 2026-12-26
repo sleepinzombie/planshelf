@@ -32,7 +32,7 @@ export const getWriter = (): Writer => {
  * Returns the server instance's reader, creating it on first use.
  * @returns The reader.
  */
-export const getReader = (): Reader => {
+const getReader = (): Reader => {
   reader ??= createReader({ repo: getRepoConfig() });
   return reader;
 };

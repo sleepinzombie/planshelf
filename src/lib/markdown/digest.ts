@@ -13,7 +13,7 @@ import { headingOf, type Heading } from "./toc";
 const MAX_SECTION_LEVEL = 4;
 
 /** The tasks of one section. */
-export type SectionProgress = Heading & {
+type SectionProgress = Heading & {
   /** How many of the section's own tasks are ticked. */
   done: number;
   /** How many of the section's own tasks are not. */

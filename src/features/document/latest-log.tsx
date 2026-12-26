@@ -19,7 +19,7 @@ import { latestOf } from "@/lib/markdown/log-groups";
 import type { LogEntry } from "@/lib/markdown/log";
 
 /** How many entries the card shows. */
-export const LATEST_COUNT = 5;
+const LATEST_COUNT = 5;
 
 /**
  * Renders the card.

@@ -7,8 +7,9 @@
 
 "use client";
 
+import { useIntersectionObserver } from "@altalyst/hookify";
 import { ArrowUp } from "lucide-react";
-import { useEffect, useState, type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 import { Icon } from "@/components/ui/icon";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
@@ -23,20 +24,9 @@ export const TITLE_ID = "page-title";
  * <BackToTop />
  */
 export const BackToTop = (): ReactElement => {
-  const [marker, setMarker] = useState<HTMLSpanElement | null>(null);
-  const [below, setBelow] = useState(false);
-
-  useEffect(() => {
-    if (!marker) {
-      return undefined;
-    }
-    // The marker is above the window only when the reader has scrolled down, not when it is below.
-    const observer = new IntersectionObserver(([entry]) => {
-      setBelow(entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top < 0);
-    });
-    observer.observe(marker);
-    return () => observer.disconnect();
-  }, [marker]);
+  const { ref: marker, entry } = useIntersectionObserver<HTMLSpanElement>();
+  // The marker is above the window only when the reader has scrolled down, not when it is below.
+  const below = entry !== undefined && !entry.isIntersecting && entry.boundingClientRect.top < 0;
 
   /**
    * Scrolls to the top, smoothly unless the reader prefers less motion, and focuses the title.
@@ -49,7 +39,7 @@ export const BackToTop = (): ReactElement => {
 
   return (
     <>
-      <span ref={setMarker} aria-hidden="true" className="block h-px" />
+      <span ref={marker} aria-hidden="true" className="block h-px" />
       {below && (
         <Tooltip label="Back to top" side="left">
           <button

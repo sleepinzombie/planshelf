@@ -20,7 +20,7 @@ export type Badge = {
 };
 
 /** The only host whose badges are drawn. */
-export const BADGE_HOST = "img.shields.io";
+const BADGE_HOST = "img.shields.io";
 
 const MAX_TEXT = 60;
 // Control characters are removed, so a badge cannot carry anything but readable text.

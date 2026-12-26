@@ -22,7 +22,7 @@ import { checkRequest, type CommitRequest, type FileWrite } from "./request";
 import { createSend, readJson, type Send } from "./send";
 
 /** The commit that was made. */
-export type Committed = {
+type Committed = {
   /** The new commit's SHA. */
   sha: string;
 };

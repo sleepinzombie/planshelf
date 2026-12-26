@@ -5,6 +5,9 @@
 
 import { writeFileSync } from "node:fs";
 
-import { highlightCss } from "../src/lib/markdown/highlight-css";
+import { highlightCss } from "../../src/lib/markdown/highlight-css";
 
-writeFileSync(new URL("../src/components/markdown/highlight.css", import.meta.url), highlightCss());
+writeFileSync(
+  new URL("../../src/components/markdown/highlight.css", import.meta.url),
+  highlightCss(),
+);

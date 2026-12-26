@@ -22,7 +22,7 @@ describe("allowedAttribute", () => {
 
 describe("the lists", () => {
   it("name no element that runs or loads something, and no attribute that names an address or an event", () => {
-    for (const bad of ["script", "iframe", "image", "use"]) {
+    for (const bad of ["script", "style", "foreignObject", "iframe", "image", "use"]) {
       expect(ALLOWED_ELEMENTS.has(bad)).toBe(false);
     }
     for (const bad of ["href", "xlink:href", "src", "onload"]) {

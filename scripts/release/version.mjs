@@ -113,7 +113,7 @@ export const latestVersion = (tags) =>
  * @param {string[]} args - The arguments.
  * @returns {string} Its output, without the trailing newline.
  */
-export const git = (args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
+const git = (args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 
 /**
  * Lists the release tags of the repository.

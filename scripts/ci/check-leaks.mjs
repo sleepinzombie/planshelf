@@ -23,7 +23,7 @@
  * Run it from the repository root:
  *
  * ```sh
- * PLANS_REPO_OWNER=… PLANS_REPO_NAME=… node scripts/check-leaks.mjs
+ * PLANS_REPO_OWNER=… PLANS_REPO_NAME=… node scripts/ci/check-leaks.mjs
  * ```
  */
 

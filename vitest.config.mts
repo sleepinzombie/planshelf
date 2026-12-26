@@ -1,5 +1,5 @@
 /**
- * @file Vitest configuration. Tests run in Node, with the same `@/` import alias as the app.
+ * @file Vitest configuration. Tests run in Node, with the same `@/` import alias as the app. A test file that needs a DOM asks for one with a `@vitest-environment happy-dom` comment at its top.
  */
 
 import path from "node:path";

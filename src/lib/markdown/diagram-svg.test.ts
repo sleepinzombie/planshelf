@@ -1,6 +1,6 @@
 /**
- * @file Tests for the check on the SVG that the browser draws from a Mermaid diagram. Drawing
- * itself needs a browser and is checked there. The SVGs here are made up.
+ * @file Tests for the check on the SVG that the browser draws from a Mermaid diagram. The SVGs
+ * here are made up; `draw-diagram.test.ts` checks the ones Mermaid itself draws.
  */
 
 import { describe, expect, it } from "vitest";
@@ -26,14 +26,14 @@ describe("inspectSvg", () => {
     });
   });
 
-  it("accepts the styles and labels Mermaid makes", () => {
+  it("accepts the styles, gradients, icons and animations Mermaid makes", () => {
     const real = svg(
-      `<style>#a{font-family:Arial,sans-serif;fill:#333;}#a .n > rect{stroke:#9370db !important;}</style>` +
-        `<defs><marker id="m" markerWidth="8"><path d="M 0 0 L 10 5" style="stroke-width: 1; stroke-dasharray: 1, 0;"/></marker></defs>` +
-        `<g transform="translate(1, 2)"><path d="M 0 0" marker-end="url(#m)" fill="url(#g)"/>` +
-        `<foreignObject width="10" height="10"><div xmlns="http://www.w3.org/1999/xhtml" style="display: table; height: 100%;"><span>a &lt; b<br/>c</span></div></foreignObject>` +
-        `<text x="1" y="1" style="font-family: &quot;Open Sans&quot;;"><tspan>t</tspan></text></g>`,
-      `${SVG_NS} id="a" width="100%" style="max-width: 500px;" viewBox="-5 -5 500 300" role="graphics-document document" aria-roledescription="flowchart-v2"`,
+      `<defs><linearGradient id="g" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#eee"/></linearGradient></defs>` +
+        `<g transform="translate(1, 2)" cursor="pointer" pointer-events="none"><a><path d="M 0 0" fill="url(#g)" stroke-miterlimit="10"/></a>` +
+        `<rect filter="drop-shadow(4px 4px 0 rgb(0 0 0 / 0.06))"/>` +
+        `<g><path d="M 0 0"/><animate attributeName="stroke-dashoffset" from="900" to="0" dur="20" repeatCount="indefinite"/></g>` +
+        `<text x="1" y="1" style="font-family: &quot;Open Sans&quot;;"><tspan>t &lt; u</tspan></text></g>`,
+      `${SVG_NS} id="a" width="100%" style="max-width:500px" viewBox="-5 -5 500 300" role="img" aria-roledescription="flowchart"`,
     );
 
     expect(inspectSvg(real)).toEqual({ width: 500, height: 300 });
@@ -47,13 +47,18 @@ describe("inspectSvg", () => {
     ["a link to another address", svg('<a href="https://example.com/"><text>x</text></a>')],
     ["an xlink link", svg('<use xlink:href="#a"/>')],
     ["an image", svg('<image href="https://example.com/x.png"/>')],
-    ["a frame", svg('<foreignObject><iframe src="x"></iframe></foreignObject>')],
-    ["an HTML image", svg('<foreignObject><img src="x" onerror="alert(1)"/></foreignObject>')],
-    ["an element that is not listed", svg('<animate attributeName="x"/>')],
+    ["HTML in the picture", svg("<foreignObject><div>x</div></foreignObject>")],
+    ["an element that is not listed", svg('<set attributeName="stroke-dashoffset"/>')],
+    ["an animation of a link's address", svg('<animate attributeName="href" to="0"/>')],
+    [
+      "an animation to a value that is not a number",
+      svg('<animate attributeName="stroke-dashoffset" to="javascript:alert(1)"/>'),
+    ],
+    ["a cursor from another address", svg('<g cursor="url(https://example.com/x), auto"/>')],
     ["a comment", svg("<!-- a comment -->")],
     ["a processing instruction", `<?xml version="1.0"?>${svg()}`],
     ["a doctype", `<!DOCTYPE svg [<!ENTITY x "y">]>${svg()}`],
-    ["CDATA", svg("<style><![CDATA[a{}]]></style>")],
+    ["CDATA", svg("<text><![CDATA[a]]></text>")],
     ["an unquoted attribute", svg("<g id=a/>")],
     ["a stray less-than sign", svg("<text>a < b</text>")],
     ["a tag that does not close", svg("<g><rect/>")],
@@ -62,10 +67,7 @@ describe("inspectSvg", () => {
     ["a second root element", `${svg()}${svg()}`],
     ["text outside the root", `x${svg()}`],
     ["a root that is not svg", `<g ${SVG_NS}></g>`],
-    [
-      "a namespace that is not SVG or XHTML",
-      svg("", 'xmlns="http://example.com/" viewBox="0 0 1 1"'),
-    ],
+    ["a namespace that is not SVG", svg("", 'xmlns="http://example.com/" viewBox="0 0 1 1"')],
     ["no namespace", svg("", 'viewBox="0 0 1 1"')],
     ["a repeated attribute", svg('<g id="a" id="b"/>')],
     ["no view box", svg("", SVG_NS)],
@@ -74,12 +76,16 @@ describe("inspectSvg", () => {
     ["a view box that is too large", svg("", `${SVG_NS} viewBox="0 0 ${MAX_SVG_SIZE + 1} 10"`)],
     ["a view box with a negative size", svg("", `${SVG_NS} viewBox="0 0 -10 10"`)],
     ["a fill that names another address", svg('<rect fill="url(https://example.com/x#a)"/>')],
-    ["a style that imports", svg("<style>@import url(https://example.com/x.css);</style>")],
+    [
+      "a fill that hides an address behind an escape",
+      svg('<rect fill="u\\72l(https://e.com/x)"/>'),
+    ],
+    ["a stylesheet", svg("<style>a{fill:red}</style>")],
     [
       "a style that asks for another address",
       svg('<g style="background: url(https://example.com/x)"/>'),
     ],
-    ["a style with an escape", svg("<style>a{background:u\\72l(https://example.com/x)}</style>")],
+    ["a style with an escape", svg('<g style="background:u\\72l(https://example.com/x)"/>')],
     ["a style that closes its element early", svg('<g style="a</style><script>"/>')],
     ["an empty text", ""],
     ["a text that is too long", svg(`<text>${"a".repeat(MAX_SVG_CHARS)}</text>`)],

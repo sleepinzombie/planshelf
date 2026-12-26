@@ -10,7 +10,7 @@ import { CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
 import { parseQuery, type SearchResult } from "@/lib/catalog/search";
 
 /** How many results the palette lists. The search page lists more. */
-export const PALETTE_RESULTS = 8;
+const PALETTE_RESULTS = 8;
 
 /** A plan or doc in the palette. */
 export type PaletteEntry = {

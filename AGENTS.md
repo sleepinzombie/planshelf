@@ -29,9 +29,10 @@ bun run format       # Prettier, rewrites files
 bun run format:check # Prettier, fails on unformatted files
 bun run lint         # ESLint, including the documentation and function-style rules and deprecated APIs
 bun run typecheck    # next typegen, then tsc
-bun run test         # Vitest, Node environment
+bun run test         # Vitest, in Node, and in happy-dom for the files that ask for it
 bun run build
 bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run e2e          # browser tests of the built app against a fake GitHub; build first
 bun run bump         # set the version for the next release; see docs/releasing.md
 ```
 
@@ -57,7 +58,6 @@ src/
 │  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
 │  ├─ diff/             the views of a comparison, shared by history and the editor
 │  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
-├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ auth/  security/  github/ (reading, and write/ for a commit)  markdown/ (the pipeline)
 │  ├─ authoring/        what a save writes: front matter, index rows, the secret scan, the files for one commit
@@ -71,16 +71,32 @@ src/
 └─ proxy.ts             the request gate
 ```
 
+`e2e/` holds the browser tests (`bun run e2e`, after `bun run build`). Playwright starts the built app with
+`e2e/fake-github/preload.mjs`, which answers every call to GitHub from a made-up repository kept in a temporary file,
+so no app code knows it is being tested and no account or secret is needed. They sign in through the real routes, with
+only GitHub's approval page stood in for. Use them for what needs a real browser and a server: a flow across pages, a
+server action, layout and scrolling. The first run needs `bunx playwright install chromium`.
+
+The scripts outside `src/` are grouped by who runs them: `scripts/ci/` (the leak check, the linked issue check and
+the smoke test), `scripts/release/` (choosing and checking a version), `scripts/maintainer/` (the board script),
+`scripts/generate/` and `scripts/screenshots/`. They follow the same size limits as `src/`.
+
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature. `components`
   import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports only `lib` and
   no React, apart from the server-side `cache`. Hooks import `lib` and other hooks.
 - When a second feature, or the shell, needs something, it moves down into `components` or `lib`. That is why
   search and the status counts are in `lib/catalog`: the command palette and the sidebar use them.
 - A loader keeps `import "server-only"`, so importing one into a client component fails the build.
-- Generic hooks go in `hooks/`; a hook used by one component sits beside it. No `index.ts` that only re-exports:
-  import the module itself, so it is clear what a client component pulls in.
+- A generic hook comes from `@altalyst/hookify`, so look there before writing one, and report a gap in it
+  upstream. A hook it does not have, and that more than one component needs, goes in `hooks/`; a hook used by one
+  component sits beside it. No `index.ts` that only re-exports: import the module itself, so it is clear what a
+  client component pulls in.
 - A test sits beside its module and is named after it (`entries.ts`, `entries.test.ts`). One file tests one
   module. Tests share helpers and made-up fixtures from `@/test/...`, and tests that render a component sit with it.
+- Tests run in Node. A test of a client hook, which needs a browser's DOM, starts with the comment
+  `// @vitest-environment happy-dom` and runs the hook with `renderHook` from `@/test/render-hook`, so only that file
+  has a DOM. A DOM has no layout, so what depends on one (scroll positions, sizes, wrapping) is not tested there; it
+  needs a real browser. Do not turn on JavaScript evaluation in happy-dom: it runs only the code the test gives it.
 
 ## Code conventions
 

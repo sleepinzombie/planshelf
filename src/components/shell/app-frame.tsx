@@ -10,22 +10,14 @@
 
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { Breadcrumbs } from "./breadcrumbs";
 import { HistoryButtons } from "./history-buttons";
 import { Icon } from "@/components/ui/icon";
 import { SidebarContext } from "@/components/shell/sidebar/sidebar-context";
-import { WIDE } from "./screen";
-import { sidebarCookie } from "@/lib/preferences/sidebar";
+import { useDrawer } from "./use-drawer";
+import { useSidebarCollapse } from "./use-sidebar-collapse";
 
 /**
  * Renders the frame.
@@ -47,68 +39,9 @@ export const AppFrame = ({
   sidebar: ReactNode;
   children: ReactNode;
 }): ReactElement => {
-  const pathname = usePathname();
-  // The drawer remembers the page it was opened on, so it is closed again as soon as the page
-  // changes, without an effect that sets state.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  const open = openOn !== null && openOn === pathname;
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLElement>(null);
-  const wasOpen = useRef(false);
-  const [collapsed, setCollapsed] = useState(startsCollapsed);
-
-  const toggle = useCallback((): void => {
-    const next = !collapsed;
-    setCollapsed(next);
-    // The server reads this on the next page, so the sidebar keeps its width without a flash.
-    document.cookie = sidebarCookie(next, window.location.protocol === "https:");
-  }, [collapsed]);
-  const state = useMemo(() => ({ collapsed, toggle }), [collapsed, toggle]);
-
-  useEffect(() => {
-    if (open) {
-      panel.current?.focus();
-    } else if (wasOpen.current) {
-      button.current?.focus();
-    }
-    wasOpen.current = open;
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-    /**
-     * Closes the drawer.
-     */
-    const close = (): void => setOpenOn(null);
-    /**
-     * Closes the drawer on Escape.
-     * @param event - The key press.
-     */
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        close();
-      }
-    };
-    const wide = window.matchMedia(WIDE);
-    /**
-     * Closes the drawer when the window becomes wide enough to show the sidebar for good, so the
-     * page is not left inert.
-     * @param event - The media query change.
-     */
-    const onResize = (event: MediaQueryListEvent): void => {
-      if (event.matches) {
-        close();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    wide.addEventListener("change", onResize);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", onResize);
-    };
-  }, [open]);
+  const { open, show, hide, button, panel } = useDrawer(usePathname());
+  const state = useSidebarCollapse(startsCollapsed);
+  const { collapsed } = state;
 
   return (
     <SidebarContext value={state}>
@@ -119,7 +52,7 @@ export const AppFrame = ({
         {open && (
           <div
             aria-hidden="true"
-            onClick={() => setOpenOn(null)}
+            onClick={hide}
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
           />
         )}
@@ -141,7 +74,7 @@ export const AppFrame = ({
               type="button"
               aria-expanded={open}
               aria-controls="sidebar"
-              onClick={() => setOpenOn(pathname)}
+              onClick={show}
               className="-ml-2 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-foreground lg:hidden"
             >
               <span className="sr-only">Menu</span>

@@ -11,9 +11,9 @@
 
 "use client";
 
+import { useEventListener, useHotkey, useTimeout } from "@altalyst/hookify";
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -55,13 +55,7 @@ export const Tooltip = ({
   children: ReactNode;
 }): ReactElement => {
   const wrapper = useRef<HTMLSpanElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [shown, setShown] = useState<Shown | null>(null);
-
-  const hide = useCallback((): void => {
-    clearTimeout(timer.current);
-    setShown(null);
-  }, []);
 
   const show = useCallback((): void => {
     const trigger = wrapper.current?.firstElementChild;
@@ -70,31 +64,25 @@ export const Tooltip = ({
     }
   }, [side]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // Started when the pointer comes to rest on the trigger, not as soon as the tooltip is there.
+  const hover = useTimeout(show, HOVER_DELAY, { autoStart: false });
 
-  useEffect(() => {
-    if (!shown) {
-      return undefined;
-    }
-    /**
-     * Hides the tooltip on Escape.
-     * @param event - The key press.
-     */
-    const onKey = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        hide();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    // The tooltip is placed against the window, so it would be left behind by a scroll.
-    window.addEventListener("scroll", hide, { capture: true, passive: true });
-    window.addEventListener("resize", hide);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("scroll", hide, { capture: true });
-      window.removeEventListener("resize", hide);
-    };
-  }, [shown, hide]);
+  const hide = useCallback((): void => {
+    hover.cancel();
+    setShown(null);
+  }, [hover]);
+
+  // While it is shown it goes away on Escape, which is left to whatever else listens for it. It is
+  // placed against the window, so a scroll would leave it behind. The window is only named while
+  // it is shown, which is never on the server.
+  const onWindow = shown ? window : null;
+  useHotkey("escape", hide, {
+    enabled: shown !== null,
+    enableOnFormTags: true,
+    preventDefault: false,
+  });
+  useEventListener("scroll", hide, onWindow, { capture: true, passive: true });
+  useEventListener("resize", hide, onWindow);
 
   return (
     <span
@@ -102,8 +90,7 @@ export const Tooltip = ({
       className="contents"
       onPointerEnter={(event: PointerEvent) => {
         if (!disabled && event.pointerType === "mouse") {
-          clearTimeout(timer.current);
-          timer.current = setTimeout(show, HOVER_DELAY);
+          hover.start();
         }
       }}
       onPointerLeave={hide}
