@@ -7,10 +7,8 @@
 
 "use client";
 
+import { useHydrated, useOverflows } from "@altalyst/hookify";
 import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
-
-import { useHydrated } from "@/hooks/use-hydrated";
-import { useOverflows } from "@/hooks/use-overflows";
 
 /**
  * Renders an entry's text.
@@ -25,7 +23,8 @@ export const CollapsibleEntry = ({ children }: { children: ReactNode }): ReactEl
   const body = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
   const hydrated = useHydrated();
-  const overflows = useOverflows(body, hydrated && !expanded);
+  // While the entry is open it cannot overflow, so the last answer is kept until it is closed.
+  const { overflows } = useOverflows({ target: body, enabled: hydrated && !expanded });
   // The height is three lines of the text's own line height. The Markdown styles set 1.75, so the
   // wrapper uses the same, or `lh` would measure lines of another size.
   return (

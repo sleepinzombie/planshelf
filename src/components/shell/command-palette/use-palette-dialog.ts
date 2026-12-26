@@ -5,13 +5,15 @@
 
 "use client";
 
+import { useHotkey } from "@altalyst/hookify";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
-import { useHotkey } from "@/hooks/use-hotkey";
-
 /** The event the sidebar sends to open the palette. */
 export const OPEN_PALETTE = "planshelf:open-palette";
+
+/** Cmd or Ctrl, on any platform, so a keyboard from the other kind of machine works too. */
+const SHORTCUT = ["meta+k", "ctrl+k"];
 
 /** What the palette's markup needs from its dialog. */
 export type PaletteDialog = {
@@ -51,7 +53,8 @@ export const usePaletteDialog = (): PaletteDialog => {
       open();
     }
   }, [open]);
-  useHotkey("k", toggle);
+  // A held key counts each time, so the browser never gets to act on a repeat of it.
+  useHotkey(SHORTCUT, toggle, { repeat: true });
 
   useEffect(() => {
     window.addEventListener(OPEN_PALETTE, open);

@@ -7,6 +7,7 @@
 
 "use client";
 
+import { useHydrated } from "@altalyst/hookify";
 import {
   Children,
   isValidElement,
@@ -16,8 +17,6 @@ import {
   type ComponentPropsWithoutRef,
   type ReactElement,
 } from "react";
-
-import { useHydrated } from "@/hooks/use-hydrated";
 
 /** How long the button says it has copied, in milliseconds. */
 const COPIED_FOR = 1500;

@@ -8,10 +8,10 @@
 "use client";
 
 import type { ReactElement } from "react";
+import { useElapsed } from "@altalyst/hookify";
 
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { BUTTON } from "@/components/ui/styles";
-import { useElapsed } from "@/hooks/use-elapsed";
 
 import { useSummariser } from "./use-summariser";
 

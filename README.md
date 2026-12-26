@@ -303,7 +303,6 @@ src/
     markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles
     diff/         The unified and side by side views of a comparison, shared by history and the editor
     ui/           Small building blocks: icon, tooltip, badge, chip, skeleton
-  hooks/          Hooks shared by components and features
   lib/
     auth/         Sign-in, PKCE, the encrypted session and the allowlist check
     github/       The GitHub client: snapshots, history and failures, and the write layer that makes a commit
