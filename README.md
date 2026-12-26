@@ -56,7 +56,7 @@ The repository it reads is configured through environment variables, never in th
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
 | **Editing** | Edit a plan or doc, or make a new one, with a live preview, a review of exactly what will change, and a field guide. Each save is one commit that holds the file and its row in the index, with front matter, dates and a commit subject in one consistent form. A save is refused when the branch moved, or when the text holds something that looks like a secret. |
 | **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
-| **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
+| **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, a button that shows the newest content without a reload, tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
 | **Safe by default** | Sign-in with a GitHub App, an allowlist of numeric user IDs, an encrypted session cookie, sanitised Markdown, a nonce based Content Security Policy and nothing cached publicly. See [the security model](#security-model). |
 
 ### Screenshots
