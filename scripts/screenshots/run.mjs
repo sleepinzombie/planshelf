@@ -71,8 +71,9 @@ const SHOTS = [
   { name: "editor-review", width: 1440, height: 2600 },
   { name: "editing", file: "editor", width: 1440, height: 1500 },
   { name: "creating", file: "new", width: 1440, height: 1100 },
-  { name: "settings", width: 1440, height: 640 },
-  { name: "settings-lookup-on", width: 1440, height: 640 },
+  { name: "settings", width: 1440, height: 960 },
+  { name: "settings-lookup-on", width: 1440, height: 960 },
+  { name: "new-changes", width: 1440, height: 1440 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
 

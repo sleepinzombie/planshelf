@@ -22,9 +22,9 @@ import { LookupSwitch } from "./lookup-switch";
 export const LookupSetting = ({ on }: { on: boolean }): ReactElement => (
   <section aria-labelledby="lookup" className={`${CARD} flex flex-col gap-3`}>
     <div>
-      <h2 id="lookup" className="text-lg font-semibold">
+      <h3 id="lookup" className="text-lg font-semibold">
         Pull requests and issues
-      </h2>
+      </h3>
       <p className="text-sm text-muted">
         When on, the list of mentioned pull requests and issues on a document asks GitHub about each
         one, with your own sign-in, so you only see what you may see there. Ones GitHub will not

@@ -48,11 +48,12 @@ export const builtAssets = (): BuiltAssets => {
  * @param options.path - The page's address.
  * @param options.query - The page's query string, without the question mark.
  * @param options.collapsed - Whether the sidebar is a rail of icons.
+ * @param options.refresh - The header's refresh button, when the picture shows one of its states.
  * @returns The HTML of the frame and the page.
  */
 export const framed = (
   page: ReactElement,
-  options: { path: string; query?: string; collapsed?: boolean },
+  options: { path: string; query?: string; collapsed?: boolean; refresh?: ReactElement },
 ): string => {
   where.path = options.path;
   where.query = options.query ?? "";
@@ -61,7 +62,8 @@ export const framed = (
     login: "example-user",
     toggle: createElement(SidebarToggle),
   });
-  const frameProps = { collapsed: options.collapsed, sidebar, children: page };
+  const { collapsed, refresh } = options;
+  const frameProps = { collapsed, refresh, sidebar, children: page };
   const html = renderToStaticMarkup(
     createElement("div", null, createElement(AppFrame, frameProps), createElement(CommandPalette)),
   );
