@@ -13,6 +13,11 @@ A pull request that changes something a person can notice adds a line under "Unr
 - A button in the header that refreshes the content, so a change made elsewhere shows without reloading the page. [#240](https://github.com/sleepinzombie/planshelf/pull/240)
 - A setting that watches for new commits, and either marks the refresh button or updates the page by itself. [#242](https://github.com/sleepinzombie/planshelf/pull/242)
 - A Changelog page, and the app's version in the account menu and in Settings. [#243](https://github.com/sleepinzombie/planshelf/issues/243)
+- The dashboard counts the entries in each status across every project, and the sidebar shows how many things need attention. [#245](https://github.com/sleepinzombie/planshelf/issues/245)
+
+### Improved
+
+- A quieter look for the whole app: the page is a panel beside the sidebar, thin lines replace most cards, each project has its own colour, and "current" no longer shares a green with "active". [#245](https://github.com/sleepinzombie/planshelf/issues/245)
 
 ### Fixed
 

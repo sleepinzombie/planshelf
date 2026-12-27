@@ -22,7 +22,7 @@ import { LookupSwitch } from "./lookup-switch";
 export const LookupSetting = ({ on }: { on: boolean }): ReactElement => (
   <section aria-labelledby="lookup" className={`${CARD} flex flex-col gap-3`}>
     <div>
-      <h3 id="lookup" className="text-lg font-semibold">
+      <h3 id="lookup" className="text-base font-semibold">
         Pull requests and issues
       </h3>
       <p className="text-sm text-muted">

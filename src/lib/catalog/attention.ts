@@ -1,11 +1,11 @@
 /**
- * @file What needs someone's attention on the dashboard: the index and the files disagreeing, and
- * statuses no one knows.
+ * @file What needs someone's attention: the index and the files disagreeing, and statuses no one
+ * knows. The dashboard lists it and the sidebar counts it.
  */
 
-import type { Entry } from "@/lib/catalog/entries";
-import type { Drift } from "@/lib/catalog/index-file";
-import { hasKnownStatus, unknownStatusMessage } from "@/lib/catalog/statuses";
+import type { Entry } from "./entries";
+import type { Drift } from "./index-file";
+import { hasKnownStatus, unknownStatusMessage } from "./statuses";
 
 /**
  * Lists what needs someone's attention: the index and the files disagreeing, and statuses no

@@ -201,7 +201,9 @@ describe("DocumentView", () => {
   it("shows a status the entry's type cannot have in red", () => {
     const odd = entry("plans/alpha/x.md", "title: Odd", "status: current");
 
-    expect(view({ entry: odd })).toContain("bg-bad/15");
+    expect(view({ entry: odd })).toMatch(
+      /<span class="[^"]*text-bad[^"]*"><span aria-hidden="true" class="[^"]*bg-bad"/,
+    );
   });
 
   it("shows text from the front matter as text, never as markup", () => {

@@ -1,21 +1,24 @@
 /**
- * @file The dashboard: a few headline numbers, a card for each project showing how its entries are
- * spread over the statuses, and what needs attention. Every number and every status is a link to
+ * @file The dashboard: a few headline numbers, a row for each project showing how its entries are
+ * spread over the statuses, the recent activity, and beside them what needs attention and how many
+ * entries have each status. Every number and every status is a link to
  * the list filtered to exactly those entries, so every entry can be reached from here.
  */
 
 import type { ReactElement } from "react";
 
 import { listHref } from "@/lib/navigation/hrefs";
-import { attentionItems } from "./attention";
+import { PAGE_TITLE, SECTION_TITLE } from "@/components/ui/styles";
+import { attentionItems } from "@/lib/catalog/attention";
 import { summarise } from "@/lib/catalog/summary";
 import type { Catalog } from "@/lib/catalog/catalog";
 
 import { ActivityFeed } from "./activity-feed";
 import { AttentionPanel } from "./attention-panel";
 import type { ActivityEntry } from "./load-activity";
-import { ProjectCard } from "./project-card";
+import { ProjectRow } from "./project-row";
 import { StatCard } from "./stat-card";
+import { StatusTotals } from "./status-totals";
 
 /**
  * Renders the dashboard for a catalog.
@@ -47,7 +50,7 @@ export const Dashboard = ({
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight">Plans and docs</h1>
+        <h1 className={PAGE_TITLE}>Plans and docs</h1>
         <p className="mt-1 text-sm text-muted">
           {totals} {totals === 1 ? "entry" : "entries"} in {projects.length}{" "}
           {projects.length === 1 ? "project" : "projects"}, read at commit{" "}
@@ -59,7 +62,10 @@ export const Dashboard = ({
         <p>No plans or docs were found in the repository.</p>
       ) : (
         <>
-          <section aria-label="Totals" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <section
+            aria-label="Totals"
+            className="grid grid-cols-2 gap-px border-y border-line bg-line lg:grid-cols-4"
+          >
             <StatCard
               href={listHref({ type: "plan", status: "active" })}
               count={count("plan", "active")}
@@ -83,22 +89,25 @@ export const Dashboard = ({
             />
           </section>
 
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <section aria-labelledby="projects" className="flex flex-col gap-3">
-              <h2 id="projects" className="text-lg font-semibold tracking-tight">
+          <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[auto_1fr]">
+            <section aria-labelledby="projects" className="flex flex-col">
+              <h2 id="projects" className={SECTION_TITLE}>
                 Projects
               </h2>
-              <ul className="flex flex-col gap-3">
-                {projects.map((project) => (
-                  <ProjectCard key={project.project} project={project} />
+              <ul className="flex flex-col">
+                {projects.map((project, index) => (
+                  <ProjectRow key={project.project} project={project} index={index} />
                 ))}
               </ul>
             </section>
 
-            <AttentionPanel items={attention} />
-          </div>
+            <div className="grid content-start gap-x-12 gap-y-8 sm:grid-cols-2 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:grid-cols-1">
+              <AttentionPanel items={attention} />
+              <StatusTotals projects={projects} />
+            </div>
 
-          <ActivityFeed activity={activity} />
+            <ActivityFeed activity={activity} />
+          </div>
         </>
       )}
     </div>

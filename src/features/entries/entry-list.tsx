@@ -51,7 +51,7 @@ export const EntryList = ({
       {shown.length === 0 ? (
         <p className={`${CARD} text-muted`}>Nothing matches these filters.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+        <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {shown.map((entry) => (
             <EntryRow key={entry.path} entry={entry} />
           ))}

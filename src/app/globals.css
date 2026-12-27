@@ -2,6 +2,9 @@
  * The design tokens. Colours are written in oklch so light and dark are designed, not inverted. The
  * scheme comes from `data-theme` on the root element, which the server sets from the stored choice.
  * Without it, the system's `prefers-color-scheme` decides.
+ *
+ * There are three levels: `background` is what the sidebar and the page's panel sit on, `surface` is the
+ * panel, and `raised` is a quiet fill on top of the panel. The shadow is only for what floats over a page.
  */
 
 @import "tailwindcss";
@@ -21,10 +24,10 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.99 0.002 270);
+  --background: oklch(0.962 0.004 270);
   --surface: oklch(1 0 0);
-  --raised: oklch(0.975 0.004 270);
-  --line: oklch(0.92 0.006 270);
+  --raised: oklch(0.968 0.004 270);
+  --line: oklch(0.92 0.005 270);
   --foreground: oklch(0.22 0.02 270);
   --muted: oklch(0.5 0.02 270);
   --accent: oklch(0.55 0.22 275);
@@ -33,15 +36,16 @@
   --warn: oklch(0.55 0.14 70);
   --bad: oklch(0.55 0.2 25);
   --info: oklch(0.55 0.15 240);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.05), 0 8px 24px oklch(0 0 0 / 0.04);
+  --teal: oklch(0.56 0.1 195);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.15 0.012 270);
-  --surface: oklch(0.19 0.014 270);
-  --raised: oklch(0.23 0.016 270);
-  --line: oklch(0.3 0.016 270);
+  --background: oklch(0.135 0.008 270);
+  --surface: oklch(0.178 0.01 270);
+  --raised: oklch(0.22 0.012 270);
+  --line: oklch(0.28 0.012 270);
   --foreground: oklch(0.96 0.005 270);
   --muted: oklch(0.72 0.02 270);
   --accent: oklch(0.72 0.17 275);
@@ -50,16 +54,17 @@
   --warn: oklch(0.8 0.14 80);
   --bad: oklch(0.72 0.17 25);
   --info: oklch(0.75 0.13 240);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.3);
+  --teal: oklch(0.77 0.1 195);
+  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: oklch(0.15 0.012 270);
-    --surface: oklch(0.19 0.014 270);
-    --raised: oklch(0.23 0.016 270);
-    --line: oklch(0.3 0.016 270);
+    --background: oklch(0.135 0.008 270);
+    --surface: oklch(0.178 0.01 270);
+    --raised: oklch(0.22 0.012 270);
+    --line: oklch(0.28 0.012 270);
     --foreground: oklch(0.96 0.005 270);
     --muted: oklch(0.72 0.02 270);
     --accent: oklch(0.72 0.17 275);
@@ -68,8 +73,21 @@
     --warn: oklch(0.8 0.14 80);
     --bad: oklch(0.72 0.17 25);
     --info: oklch(0.75 0.13 240);
-    --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.3);
+    --teal: oklch(0.77 0.1 195);
+    --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
   }
+}
+
+/* The colours that tell projects apart. They are light enough for dark and dark enough for light. */
+:root {
+  --project-1: oklch(0.61 0.16 285);
+  --project-2: oklch(0.65 0.12 170);
+  --project-3: oklch(0.68 0.15 45);
+  --project-4: oklch(0.63 0.17 345);
+  --project-5: oklch(0.64 0.13 235);
+  --project-6: oklch(0.68 0.13 115);
+  --project-7: oklch(0.6 0.15 315);
+  --project-8: oklch(0.7 0.13 80);
 }
 
 /* Utilities such as `bg-surface` and `text-muted` read the live custom properties. */
@@ -86,7 +104,16 @@
   --color-warn: var(--warn);
   --color-bad: var(--bad);
   --color-info: var(--info);
-  --shadow-card: var(--shadow);
+  --color-teal: var(--teal);
+  --color-project-1: var(--project-1);
+  --color-project-2: var(--project-2);
+  --color-project-3: var(--project-3);
+  --color-project-4: var(--project-4);
+  --color-project-5: var(--project-5);
+  --color-project-6: var(--project-6);
+  --color-project-7: var(--project-7);
+  --color-project-8: var(--project-8);
+  --shadow-float: var(--shadow);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -130,7 +130,7 @@ export const Tooltip = ({
           <div
             ref={(tooltip) => place(tooltip, shown)}
             aria-hidden="true"
-            className={`pointer-events-none fixed z-[60] rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground shadow-card ${ALIGN[side]}`}
+            className={`pointer-events-none fixed z-[60] rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground shadow-float ${ALIGN[side]}`}
           >
             {label}
           </div>,

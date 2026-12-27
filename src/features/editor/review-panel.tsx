@@ -55,7 +55,7 @@ export const ReviewPanel = ({
   onMessage: (message: string) => void;
 }): ReactElement => (
   <section aria-labelledby="review" className={`${CARD} flex flex-col gap-4`}>
-    <h2 id="review" className="text-lg font-semibold">
+    <h2 id="review" className="text-base font-semibold">
       Review the changes
     </h2>
     {state.warnings.length > 0 && (

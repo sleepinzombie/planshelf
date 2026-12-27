@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 import { CollapsibleEntry } from "@/components/markdown/collapsible-entry";
 import { LogTagBadges } from "@/components/markdown/log-tag-badges";
 import { renderMarkdown } from "@/components/markdown/markdown";
-import { CARD } from "@/components/ui/styles";
+import { SECTION_TITLE } from "@/components/ui/styles";
 import { formatDate } from "@/lib/format/date";
 import { viewHref } from "@/lib/navigation/hrefs";
 
@@ -30,31 +30,36 @@ export const ActivityFeed = ({
   activity: readonly ActivityEntry[];
 }): ReactElement | null =>
   activity.length === 0 ? null : (
-    <section aria-labelledby="activity" className="flex flex-col gap-3">
-      <h2 id="activity" className="text-lg font-semibold tracking-tight">
+    <section aria-labelledby="activity" className="flex flex-col">
+      <h2 id="activity" className={SECTION_TITLE}>
         Recent activity
       </h2>
-      <div className={`${CARD} flex flex-col gap-3 text-sm`}>
+      <div className="flex flex-col divide-y divide-line text-sm">
         {activity.map(({ date, body, tags, entry, context }, index) => (
           <div
             key={`${entry.path}-${index}`}
-            className={`flex flex-col gap-1 sm:flex-row sm:gap-4 ${index > 0 ? "border-t border-line pt-3" : ""}`}
+            className="flex flex-col gap-1 py-3.5 sm:flex-row sm:gap-6"
           >
-            <time dateTime={date} className="shrink-0 text-xs font-medium text-muted sm:w-28">
+            <time
+              dateTime={date}
+              className="shrink-0 text-xs/5 text-muted tabular-nums sm:w-[7.5rem]"
+            >
               {formatDate(date)}
             </time>
-            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <p className="min-w-0 break-words">
-                <Link
-                  prefetch={false}
-                  href={viewHref(entry.path)}
-                  className="font-medium text-accent hover:underline"
-                >
-                  {entry.title}
-                </Link>
-                <span className="text-muted"> in {entry.project}</span>
-              </p>
-              <LogTagBadges tags={tags} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="min-w-0 break-words">
+                  <Link
+                    prefetch={false}
+                    href={viewHref(entry.path)}
+                    className="font-medium hover:underline"
+                  >
+                    {entry.title}
+                  </Link>
+                  <span className="text-muted"> in {entry.project}</span>
+                </p>
+                <LogTagBadges tags={tags} />
+              </div>
               <CollapsibleEntry>{renderMarkdown(body, context).content}</CollapsibleEntry>
             </div>
           </div>
