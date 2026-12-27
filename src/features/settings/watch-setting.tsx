@@ -25,7 +25,7 @@ import { WatchGuide } from "./watch-guide";
 export const WatchSetting = ({ mode, every }: { mode: WatchMode; every: number }): ReactElement => (
   <section aria-labelledby="watch" className={`${CARD} flex flex-col gap-3`}>
     <div>
-      <h3 id="watch" className="text-lg font-semibold">
+      <h3 id="watch" className="text-base font-semibold">
         When the repository changes
       </h3>
       <p className="text-sm text-muted">

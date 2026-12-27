@@ -65,7 +65,7 @@ export const AppFrame = ({
           ref={panel}
           tabIndex={-1}
           aria-label="Sidebar"
-          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-surface p-3 shadow-card transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:bg-surface/70 lg:shadow-none lg:backdrop-blur ${
+          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-surface p-3 shadow-float transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:bg-surface/70 lg:shadow-none lg:backdrop-blur ${
             open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full"
           }`}
         >

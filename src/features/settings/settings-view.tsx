@@ -62,7 +62,7 @@ export const SettingsView = ({
     <Group title="Appearance">
       <section aria-labelledby="scheme" className={`${CARD} flex flex-col gap-3`}>
         <div>
-          <h3 id="scheme" className="text-lg font-semibold">
+          <h3 id="scheme" className="text-base font-semibold">
             Colour scheme
           </h3>
           <p className="text-sm text-muted">
@@ -78,7 +78,7 @@ export const SettingsView = ({
     </Group>
     <Group title="About">
       <section aria-labelledby="about" className={`${CARD} flex flex-col gap-1`}>
-        <h3 id="about" className="text-lg font-semibold">
+        <h3 id="about" className="text-base font-semibold">
           {version ? `Planshelf ${version}` : "Planshelf"}
         </h3>
         <p className="text-sm text-muted">

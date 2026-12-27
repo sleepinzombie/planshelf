@@ -100,7 +100,7 @@ const CommitItem = ({
       <span
         aria-hidden="true"
         className={`relative mt-1.5 size-3 shrink-0 rounded-full border-2 ${
-          index === 0 ? "border-accent bg-accent" : "border-line bg-background"
+          index === 0 ? "border-accent bg-accent" : "border-line bg-surface"
         }`}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">

@@ -5,7 +5,7 @@
 
 import Link from "next/link";
 
-import { BUTTON } from "@/components/ui/styles";
+import { BUTTON, PAGE_TITLE } from "@/components/ui/styles";
 
 /**
  * Renders the not-found message.
@@ -13,7 +13,7 @@ import { BUTTON } from "@/components/ui/styles";
  */
 const NotFound = () => (
   <section>
-    <h1 className="text-3xl font-semibold tracking-tight">Not found</h1>
+    <h1 className={PAGE_TITLE}>Not found</h1>
     <p className="mt-2 text-muted">There is nothing at this address.</p>
     <Link prefetch={false} href="/entries" className={`${BUTTON} mt-4 inline-block`}>
       Go to the list

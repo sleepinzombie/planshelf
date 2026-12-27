@@ -92,7 +92,7 @@ export const AccountMenu = ({
         popover="auto"
         aria-label="Account"
         onToggle={onToggle}
-        className="inset-auto m-0 w-64 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-1.5 text-sm text-foreground shadow-card"
+        className="inset-auto m-0 w-64 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-1.5 text-sm text-foreground shadow-float"
       >
         <AccountItems
           login={login}

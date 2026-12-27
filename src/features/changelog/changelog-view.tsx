@@ -34,7 +34,7 @@ const ReleaseCard = ({
       className={`${CARD} flex scroll-mt-16 flex-col gap-4 ${current ? "border-accent/60" : ""}`}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={`${id}-title`} className="text-lg font-semibold">
+        <h2 id={`${id}-title`} className="text-base font-semibold">
           <a href={`#${id}`} className="hover:text-accent">
             {version === null ? "Unreleased" : id}
           </a>

@@ -5,6 +5,7 @@
 
 import { DocumentView } from "@/features/document/document-view";
 import { RepositoryError } from "@/components/ui/repository-error";
+import { PAGE_TITLE } from "@/components/ui/styles";
 import { getRepoConfig } from "@/lib/github/config";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { README_PATH } from "@/lib/catalog/entries";
@@ -22,7 +23,7 @@ const Conventions = async () => {
   if (result.status === "not-found") {
     return (
       <section>
-        <h1 className="text-3xl font-semibold tracking-tight">Conventions</h1>
+        <h1 className={PAGE_TITLE}>Conventions</h1>
         <p className="mt-2 text-muted">The repository has no README.md.</p>
       </section>
     );

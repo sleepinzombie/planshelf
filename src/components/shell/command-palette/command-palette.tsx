@@ -67,7 +67,7 @@ export const CommandPalette = (): ReactElement => {
           close();
         }
       }}
-      className="m-0 mx-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-line bg-surface p-0 text-foreground shadow-card backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="m-0 mx-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-line bg-surface p-0 text-foreground shadow-float backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
       <div onKeyDown={onKeyDown}>
         <input
