@@ -17,6 +17,8 @@ test("shows a change made elsewhere without reloading the page", async ({ page }
     .getByRole("navigation", { name: "Projects" })
     .getByRole("link", { name: /example-project/ });
   await expect(project).toContainText("3");
+  const drift = page.getByRole("link", { name: /^Drift/ });
+  await expect(drift).toHaveAccessibleName("Drift");
 
   const text = textAtHead(SHORT_PLAN) ?? "";
   pushFromOutside(SHORT_PLAN, `${text}\nPushed from elsewhere.\n`);
@@ -25,6 +27,8 @@ test("shows a change made elsewhere without reloading the page", async ({ page }
 
   await expect(page.getByText("Pushed from elsewhere.")).toBeVisible();
   await expect(project).toContainText("4");
+  // The new file has no status and no row in the index.
+  await expect(drift).toHaveAccessibleName(/^Drift ?, needing attention: 2$/);
   await page.goBack();
   await expect(page.getByRole("link", { name: /one-more/ })).toBeVisible();
   expect(await page.evaluate(() => "notReloaded" in window)).toBe(true);
