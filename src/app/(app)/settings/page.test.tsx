@@ -45,7 +45,12 @@ describe("the Settings page", () => {
 
     const page = await Settings();
 
-    expect(page.props).toEqual({ theme: "dark", lookupOn: false });
+    expect(page.props).toEqual({
+      theme: "dark",
+      lookupOn: false,
+      watchMode: "off",
+      watchEvery: 30,
+    });
   });
 
   it("shows the lookup switch off until it is chosen, then on", async () => {

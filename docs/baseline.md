@@ -163,6 +163,14 @@ to begin their own plans repository. It is outside this repository's code and is
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most
   eight entries with a short snippet, `Cache-Control: private, no-store`. Without a script the sidebar's search is a
   form that goes to the search page.
+- The Settings choice of what happens on a new commit is a plain `planshelf-watch` cookie (`dot` or `auto`, one year,
+  no secret). No cookie means nothing is checked. Otherwise the header asks `GET /api/head` while the tab is visible,
+  and when it is returned to, never on the Edit and New pages. How often is a second cookie, `planshelf-watch-every`,
+  which holds 15, 60 or 300 seconds, with 30 when there is none. The route needs a session, asks GitHub
+  for the head commit with the user's token and a conditional request, and answers `Cache-Control: private, no-store`.
+  A commit other than the one the page was rendered at marks the refresh button or refreshes the page. The layout is
+  not rendered again on moving between pages, so the first check after a move can report a commit the page already
+  shows, because the sidebar does not.
 - Links and images in a document are pointed at the right place after sanitising, from the repository's own file
   list and never copied from the file. A relative link to a plan or doc becomes a page of the app, one to the
   README becomes the Conventions page, one to any other file of the repository goes to GitHub at the commit that

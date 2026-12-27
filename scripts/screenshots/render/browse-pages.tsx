@@ -10,6 +10,7 @@ import { EntryList } from "@/features/entries/entry-list";
 import { parseFilters } from "@/features/entries/filters";
 import { DiffView } from "@/features/history/diff-view/diff-view";
 import { HistoryList } from "@/features/history/history-list";
+import { RefreshControl } from "@/components/shell/refresh-control";
 import { SettingsView } from "@/features/settings/settings-view";
 
 import { activity } from "../fixtures/dashboard";
@@ -53,10 +54,28 @@ export const browsePages = (): Record<string, string> => ({
     }),
     { path: `/history/${DOCUMENT}` },
   ),
-  settings: framed(createElement(SettingsView, { theme: undefined, lookupOn: false }), {
-    path: "/settings",
-  }),
-  "settings-lookup-on": framed(createElement(SettingsView, { theme: undefined, lookupOn: true }), {
-    path: "/settings",
-  }),
+  settings: framed(
+    createElement(SettingsView, { theme: undefined, lookupOn: false, watchMode: "off" }),
+    { path: "/settings" },
+  ),
+  "settings-lookup-on": framed(
+    createElement(SettingsView, { theme: undefined, lookupOn: true, watchMode: "off" }),
+    { path: "/settings" },
+  ),
+  "new-changes": framed(
+    createElement(SettingsView, { theme: undefined, lookupOn: false, watchMode: "dot" }),
+    {
+      path: "/settings",
+      refresh: createElement(RefreshControl, {
+        pending: false,
+        marked: true,
+        /**
+         * Does nothing, because nothing is pressed in a picture.
+         * @returns Nothing.
+         */
+        onRefresh: () => undefined,
+      }),
+    },
+    // The guide to the intervals is folded away, so it is opened for its picture.
+  ).replace('<details class="text-sm">', '<details class="text-sm" open="">'),
 });

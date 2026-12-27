@@ -26,6 +26,7 @@ import { useSidebarCollapse } from "./use-sidebar-collapse";
  * @param props.collapsed - Whether the sidebar starts as a rail of icons, as the server read it from
  * the cookie, so the first response is already the right width.
  * @param props.sidebar - The sidebar, rendered on the server.
+ * @param props.refresh - The refresh button at the right of the header.
  * @param props.children - The page.
  * @returns The sidebar, the header and the page.
  * @example
@@ -34,10 +35,12 @@ import { useSidebarCollapse } from "./use-sidebar-collapse";
 export const AppFrame = ({
   collapsed: startsCollapsed = false,
   sidebar,
+  refresh = <RefreshButton />,
   children,
 }: {
   collapsed?: boolean;
   sidebar: ReactNode;
+  refresh?: ReactNode;
   children: ReactNode;
 }): ReactElement => {
   const { open, show, hide, button, panel } = useDrawer(usePathname());
@@ -83,7 +86,7 @@ export const AppFrame = ({
             </button>
             <HistoryButtons />
             <Breadcrumbs />
-            <RefreshButton />
+            {refresh}
           </header>
           <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</main>
         </div>
