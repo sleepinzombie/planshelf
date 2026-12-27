@@ -1,5 +1,5 @@
 /**
- * @file Tests for finding what needs attention on the dashboard. The entries are made up.
+ * @file Tests for finding what needs attention. The entries are made up.
  */
 
 import { describe, expect, it } from "vitest";

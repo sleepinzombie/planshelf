@@ -7,7 +7,7 @@
 import type { ReactElement } from "react";
 
 import { listHref } from "@/lib/navigation/hrefs";
-import { attentionItems } from "./attention";
+import { attentionItems } from "@/lib/catalog/attention";
 import { summarise } from "@/lib/catalog/summary";
 import type { Catalog } from "@/lib/catalog/catalog";
 
