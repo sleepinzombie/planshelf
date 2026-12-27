@@ -1,6 +1,6 @@
 /**
- * @file The card of one project on the dashboard: its name, how its entries are spread over the
- * statuses as a bar, and a pill for each status that links to those entries.
+ * @file The row of one project on the dashboard: its name, how its entries are spread over the
+ * statuses as a bar, and a link for each status that leads to those entries.
  */
 
 import Link from "next/link";
@@ -9,19 +9,21 @@ import type { ReactElement, ReactNode } from "react";
 import { listHref, ALL_STATUSES } from "@/lib/navigation/hrefs";
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/catalog/summary";
 
-import { Chip } from "@/components/ui/chip";
-import { CARD } from "@/components/ui/styles";
+import { projectColour } from "@/components/ui/project-colours";
 import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "@/components/ui/status-colours";
 
+/** The space between two parts of the bar, in hundredths of its width. */
+const GAP = 0.6;
+
 /**
- * A link shaped like a pill, which is how a status shows on a project's card.
+ * A link to a project's entries with one status.
  * @param props - The component's props.
  * @param props.href - Where the entries are.
  * @param props.dot - The class that colours the dot in front of the label.
  * @param props.children - The label and the count.
- * @returns The pill.
+ * @returns The link.
  */
-const Pill = ({
+const StatusLink = ({
   href,
   dot,
   children,
@@ -30,16 +32,20 @@ const Pill = ({
   dot: string;
   children: ReactNode;
 }): ReactElement => (
-  <Chip href={href}>
-    <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+  <Link
+    prefetch={false}
+    href={href}
+    className="inline-flex items-center gap-1.5 py-1.5 text-xs text-muted transition-colors hover:text-foreground sm:py-0.5"
+  >
+    <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
     {children}
-  </Chip>
+  </Link>
 );
 
 /**
  * The bar that shows how a project's entries are spread over the statuses. It is drawn as an SVG
  * with the widths as attributes, because the page's Content Security Policy does not allow the
- * inline styles a width would otherwise need. The pills below it say the same in words, so the
+ * inline styles a width would otherwise need. The links below it say the same in words, so the
  * bar is decoration.
  * @param props - The component's props.
  * @param props.project - The project's counts.
@@ -60,9 +66,9 @@ const Bar = ({ project }: { project: ProjectSummary }): ReactElement => {
       aria-hidden="true"
       viewBox="0 0 100 8"
       preserveAspectRatio="none"
-      className="h-2 w-full overflow-hidden rounded-full bg-raised"
+      className="h-1.5 w-full overflow-hidden rounded-full max-sm:col-span-2 sm:col-start-2 sm:row-start-1"
     >
-      {parts.map((part) => {
+      {parts.map((part, index) => {
         const width = (part.count / project.total) * 100;
         const x = start;
         start += width;
@@ -70,7 +76,7 @@ const Bar = ({ project }: { project: ProjectSummary }): ReactElement => {
           <rect
             key={part.key}
             x={x}
-            width={Math.max(width - 0.6, 0)}
+            width={Math.max(index === parts.length - 1 ? width : width - GAP, 0)}
             height="8"
             className={part.fill}
           />
@@ -81,50 +87,58 @@ const Bar = ({ project }: { project: ProjectSummary }): ReactElement => {
 };
 
 /**
- * The card of one project.
+ * The row of one project.
  * @param props - The component's props.
  * @param props.project - The project's counts.
- * @returns The card.
+ * @param props.index - The project's place among all projects, which decides its colour.
+ * @returns The row.
  * @example
- * <ProjectCard project={summarise(entries)[0]} />
+ * <ProjectRow project={summarise(entries)[0]} index={0} />
  */
-export const ProjectCard = ({ project }: { project: ProjectSummary }): ReactElement => (
-  <li className={`${CARD} flex flex-col gap-4`}>
-    <div className="flex items-baseline justify-between gap-3">
+export const ProjectRow = ({
+  project,
+  index,
+}: {
+  project: ProjectSummary;
+  index: number;
+}): ReactElement => (
+  <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 border-b border-line py-3.5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]">
+    <div className="flex min-w-0 items-center gap-2.5 text-sm font-medium">
+      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${projectColour(index)}`} />
       <Link
         prefetch={false}
         href={listHref({ project: project.project })}
-        className="py-1 font-semibold break-all hover:text-accent"
+        className="py-1 break-all hover:underline"
       >
         {project.project}
       </Link>
-      <Link
-        prefetch={false}
-        href={listHref({ project: project.project, status: ALL_STATUSES })}
-        className="py-1 text-sm whitespace-nowrap text-muted hover:text-foreground hover:underline"
-      >
-        {project.total} {project.total === 1 ? "entry" : "entries"}
-      </Link>
     </div>
+    <Link
+      prefetch={false}
+      href={listHref({ project: project.project, status: ALL_STATUSES })}
+      className="py-1 text-sm whitespace-nowrap text-muted tabular-nums hover:text-foreground hover:underline sm:col-start-3"
+    >
+      {project.total} {project.total === 1 ? "entry" : "entries"}
+    </Link>
     <Bar project={project} />
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-x-4 max-sm:col-span-2 sm:col-span-2 sm:col-start-2">
       {STATUS_COLUMNS.filter((status) => (project.counts[status] ?? 0) > 0).map((status) => (
-        <Pill
+        <StatusLink
           key={status}
           href={listHref({ project: project.project, status })}
           dot={(STATUS_COLOURS[status] ?? UNKNOWN_STATUS_COLOUR).dot}
         >
           {status}{" "}
-          <b className="font-semibold text-foreground tabular-nums">{project.counts[status]}</b>
-        </Pill>
+          <b className="font-medium text-foreground tabular-nums">{project.counts[status]}</b>
+        </StatusLink>
       ))}
       {project.other > 0 && (
-        <Pill
+        <StatusLink
           href={listHref({ project: project.project, status: ALL_STATUSES })}
           dot={UNKNOWN_STATUS_COLOUR.dot}
         >
-          other <b className="font-semibold text-foreground tabular-nums">{project.other}</b>
-        </Pill>
+          other <b className="font-medium text-foreground tabular-nums">{project.other}</b>
+        </StatusLink>
       )}
     </div>
   </li>

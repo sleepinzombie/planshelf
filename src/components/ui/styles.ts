@@ -12,10 +12,6 @@ export const SECTION_TITLE = "text-sm font-semibold";
 /** The classes every card has. A card is a thin outline with no shadow, which is kept for what floats. */
 export const CARD = "rounded-xl border border-line bg-surface p-4";
 
-/** The extra classes a card that is a link has. */
-export const CARD_LINK =
-  "transition-colors hover:border-accent/50 focus-visible:border-accent/50 block";
-
 /** A text field or a drop-down. */
 export const FIELD =
   "rounded-lg border border-line bg-surface px-3 py-2 text-base text-foreground sm:py-1.5 sm:text-sm";
