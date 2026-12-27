@@ -103,16 +103,19 @@ const PAGES = [
  * @param props.avatarUrl - The address of the user's profile picture, when there is one.
  * @param props.theme - The colour scheme in force, or undefined when following the system.
  * @param props.toggle - The button that collapses the sidebar, which sits beside the name.
+ * @param props.version - The app's version, shown in the account menu.
  * @returns The content.
  * @example
- * <Sidebar login="example-user" theme="dark" />
+ * <Sidebar login="example-user" theme="dark" version="1.2.3" />
  */
 export const Sidebar = ({
   login,
   avatarUrl,
   theme,
   toggle,
+  version,
 }: {
+  version?: string;
   login: string;
   avatarUrl?: string;
   theme?: ForcedTheme;
@@ -155,7 +158,7 @@ export const Sidebar = ({
       </Suspense>
     </nav>
     <div className="mt-auto">
-      <AccountMenu login={login} avatarUrl={avatarUrl} theme={theme} />
+      <AccountMenu login={login} avatarUrl={avatarUrl} theme={theme} version={version} />
     </div>
   </div>
 );

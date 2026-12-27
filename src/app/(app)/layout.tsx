@@ -16,6 +16,7 @@ import { Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { ThemeProvider } from "@/components/shell/theme-provider";
 import { requireUser } from "@/lib/auth/viewer";
+import { appVersion } from "@/lib/changelog/load";
 import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/preferences/sidebar";
 import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 import {
@@ -58,6 +59,7 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
             avatarUrl={user.avatarUrl}
             theme={theme}
             toggle={<SidebarToggle />}
+            version={appVersion()}
           />
         }
       >

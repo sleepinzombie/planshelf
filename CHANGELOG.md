@@ -12,6 +12,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 - A button in the header that refreshes the content, so a change made elsewhere shows without reloading the page. [#240](https://github.com/sleepinzombie/planshelf/pull/240)
 - A setting that watches for new commits, and either marks the refresh button or updates the page by itself. [#242](https://github.com/sleepinzombie/planshelf/pull/242)
+- A Changelog page, and the app's version in the account menu and in Settings. [#243](https://github.com/sleepinzombie/planshelf/issues/243)
 
 ## 1.8.0 - 2026-12-26
 

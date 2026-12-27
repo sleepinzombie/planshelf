@@ -74,6 +74,8 @@ const SHOTS = [
   { name: "settings", width: 1440, height: 960 },
   { name: "settings-lookup-on", width: 1440, height: 960 },
   { name: "new-changes", width: 1440, height: 1440 },
+  { name: "changelog", width: 1440, height: 1200 },
+  { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
 

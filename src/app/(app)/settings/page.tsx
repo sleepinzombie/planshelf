@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 
 import { SettingsView } from "@/features/settings/settings-view";
 import { requireUser } from "@/lib/auth/viewer";
+import { appVersion } from "@/lib/changelog/load";
 import { LOOKUP_COOKIE, isLookupOn } from "@/lib/preferences/lookup";
 import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 import {
@@ -27,6 +28,7 @@ const Settings = async () => {
   const jar = await cookies();
   return (
     <SettingsView
+      version={appVersion()}
       theme={forcedTheme(jar.get(THEME_COOKIE)?.value)}
       lookupOn={isLookupOn(jar.get(LOOKUP_COOKIE)?.value)}
       watchMode={parseWatchMode(jar.get(WATCH_COOKIE)?.value) ?? "off"}

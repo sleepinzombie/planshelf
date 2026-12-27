@@ -1,10 +1,13 @@
 /**
  * @file The pages that are about the whole repository for the README's screenshots: the dashboard, the
- * list, the history of a file and the comparison of two of its versions, and the settings.
+ * list, the history of a file and the comparison of two of its versions, the settings, the changelog
+ * and the open account menu.
  */
 
 import { createElement } from "react";
 
+import { ChangelogView } from "@/features/changelog/changelog-view";
+import { appVersion, loadChangelog } from "@/lib/changelog/load";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { EntryList } from "@/features/entries/entry-list";
 import { parseFilters } from "@/features/entries/filters";
@@ -55,8 +58,22 @@ export const browsePages = (): Record<string, string> => ({
     { path: `/history/${DOCUMENT}` },
   ),
   settings: framed(
-    createElement(SettingsView, { theme: undefined, lookupOn: false, watchMode: "off" }),
+    createElement(SettingsView, {
+      theme: undefined,
+      lookupOn: false,
+      watchMode: "off",
+      version: appVersion(),
+    }),
     { path: "/settings" },
+  ),
+  changelog: framed(
+    createElement(ChangelogView, { releases: loadChangelog(), version: appVersion() }),
+    { path: "/changelog" },
+  ),
+  // The menu is a popover that a script places, so for its picture it is shown where it would be.
+  "account-menu": framed(createElement(Dashboard, { catalog, activity }), { path: "/" }).replace(
+    'popover="auto"',
+    'style="position:fixed;left:0.75rem;bottom:4rem;z-index:60"',
   ),
   "settings-lookup-on": framed(
     createElement(SettingsView, { theme: undefined, lookupOn: true, watchMode: "off" }),
