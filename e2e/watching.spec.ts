@@ -46,6 +46,11 @@ test("marks the refresh button, and leaves the page until it is pressed", async 
   const button = page.getByRole("button", { name: "Refresh, there are new changes" });
   await expect(button).toBeVisible();
   await expect(page.getByText("Pushed from elsewhere.")).toBeHidden();
+
+  // The button is near the right edge of the window, where its longest label has to move along.
+  await button.hover();
+  const tooltip = page.getByText("Refresh, there are new changes", { exact: true });
+  await expect(tooltip).toBeInViewport({ ratio: 1 });
   await button.click();
   await expect(page.getByText("Pushed from elsewhere.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();

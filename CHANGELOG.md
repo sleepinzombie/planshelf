@@ -14,6 +14,10 @@ A pull request that changes something a person can notice adds a line under "Unr
 - A setting that watches for new commits, and either marks the refresh button or updates the page by itself. [#242](https://github.com/sleepinzombie/planshelf/pull/242)
 - A Changelog page, and the app's version in the account menu and in Settings. [#243](https://github.com/sleepinzombie/planshelf/issues/243)
 
+### Fixed
+
+- A tooltip near the edge of the window, such as the refresh button's, is no longer cut off. [#249](https://github.com/sleepinzombie/planshelf/issues/249)
+
 ## 1.8.0 - 2026-12-26
 
 ### Improved
