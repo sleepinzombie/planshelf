@@ -30,7 +30,7 @@ It reads the repository through the GitHub API with **your own token** and rende
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/dashboard-dark.webp">
-  <img alt="The Planshelf dashboard: a card for each project with its entries spread over their statuses, and a panel of what needs attention." src="docs/images/screenshots/dashboard-light.webp" width="900">
+  <img alt="The Planshelf dashboard: a row for each project with its entries spread over their statuses, the recent activity, and a panel of what needs attention." src="docs/images/screenshots/dashboard-light.webp" width="900">
 </picture>
 
 <sub>Every screenshot here shows made-up sample content, never a real repository.</sub>
@@ -49,7 +49,7 @@ The repository it reads is configured through environment variables, never in th
 
 | | |
 | --- | --- |
-| **Overview** | A dashboard with a card per project, a bar of how its entries are spread over their statuses, and a panel of what needs attention. Every number is a link to exactly those entries. |
+| **Overview** | A dashboard with a row per project, a bar of how its entries are spread over their statuses, the recent activity, and a panel of what needs attention. Every number is a link to exactly those entries. |
 | **Reading** | A document reader with a header, a details card, a contents list that follows you down the page, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
 | **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
