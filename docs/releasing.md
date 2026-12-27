@@ -38,7 +38,8 @@ make each pull request one commit on `main`, with the pull request title as its 
 | At least one `feat` | minor | `1.4.2` to `1.5.0` |
 | Anything else (`fix`, `docs`, `chore`, `ci`, `refactor`, `test`, `style`) | patch | `1.4.2` to `1.4.3` |
 
-`bun run bump` suggests the level from the commits and writes it into `package.json`. You can override it:
+`bun run bump` suggests the level from the commits and writes it into `package.json`. It also gives the lines under
+"Unreleased" in [CHANGELOG.md](../CHANGELOG.md) that version and today's date. You can override the level:
 
 ```sh
 bun run bump           # the level the commits suggest
@@ -66,7 +67,9 @@ look at what it suggests and override it when it is wrong.
    ```
 
    The branch name has to start with `chore/release-v`. That is how CI knows this pull request finishes no issue.
-3. **Open the bump pull request into `main`.** One commit, one changed line.
+3. **Open the bump pull request into `main`.** One commit, changing the version and the changelog's heading. Read
+   the new section first: it is what people using the app will see. If nothing they can notice changed, say so in a
+   line such as "Behind-the-scenes updates." under "Unreleased" before running the bump, which refuses an empty one.
 
    ```
    Title: chore: release v1.1.0
@@ -121,7 +124,7 @@ Because no earlier release exists, its generated notes list every pull request s
 | --- | --- | --- |
 | Bump pull request into `main` | `checks`, `leak-check` | The usual checks. `linked-issue` is skipped for `chore/release-v*` branches |
 | Release pull request into `release` | `checks`, `leak-check` | The usual checks |
-| Release pull request into `release` | `release-version` | `scripts/release/check-version.mjs`: fails unless `package.json` holds a plain `major.minor.patch` version, `v<version>` is not already a tag, and the version is not lower than the latest release |
+| Release pull request into `release` | `release-version` | `scripts/release/check-version.mjs`: fails unless `package.json` holds a plain `major.minor.patch` version, `v<version>` is not already a tag, the version is not lower than the latest release, and `CHANGELOG.md` has a section for it with nothing left under "Unreleased" |
 | Push to `release` | `publish` (release workflow) | Tags and publishes. Fails with a clear message when the version is invalid or its tag exists |
 
 `release-version` is what stops a release that forgot its bump before production moves, not after.
@@ -146,6 +149,7 @@ own context and `package.json`, so nothing a contributor writes in a pull reques
 | Problem | Cause and fix |
 | --- | --- |
 | `release-version` fails with "already released" | The version was not raised. Do steps 2 and 3, merge the bump into `main`, and the release pull request picks it up |
+| `release-version` fails with "no entries for" or "still has entries under Unreleased" | The version was changed without the bump, or a change merged after it. Fix `CHANGELOG.md` on `main`, and the release pull request picks it up |
 | `release-version` fails with "lower than the latest release" | The version was set by hand to something older. Run `bun run bump` again on a fresh branch |
 | `bun run bump` says the version is not higher than the latest release | An explicit version was given that already exists or is older. Give a higher one, or a level |
 | The suggestion is wrong, for example a breaking change in a `fix` commit | The suggestion only reads commit messages. Override it: `bun run bump major` |
@@ -168,8 +172,9 @@ own context and `package.json`, so nothing a contributor writes in a pull reques
   ships. So the version is raised on `main` first, and the release pull request carries it over.
 - **The tag is created after the merge.** A tag made when the bump was merged would sit on `main` before production
   had moved. Creating it when `release` moves keeps a tag meaning "this is what was deployed".
-- **No changelog file.** The release notes on GitHub list the pull requests, whose titles are already Conventional
-  Commits, so a second record in the repository would only repeat them.
+- **A changelog written by hand.** The release notes on GitHub list the pull requests, whose titles are written for
+  contributors. [CHANGELOG.md](../CHANGELOG.md) says the same releases in the words of someone using the app, leaves
+  out what they cannot notice, and is built into the app, so its Changelog page always matches the running version.
 - **No release tooling.** Tools such as release-please, Changesets and semantic-release open their own pull requests
   or push on their own. Here that needs a token that can trigger the required checks, and a third-party action with
   write access. The small scripts in `scripts/release/` do the only parts that need code: suggesting the bump and

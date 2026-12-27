@@ -1,7 +1,8 @@
 /**
- * @file Sets the version in `package.json` for the next release. It is run on a branch of its
- * own, `chore/release-v<version>`, and the change goes to `main` before the release pull request
- * is opened, because nothing is pushed to `release` directly.
+ * @file Sets the version in `package.json` for the next release, and gives the unreleased entries
+ * of `CHANGELOG.md` that version and today's date. It is run on a branch of its own,
+ * `chore/release-v<version>`, and the change goes to `main` before the release pull request is
+ * opened, because nothing is pushed to `release` directly.
  *
  * With no argument it suggests the bump from the Conventional Commits since the last release tag:
  * a breaking change is a major bump, a `feat` a minor one and anything else a patch. An argument
@@ -17,8 +18,10 @@
  * ```
  */
 
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { releaseChangelog } from "./changelog.mjs";
 import {
   LEVELS,
   compareVersions,
@@ -87,7 +90,14 @@ export const run = (args = process.argv.slice(2)) => {
       latest,
       messages,
     });
+    // Worked out before anything is written, so a changelog that is not ready changes nothing.
+    const changelog = releaseChangelog(
+      readFileSync("CHANGELOG.md", "utf8"),
+      version,
+      new Date().toISOString().slice(0, 10),
+    );
     writePackageVersion(version);
+    writeFileSync("CHANGELOG.md", changelog);
     console.log(`package.json is now ${version} (${reason}).`);
     console.log(
       `Branch: chore/release-v${version}. Pull request title: chore: release v${version}`,

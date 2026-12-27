@@ -184,6 +184,9 @@ project owner's account.
   each step that can stand on its own. Each commit passes the five checks by itself. The squash merge into `main`
   lists the branch's commits in its body, so the split stays visible there.
 - Tick each task in the issue's checklist as soon as it is finished, not when the pull request opens.
+- A pull request that changes something a person using the app can notice adds a line under "Unreleased" in
+  [CHANGELOG.md](CHANGELOG.md), in the group "Added", "Improved" or "Fixed", written for that person and ending with
+  a link to the pull request or its issue.
 - A pull request that changes anything a person can see shows it. Build, then run
   `bun run screenshots <view...> --out <folder outside the repository>` for each changed view, which saves light and
   dark PNGs. Add a view, or made-up fixtures for a new state, to `scripts/screenshots/` when none fits. Attach the
@@ -212,7 +215,8 @@ Production changes only when `release` moves, and `release` moves only through a
   `release` moves. Never create tags or releases by hand.
 - Nothing is pushed to `release`, so the version is raised on `main` first. On a branch named
   `chore/release-v<version>`, run `bun run bump` (it suggests the level from the Conventional Commits since the last
-  release; `bun run bump minor` or `bun run bump 1.0.0` override it) and open a pull request into `main` titled
+  release; `bun run bump minor` or `bun run bump 1.0.0` override it). It also gives the changelog's unreleased
+  lines that version and today's date. Open a pull request into `main` titled
   `chore: release v<version>`. It finishes no issue, so it has no `Closes` line, and `linked-issue` is skipped for
   branches that start with `chore/release-v`.
 - Then open the release pull request. Its title is `chore: release v<version>` and its description lists the pull
@@ -227,7 +231,8 @@ gh pr create --base release --head main --title "chore: release v<version>" --bo
   merges into `main`.
 - They finish no issue, so `linked-issue` skips them and the board does not change. `checks`, `leak-check` and
   `release-version` must pass. `release-version` fails when the version is not a new, higher one, so a release that
-  forgot its bump is stopped before production moves.
+  forgot its bump is stopped before production moves, and when the changelog has no section for it or still has
+  unreleased lines.
 - Never push to `release` or merge any other branch into it. A fix for production lands on `main` first and goes
   out in the next release.
 - Opening and merging a bump or release pull request needs the owner's go-ahead, like any other. After a release,

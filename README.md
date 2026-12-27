@@ -287,7 +287,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
 | `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (the README's are `dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `editing`, `creating` and `phone`; `scripts/screenshots/run.mjs` lists them all) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
-| `bun run bump` | Sets the version for the next release |
+| `bun run bump` | Sets the version for the next release and dates the changelog's unreleased lines |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before a change is done.
@@ -338,7 +338,7 @@ Every pull request runs these jobs, and `main` only accepts a pull request when 
 | `e2e` | That the built app, driven in a browser against a fake GitHub, still signs in, reads, edits, creates and scrolls its panes together. Not required to merge |
 | `leak-check` | That no file, commit message or pull request text mentions the repository Planshelf reads |
 | `linked-issue` | That the pull request closes an issue, such as `Closes #12` |
-| `release-version` | On a release, that the version is new and higher than the last |
+| `release-version` | On a release, that the version is new and higher than the last, and that the changelog says what is in it |
 
 CodeQL, secret scanning with push protection and Dependabot are on as well. [docs/baseline.md](docs/baseline.md#ci) describes them.
 

@@ -35,3 +35,4 @@ Closes #
 - [ ] Any screenshots show made-up fixture content only, not a signed-in session, and are attached, not committed.
 - [ ] New routes render on request and are not cached publicly.
 - [ ] Documentation is updated where behaviour changed.
+- [ ] A change people using the app can notice has a line under "Unreleased" in `CHANGELOG.md`.
