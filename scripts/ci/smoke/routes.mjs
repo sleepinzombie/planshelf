@@ -178,6 +178,7 @@ export const ROUTES = [
     csp: true,
   },
   { name: "API", path: "/api/anything", status: 401, body: "text", csp: true },
+  { name: "head commit", path: "/api/head", status: 401, body: "text", csp: true },
   { name: "palette search", path: "/api/search?q=example", status: 401, body: "text", csp: true },
   {
     name: "image of the repository",

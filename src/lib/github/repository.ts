@@ -38,6 +38,16 @@ const getReader = (): Reader => {
 };
 
 /**
+ * Finds the head commit of the repository as the signed-in user, without reading any of it.
+ * @returns The head commit's SHA.
+ * @throws {GitHubError} When GitHub refuses, cannot be reached, or answers something unusable.
+ * @example
+ * const sha = await readHeadSha();
+ */
+export const readHeadSha = async (): Promise<string> =>
+  getReader().headSha(await requireAccessToken());
+
+/**
  * Opens a snapshot of the repository as the signed-in user. Without a usable session it
  * redirects to sign-in, like {@link requireAccessToken}.
  * @returns The snapshot.
