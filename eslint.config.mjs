@@ -56,6 +56,7 @@ const functionStyle = {
 // feature, `components` import `hooks` and `lib`, and `lib` imports only `lib`. Imports across
 // folders use the `@/` alias, so these patterns can see where one leads.
 const FEATURES = [
+  "changelog",
   "dashboard",
   "document",
   "drift",

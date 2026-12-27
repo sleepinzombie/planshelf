@@ -158,6 +158,9 @@ to begin their own plans repository. It is outside this repository's code and is
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
   suite (`src/components/markdown/xss.test.ts`) attacks the pipeline on every change.
+- The app's version and its Changelog page come from `package.json` and `CHANGELOG.md`, read from disk as the page
+  renders, so they describe the running build and ask GitHub for nothing. `outputFileTracingIncludes` in
+  `next.config.ts` ships both files with every route.
 - The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
   `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most

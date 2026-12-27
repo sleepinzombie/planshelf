@@ -28,6 +28,7 @@ describe("CommandPalette", () => {
       ["Conventions", "/conventions"],
       ["Drift", "/drift"],
       ["Settings", "/settings"],
+      ["Changelog", "/changelog"],
     ]) {
       expect(out).toContain(`>${label}</span>`);
       expect(href).toBeTruthy();
