@@ -15,6 +15,7 @@ import { CommandPalette } from "@/components/shell/command-palette/command-palet
 import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { summarise } from "@/lib/catalog/summary";
+import { appVersion } from "@/lib/changelog/load";
 
 import { entries } from "../fixtures/repository";
 import { where } from "./location";
@@ -61,6 +62,7 @@ export const framed = (
   const sidebar = createElement(Sidebar, {
     login: "example-user",
     toggle: createElement(SidebarToggle),
+    version: appVersion(),
   });
   const { collapsed, refresh } = options;
   const frameProps = { collapsed, refresh, sidebar, children: page };

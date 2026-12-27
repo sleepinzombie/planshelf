@@ -56,7 +56,7 @@ The repository it reads is configured through environment variables, never in th
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
 | **Editing** | Edit a plan or doc, or make a new one, with a live preview, a review of exactly what will change, and a field guide. Each save is one commit that holds the file and its row in the index, with front matter, dates and a commit subject in one consistent form. A save is refused when the branch moved, or when the text holds something that looks like a secret. |
 | **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
-| **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, a button that shows the newest content without a reload (with an optional dot or automatic update when a new commit arrives), tooltips, readable dates (`10 December 2026`) and a layout that works on a phone. |
+| **Comfortable** | Light, dark or the system's scheme, switched with no reload. A sidebar that collapses to a rail of icons, back and forward buttons, a button that shows the newest content without a reload (with an optional dot or automatic update when a new commit arrives), tooltips, readable dates (`10 December 2026`), a layout that works on a phone, and the version and a Changelog page that say what is new. |
 | **Safe by default** | Sign-in with a GitHub App, an allowlist of numeric user IDs, an encrypted session cookie, sanitised Markdown, a nonce based Content Security Policy and nothing cached publicly. See [the security model](#security-model). |
 
 ### Screenshots
@@ -287,7 +287,7 @@ A fork is a normal repository with the project's CI and scripts in it. What to k
 | `bun run check:leaks` | Fails if a tracked file mentions the repository Planshelf reads. Needs `PLANS_REPO_OWNER` and `PLANS_REPO_NAME` in the environment |
 | `bun run highlight:css` | Regenerates the code colour classes from the two Shiki themes |
 | `bun run screenshots [view...] [--out <folder>]` | Renders made-up content in headless Chrome and saves screenshots in light and dark. With no arguments it remakes the README's images in `docs/images/screenshots/`. Naming views (the README's are `dashboard`, `reader`, `palette`, `compare`, `list`, `history`, `editing`, `creating` and `phone`; `scripts/screenshots/run.mjs` lists them all) with `--out` saves just those as PNG in that folder, for a pull request. Needs a build first, Chrome and, for the README's WebP, `cwebp`; the phone crop uses macOS's `sips` |
-| `bun run bump` | Sets the version for the next release |
+| `bun run bump` | Sets the version for the next release and dates the changelog's unreleased lines |
 | `bun run status <issue> <status>` | Moves an issue on the maintainer's project board |
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before a change is done.
@@ -297,7 +297,7 @@ Run `bun run format` and then all five checks (`format:check`, `lint`, `typechec
 ```text
 src/
   app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
-  features/       One folder per area: dashboard, entries, document, history, search, drift, editor and settings
+  features/       One folder per area: changelog, dashboard, entries, document, history, search, drift, editor and settings
   components/
     shell/        The frame around every page: sidebar, header, command palette, account menu
     markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles
@@ -308,6 +308,7 @@ src/
     github/       The GitHub client: snapshots, history and failures, and the write layer that makes a commit
     authoring/    What a save writes: front matter, index rows, the secret scan, the files for one commit
     diff/         Comparing two texts line by line
+    changelog/    The app's own version and CHANGELOG.md
     markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
     catalog/      Reading the repository into entries, statuses, summaries and search
     navigation/   Addresses, reading paths from requests, breadcrumbs
@@ -338,7 +339,7 @@ Every pull request runs these jobs, and `main` only accepts a pull request when 
 | `e2e` | That the built app, driven in a browser against a fake GitHub, still signs in, reads, edits, creates and scrolls its panes together. Not required to merge |
 | `leak-check` | That no file, commit message or pull request text mentions the repository Planshelf reads |
 | `linked-issue` | That the pull request closes an issue, such as `Closes #12` |
-| `release-version` | On a release, that the version is new and higher than the last |
+| `release-version` | On a release, that the version is new and higher than the last, and that the changelog says what is in it |
 
 CodeQL, secret scanning with push protection and Dependabot are on as well. [docs/baseline.md](docs/baseline.md#ci) describes them.
 

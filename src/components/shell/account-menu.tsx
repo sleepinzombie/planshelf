@@ -1,6 +1,6 @@
 /**
  * @file The account at the bottom of the sidebar: a button that shows who is signed in and opens a
- * menu with the colour scheme choice, a link to Settings and Sign out. The menu is a native popover, so it is drawn in the
+ * menu with the colour scheme choice, links to Settings and the changelog, and Sign out. The menu is a native popover, so it is drawn in the
  * top layer where no box around the sidebar can clip it, and the browser closes it on Escape or a
  * click outside and gives focus back to the button. The scheme choices and Sign out are plain form
  * posts, so they work without a script.
@@ -28,18 +28,21 @@ import { useTheme } from "./theme-provider";
  * @param props.login - The signed-in user's GitHub login.
  * @param props.avatarUrl - The address of the user's profile picture, when there is one.
  * @param props.theme - The colour scheme the server read, used when no provider is above.
+ * @param props.version - The app's version.
  * @returns The button and the menu.
  * @example
- * <AccountMenu login="example-user" avatarUrl="https://avatars.githubusercontent.com/u/1" theme="dark" />
+ * <AccountMenu login="example-user" theme="dark" version="1.2.3" />
  */
 export const AccountMenu = ({
   login,
   avatarUrl,
   theme,
+  version,
 }: {
   login: string;
   avatarUrl?: string;
   theme: ForcedTheme | undefined;
+  version?: string;
 }): ReactElement => {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
@@ -91,7 +94,12 @@ export const AccountMenu = ({
         onToggle={onToggle}
         className="inset-auto m-0 w-64 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-surface p-1.5 text-sm text-foreground shadow-card"
       >
-        <AccountItems login={login} current={current} onLeave={() => menu.current?.hidePopover()} />
+        <AccountItems
+          login={login}
+          current={current}
+          version={version}
+          onLeave={() => menu.current?.hidePopover()}
+        />
       </div>
     </>
   );

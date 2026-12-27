@@ -18,6 +18,9 @@ import { SECURITY_HEADERS } from "./src/lib/security/headers";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   logging: { serverFunctions: false },
+  // The version and the changelog are read from disk when a page is rendered, so they have to be
+  // shipped with every route that shows them.
+  outputFileTracingIncludes: { "/*": ["./package.json", "./CHANGELOG.md"] },
   turbopack: {
     rules: {
       "*.css": {

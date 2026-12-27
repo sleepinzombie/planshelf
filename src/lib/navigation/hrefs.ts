@@ -7,6 +7,19 @@
 /** Where the Conventions page is. */
 export const CONVENTIONS_HREF = "/conventions";
 
+/** Where the Changelog page is. */
+export const CHANGELOG_HREF = "/changelog";
+
+/**
+ * Builds the address of a release of the app itself on GitHub.
+ * @param version - The version, without the `v`.
+ * @returns The address of its release.
+ * @example
+ * releaseUrl("1.2.3"); // "https://github.com/sleepinzombie/planshelf/releases/tag/v1.2.3"
+ */
+export const releaseUrl = (version: string): string =>
+  `https://github.com/sleepinzombie/planshelf/releases/tag/v${version}`;
+
 /** The `status` value of the list that shows every entry, finished and retired ones included. */
 export const ALL_STATUSES = "all";
 

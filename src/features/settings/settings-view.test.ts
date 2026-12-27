@@ -69,6 +69,22 @@ describe("the watch setting", () => {
   });
 });
 
+describe("the About group", () => {
+  it("says the version and links to the changelog", () => {
+    const out = html(
+      createElement(SettingsView, {
+        theme: undefined,
+        lookupOn: false,
+        watchMode: "off",
+        version: "1.2.3",
+      }),
+    );
+
+    expect(out).toContain("Planshelf 1.2.3");
+    expect(out).toMatch(/<a [^>]*href="\/changelog"/);
+  });
+});
+
 describe("the lookup setting", () => {
   it("is always offered, whatever the deployment", () => {
     const out = html(

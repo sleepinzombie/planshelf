@@ -31,7 +31,7 @@ actions pinned to full commit SHAs.
 | `e2e` | `bun run build`, then Playwright (`bun run e2e`) drives the built app in Chromium against a fake GitHub loaded into the server: sign-in, reading, the command palette, editing, creating, the preview and the synced scrolling. It uses no secrets, uploads its report only when it fails, and is not required by any ruleset |
 | `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
-| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release, and `CHANGELOG.md` has a section for it with nothing left under "Unreleased" |
 
 `.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
 one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
@@ -158,6 +158,9 @@ to begin their own plans repository. It is outside this repository's code and is
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
   suite (`src/components/markdown/xss.test.ts`) attacks the pipeline on every change.
+- The app's version and its Changelog page come from `package.json` and `CHANGELOG.md`, read from disk as the page
+  renders, so they describe the running build and ask GitHub for nothing. `outputFileTracingIncludes` in
+  `next.config.ts` ships both files with every route.
 - The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
   `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most

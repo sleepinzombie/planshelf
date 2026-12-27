@@ -50,6 +50,7 @@ describe("the Settings page", () => {
       lookupOn: false,
       watchMode: "off",
       watchEvery: 30,
+      version: expect.stringMatching(/^\d+\.\d+\.\d+$/),
     });
   });
 

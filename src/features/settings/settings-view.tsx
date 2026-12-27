@@ -1,12 +1,14 @@
 /**
  * @file The Settings page's content: a header and a card for each preference, grouped under how the
- * app looks (Appearance) and what it asks GitHub for (Content).
+ * app looks (Appearance) and what it asks GitHub for (Content), then what app this is (About).
  */
 
 import type { ReactElement, ReactNode } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { CARD } from "@/components/ui/styles";
+import { TextLink } from "@/components/ui/text-link";
+import { CHANGELOG_HREF } from "@/lib/navigation/hrefs";
 import type { ForcedTheme } from "@/lib/preferences/theme";
 import { DEFAULT_WATCH_EVERY, type WatchMode } from "@/lib/preferences/watch";
 
@@ -35,16 +37,19 @@ const Group = ({ title, children }: { title: string; children: ReactNode }): Rea
  * @param props.lookupOn - Whether the viewer turned on the lookup of pull request and issue details.
  * @param props.watchMode - What happens when a new commit reaches the repository.
  * @param props.watchEvery - How often to check for one, in seconds.
+ * @param props.version - The app's version.
  * @returns The header and the settings.
  * @example
- * <SettingsView theme={undefined} lookupOn={false} watchMode="off" watchEvery={30} />
+ * <SettingsView theme={undefined} lookupOn={false} watchMode="off" version="1.2.3" />
  */
 export const SettingsView = ({
   theme,
   lookupOn,
   watchMode,
   watchEvery = DEFAULT_WATCH_EVERY,
+  version,
 }: {
+  version?: string;
   theme: ForcedTheme | undefined;
   lookupOn: boolean;
   watchMode: WatchMode;
@@ -70,6 +75,16 @@ export const SettingsView = ({
     <Group title="Content">
       <LookupSetting on={lookupOn} />
       <WatchSetting mode={watchMode} every={watchEvery} />
+    </Group>
+    <Group title="About">
+      <section aria-labelledby="about" className={`${CARD} flex flex-col gap-1`}>
+        <h3 id="about" className="text-lg font-semibold">
+          {version ? `Planshelf ${version}` : "Planshelf"}
+        </h3>
+        <p className="text-sm text-muted">
+          <TextLink href={CHANGELOG_HREF}>See what changed in each version</TextLink>
+        </p>
+      </section>
     </Group>
   </div>
 );
