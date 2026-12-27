@@ -74,6 +74,7 @@ const SHOTS = [
   { name: "settings", width: 1440, height: 960 },
   { name: "settings-lookup-on", width: 1440, height: 960 },
   { name: "new-changes", width: 1440, height: 1440 },
+  { name: "refresh-tooltip", width: 1440, height: 400, wait: 4000 },
   { name: "changelog", width: 1440, height: 1200 },
   { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
@@ -164,35 +165,47 @@ mkdirSync(OUT, { recursive: true });
 
 run("bunx", ["vitest", "run", "-c", "vitest.screenshots.config.mts"]);
 
-// The palette is a script on the page, so bundle the real component for the browser.
-run("bun", [
-  "build",
-  "scripts/screenshots/palette-entry.tsx",
-  "--target",
-  "browser",
-  // A classic script's top-level functions become properties of `window`, and React's own
-  // `dispatchEvent` would replace the browser's. An IIFE keeps them out of the global scope.
-  "--format",
-  "iife",
-  "--tsconfig-override",
-  "scripts/screenshots/tsconfig.bundle.json",
-  "--define",
-  'process.env.NODE_ENV="production"',
-  "--define",
-  "process.env={}",
-  "--outfile",
-  path.join(CHUNKS, "shot-palette.js"),
-]);
-for (const theme of THEMES) {
-  const page = readFileSync(path.join(CHUNKS, `shot-dashboard-${theme}.html`), "utf8");
-  const withoutClosedPalette = page.replace(/<dialog[\s\S]*?<\/dialog>/, "");
-  writeFileSync(
-    path.join(CHUNKS, `shot-palette-${theme}.html`),
-    withoutClosedPalette.replace(
-      "</body>",
-      '<div id="palette-root"></div><script>window.process={env:{}}</script><script src="shot-palette.js"></script></body>',
-    ),
-  );
+// The palette and a tooltip are drawn by scripts on the page, so bundle the real components for the
+// browser and add each to a copy of a rendered page.
+for (const live of [
+  {
+    name: "palette",
+    entry: "palette-entry.tsx",
+    from: "dashboard",
+    // The rendered page has the palette closed, and the script opens its own.
+    remove: /<dialog[\s\S]*?<\/dialog>/,
+    root: '<div id="palette-root"></div>',
+  },
+  { name: "refresh-tooltip", entry: "tooltip-entry.tsx", from: "new-changes" },
+]) {
+  run("bun", [
+    "build",
+    `scripts/screenshots/${live.entry}`,
+    "--target",
+    "browser",
+    // A classic script's top-level functions become properties of `window`, and React's own
+    // `dispatchEvent` would replace the browser's. An IIFE keeps them out of the global scope.
+    "--format",
+    "iife",
+    "--tsconfig-override",
+    "scripts/screenshots/tsconfig.bundle.json",
+    "--define",
+    'process.env.NODE_ENV="production"',
+    "--define",
+    "process.env={}",
+    "--outfile",
+    path.join(CHUNKS, `shot-${live.name}.js`),
+  ]);
+  for (const theme of THEMES) {
+    const page = readFileSync(path.join(CHUNKS, `shot-${live.from}-${theme}.html`), "utf8");
+    writeFileSync(
+      path.join(CHUNKS, `shot-${live.name}-${theme}.html`),
+      (live.remove ? page.replace(live.remove, "") : page).replace(
+        "</body>",
+        `${live.root ?? ""}<script>window.process={env:{}}</script><script src="shot-${live.name}.js"></script></body>`,
+      ),
+    );
+  }
 }
 
 const browser = chrome();
