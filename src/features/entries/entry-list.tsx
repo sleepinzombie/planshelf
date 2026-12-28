@@ -6,6 +6,7 @@
 import type { ReactElement } from "react";
 
 import type { Entry } from "@/lib/catalog/entries";
+import { projectColour } from "@/components/ui/project-colours";
 import { CARD } from "@/components/ui/styles";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -53,7 +54,11 @@ export const EntryList = ({
       ) : (
         <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
           {shown.map((entry) => (
-            <EntryRow key={entry.path} entry={entry} />
+            <EntryRow
+              key={entry.path}
+              entry={entry}
+              colour={projectColour(projects.indexOf(entry.project))}
+            />
           ))}
         </ul>
       )}

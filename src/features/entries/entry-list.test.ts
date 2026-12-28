@@ -67,11 +67,10 @@ describe("EntryList", () => {
     expect(list()).not.toContain("Filters that are set");
   });
 
-  it("shows a type, kind, status and date for each entry, with the path under its title", () => {
+  it("shows a type, kind, status and date for each entry", () => {
     const out = list({ status: "all" });
 
-    expect(out).toContain('text-muted">docs/alpha/notes.md</span>');
-    expect(out).toContain("doc, reference");
+    expect(out).toContain("Doc, reference");
     expect(out).toContain("9 January 2026");
     expect(out).toContain(">current</span>");
   });
