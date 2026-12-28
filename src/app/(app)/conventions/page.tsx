@@ -9,7 +9,7 @@ import { PAGE_TITLE } from "@/components/ui/styles";
 import { getRepoConfig } from "@/lib/github/config";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { README_PATH } from "@/lib/catalog/entries";
-import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
+import { githubFileUrl } from "@/lib/navigation/hrefs";
 
 /**
  * Renders the README, or says why it could not be shown.
@@ -38,7 +38,6 @@ const Conventions = async () => {
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}
       context={repoContextFor(result, repo)}
-      historyHref={historyHref(README_PATH)}
     />
   );
 };

@@ -1,6 +1,6 @@
 /**
- * @file One document: a header with what the front matter says, a digest, a table of contents, and
- * the rendered body. Everything that comes from the file is rendered as text or through the Markdown
+ * @file One document: its title and its text, and beside them a panel with what the front matter says, a
+ * digest, the table of contents, what it mentions and its newest log entry. Everything that comes from the file is rendered as text or through the Markdown
  * pipeline, never as markup of its own.
  */
 
@@ -12,15 +12,27 @@ import type { Entry } from "@/lib/catalog/entries";
 import { datedLogOf } from "@/lib/markdown/dated-log";
 import type { ReferenceLookup } from "@/lib/github/reference-lookup";
 import { rowsOf } from "@/lib/markdown/reference-rows";
-import { editHref, logHref } from "@/lib/navigation/hrefs";
+import { logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
 import { LatestLog } from "./latest-log";
+import { DocumentDetails } from "./document-details";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
+import { DocumentTabs } from "./document-tabs";
+import { NewestEntry } from "./newest-entry";
 import { ReferencedLinks } from "./referenced-links";
+import { SidePanel } from "./side-panel";
 import { SummarisePanel } from "./summarise/summarise-panel";
 import { TableOfContents } from "./table-of-contents";
+
+/**
+ * The page's two columns on a wide screen: the title over the text, and the panel beside both. The
+ * panel reaches the edges of the page, so the space around the page is taken back on its side, and
+ * the page is at least as tall as the window so the line beside a short document does not stop early.
+ */
+const READER =
+  "flex flex-col gap-6 xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[auto_1fr] xl:gap-x-10";
 
 /**
  * Renders a document.
@@ -33,7 +45,6 @@ import { TableOfContents } from "./table-of-contents";
  * @param props.githubUrl - Where the file is on GitHub.
  * @param props.context - The repository the document is in, which its links and images are
  * pointed at.
- * @param props.historyHref - Where the file's history is, if it has a page.
  * @param props.banner - Something to show above the document, such as a note that it is an old
  * version.
  * @param props.lookup - Asks GitHub for the title and state of the pull requests and issues the
@@ -50,7 +61,6 @@ export const DocumentView = ({
   titles,
   githubUrl,
   context,
-  historyHref,
   banner,
   lookup,
 }: {
@@ -61,12 +71,12 @@ export const DocumentView = ({
   titles: ReadonlyMap<string, string>;
   githubUrl: string;
   context: RepoContext;
-  historyHref?: string;
   banner?: ReactNode;
   lookup?: ReferenceLookup;
 }): ReactElement => {
   // The current version of a plan or doc shows its latest entries and a link in place of the log.
-  const log = banner === undefined && entry ? datedLogOf(text) : null;
+  const isCurrent = banner === undefined;
+  const log = isCurrent && entry ? datedLogOf(text) : null;
   const { content, headings, digest, references } = renderMarkdown(
     text,
     context,
@@ -74,34 +84,35 @@ export const DocumentView = ({
     title,
   );
   const rows = rowsOf(references, log, context.repos);
-  // The request starts here, before the body is rendered, and the card streams its answer in later.
+  // The request starts here, before the body is rendered, and the list streams its answer in later.
   const details = rows.length > 0 ? lookup?.(rows.map((row) => row.reference)) : undefined;
   return (
-    <article className="flex flex-col gap-8">
-      <BackToTop />
-      {banner}
-      <DocumentHeader
-        title={title}
-        entry={entry}
+    <>
+      <DocumentTabs
         path={path}
-        titles={titles}
         githubUrl={githubUrl}
-        historyHref={historyHref}
-        editHref={banner === undefined && entry ? editHref(path) : undefined}
-        log={log ? "available" : undefined}
-        readingCurrent={banner === undefined}
+        current={isCurrent ? "read" : undefined}
+        log={log !== null}
+        editable={isCurrent && entry !== null}
       />
-      <DocumentDigest digest={digest} summary={entry?.summary} />
-      <ReferencedLinks rows={rows} details={details} />
-      <SummarisePanel />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_14rem]">
+      <BackToTop />
+      <article className={READER}>
+        <div className="flex min-w-0 flex-col gap-6">
+          {banner}
+          <DocumentHeader title={title} entry={entry} beside />
+        </div>
+        <SidePanel>
+          <DocumentDetails entry={entry} path={path} titles={titles} />
+          <DocumentDigest digest={digest} summary={entry?.summary} />
+          <TableOfContents headings={headings} />
+          <ReferencedLinks rows={rows} details={details} />
+          {log && <NewestEntry entries={log} href={logHref(path)} context={context} />}
+          <SummarisePanel />
+        </SidePanel>
         <div className="min-w-0" data-document-body>
           {content}
         </div>
-        <div className="order-first lg:order-none">
-          <TableOfContents headings={headings} />
-        </div>
-      </div>
-    </article>
+      </article>
+    </>
   );
 };

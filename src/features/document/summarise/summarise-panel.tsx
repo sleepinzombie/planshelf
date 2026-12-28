@@ -43,10 +43,7 @@ export const SummarisePanel = (): ReactElement | null => {
     return null;
   }
   return (
-    <section
-      aria-label="Summary on this device"
-      className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 text-sm"
-    >
+    <section aria-label="Summary on this device" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {run.status === "running" ? (
           <>

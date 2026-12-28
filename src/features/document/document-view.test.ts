@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { NO_REPO } from "@/lib/markdown/context";
 import { entry } from "@/test/entries";
 import { githubUrl as repoGithubUrl } from "@/test/markdown";
-import { hasLink, html } from "@/test/render";
+import { escapeRegExp, hasLink, html } from "@/test/render";
 
 import { DocumentView } from "./document-view";
 
@@ -62,8 +62,10 @@ describe("DocumentView", () => {
     expect(out).toContain("plans/alpha/2026-01-02-b.md</code>");
     expect(out).toContain("2 January 2026");
     expect(out).toContain("5 January 2026");
-    expect(out).toContain("example/one, example/two");
-    expect(hasLink(out, githubUrl, "View on GitHub")).toBe(true);
+    expect(out).toContain("<span>example/one</span><span>example/two</span>");
+    expect(out).toMatch(
+      new RegExp(`<a [^>]*href="${escapeRegExp(githubUrl)}"[^>]*aria-label="View on GitHub"`),
+    );
     expect(out).toContain('rel="noopener noreferrer nofollow"');
   });
 
@@ -87,11 +89,15 @@ describe("DocumentView", () => {
     expect(out).not.toMatch(/<a [^>]*href="#user-content-plan-b"/);
   });
 
-  it("folds the table of contents away on a phone, so it does not push the document off the screen", () => {
+  it("has the details and the contents once, folded between the title and the text", () => {
     const out = view();
+    const folded = out.indexOf("<details");
 
-    expect(out).toMatch(/<details [^>]*lg:hidden[^>]*><summary[^>]*>On this page<\/summary>/);
-    expect(out).toMatch(/<nav [^>]*class="hidden [^"]*lg:block/);
+    expect(out).toMatch(/<details [^>]*><summary[^>]*>Details and contents<\/summary>/);
+    expect(out).not.toMatch(/<details [^>]*\bopen\b/);
+    expect(out.match(/aria-label="On this page"/g)).toHaveLength(1);
+    expect(folded).toBeGreaterThan(out.indexOf("<h1"));
+    expect(folded).toBeLessThan(out.indexOf("data-document-body"));
   });
 
   it("says the title once when the document opens with it as a heading", () => {
@@ -108,13 +114,13 @@ describe("DocumentView", () => {
   it("has a marker for the back to top button, a title it can move focus to, and no button until a script runs", () => {
     const out = view();
 
-    expect(out).toMatch(/<span aria-hidden="true" class="block h-px"><\/span>/);
+    expect(out).toMatch(/<span aria-hidden="true" class="-mb-px block h-px"><\/span>/);
     expect(out).toMatch(/<h1 id="page-title" tabindex="-1"/);
     expect(out).not.toContain("Back to top");
   });
 
   it("has tabs for the document's other pages, and marks Read as the current one", () => {
-    const out = view({ historyHref: "/history/plans/alpha/2026-01-02-b.md" });
+    const out = view();
 
     expect(out).toContain('aria-label="This document"');
     expect(out).toMatch(/<span aria-current="page"[^>]*>Read<\/span>/);
@@ -126,10 +132,6 @@ describe("DocumentView", () => {
     expect(hasLink(view(), "/edit/plans/alpha/2026-01-02-b.md", "Edit")).toBe(true);
     expect(view({ banner: "An earlier version" })).not.toContain(">Edit<");
     expect(view({ entry: null })).not.toContain(">Edit<");
-  });
-
-  it("has no Changes tab for a document with no history page", () => {
-    expect(view()).not.toContain(">Changes<");
   });
 
   it("has a Log tab only for a current document that has a dated log", () => {
@@ -162,6 +164,17 @@ describe("DocumentView", () => {
       expect(out).not.toContain("<ul><li>2026");
     });
 
+    it("puts the newest entry beside the document too, with a link to the whole log", () => {
+      const panel = view({ text: logged }).split("data-document-body")[0]!;
+
+      expect(panel).toContain("Latest log entry");
+      expect(panel).toContain("7 January 2026");
+      expect(panel).toContain("entry 7");
+      expect(panel).not.toContain("entry 6");
+      expect(panel).toMatch(/href="\/log\/plans\/alpha\/2026-01-02-b.md"[^>]*>All 7/);
+      expect(view()).not.toContain("Latest log entry");
+    });
+
     it("keeps the Log heading in the document and in the contents, and the text after it", () => {
       const out = view({ text: logged });
 
@@ -182,22 +195,26 @@ describe("DocumentView", () => {
   it("marks the element that holds the rendered document, so the browser can read it to summarise", () => {
     const out = view();
 
-    expect(out).toMatch(
-      /<div class="min-w-0" data-document-body="true">\s*<div class="markdown-body">/,
-    );
+    expect(out).toMatch(/<div [^>]*data-document-body="true">\s*<div class="markdown-body">/);
     expect(out).not.toContain("Summarise this document");
   });
 
   it("does not claim an earlier version is the one being read", () => {
-    const out = view({ banner: "BANNER", historyHref: "/history/x.md" });
+    const out = view({ banner: "BANNER" });
 
     expect(out).not.toContain('aria-current="page"');
     expect(out).toContain("BANNER");
-    expect(hasLink(out, "/history/x.md", "History")).toBe(true);
+    expect(hasLink(out, "/view/plans/alpha/2026-01-02-b.md", "Read")).toBe(true);
+    expect(hasLink(out, "/history/plans/alpha/2026-01-02-b.md", "History")).toBe(true);
   });
 
   it("shows the Conventions page without a header of fields", () => {
-    const out = view({ title: "Conventions", entry: null, text: "# Readme\n\n## Layout\n" });
+    const out = view({
+      title: "Conventions",
+      entry: null,
+      path: "README.md",
+      text: "# Readme\n\n## Layout\n",
+    });
 
     expect(out).toContain("Conventions");
     expect(out).not.toContain("Started");
@@ -266,7 +283,7 @@ describe("DocumentView", () => {
     it("lists what the body and the log mention, with counts, dates and a merged marker", () => {
       const out = view({ context, text: withLog });
 
-      expect(out).toContain("Pull requests and issues mentioned (3)");
+      expect(out).toContain("Pull requests and issues (3)");
       expect(out).toContain("example-owner/example-repo#7");
       expect(out).toContain("other-owner/other#9");
       expect(out).toContain("2 mentions");
@@ -277,12 +294,12 @@ describe("DocumentView", () => {
     it("keeps a reference that only the log names, although the log is replaced by a card", () => {
       const out = view({ context, text: "# Plan B\n\n## Log\n\n- 2026-02-03: opened #7\n" });
 
-      expect(out).toContain("Pull requests and issues mentioned (1)");
+      expect(out).toContain("Pull requests and issues (1)");
       expect(out).toContain("example-owner/example-repo#7");
     });
 
     it("is not drawn for a document with no reference", () => {
-      expect(view({ context })).not.toContain("mentioned");
+      expect(view({ context })).not.toContain("Pull requests and issues");
     });
   });
 });

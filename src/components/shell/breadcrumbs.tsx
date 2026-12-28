@@ -20,7 +20,7 @@ import { breadcrumbs } from "@/lib/navigation/breadcrumbs";
 export const Breadcrumbs = (): ReactElement => {
   const crumbs = breadcrumbs(usePathname() ?? "/");
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0">
+    <nav aria-label="Breadcrumb" className="min-w-0 lg:group-has-[[data-document-tabs]]/side:mr-92">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted">
         {crumbs.map((crumb, index) => (
           <li key={`${index}-${crumb.label}`} className="flex min-w-0 items-center gap-1.5">
