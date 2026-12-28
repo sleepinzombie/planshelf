@@ -152,6 +152,11 @@ to begin their own plans repository. It is outside this repository's code and is
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
   first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
+- The panel beside a document can be made wider or narrower where it is a column. The choice is a plain
+  `planshelf-panel` cookie (a whole number of pixels, one year, no secret) that the browser sets when the line is moved
+  and the app layout reads, kept between 224 and 768 pixels. The width reaches the page as the `width` attribute of an
+  empty SVG, because the Content Security Policy does not allow a style attribute, and the stylesheet limits it to 40% of
+  the window. No cookie means 288 pixels.
 - Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
   GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a

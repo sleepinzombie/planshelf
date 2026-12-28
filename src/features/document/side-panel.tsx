@@ -13,6 +13,7 @@
 
 import type { ReactElement, ReactNode } from "react";
 
+import { PanelHandle } from "./panel-handle";
 import { PanelSizer } from "./panel-width";
 
 /**
@@ -26,9 +27,10 @@ import { PanelSizer } from "./panel-width";
 export const SidePanel = ({ children }: { children: ReactNode }): ReactElement => (
   <aside
     aria-label="About this document"
-    className="border-line text-[13px]/5 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:-my-8 xl:border-l"
+    className="border-line text-[13px]/5 xl:relative xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:-my-8 xl:border-l"
   >
     <PanelSizer />
+    <PanelHandle />
     <details className="rounded-xl border border-line xl:sticky xl:top-14 xl:[contain:inline-size] xl:max-h-[calc(100vh-3.5rem)] xl:overflow-y-auto xl:rounded-none xl:border-0 xl:[&::details-content]:[content-visibility:visible]">
       <summary className="cursor-pointer px-4 py-3 text-sm font-medium xl:supports-[selector(::details-content)]:hidden">
         Details and contents
