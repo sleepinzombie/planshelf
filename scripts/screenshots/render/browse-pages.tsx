@@ -4,12 +4,13 @@
  * and the open account menu.
  */
 
-import { createElement } from "react";
+import { createElement, Fragment, type ReactElement } from "react";
 
 import { ChangelogView } from "@/features/changelog/changelog-view";
 import { appVersion, loadChangelog } from "@/lib/changelog/load";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { EntryList } from "@/features/entries/entry-list";
+import { DocumentTabs, type DocumentPage } from "@/features/document/document-tabs";
 import { parseFilters } from "@/features/entries/filters";
 import { DiffView } from "@/features/history/diff-view/diff-view";
 import { HistoryList } from "@/features/history/history-list";
@@ -23,22 +24,44 @@ import { catalog, entries } from "../fixtures/repository";
 import { framed } from "./frame";
 
 /**
+ * Puts the sample document's tabs above one of its pages, as the app's page does.
+ * @param page - The page's content.
+ * @param current - The tab the page is, if it is one.
+ * @returns The tabs and the page.
+ */
+const tabbed = (page: ReactElement, current?: DocumentPage): ReactElement =>
+  createElement(
+    Fragment,
+    null,
+    createElement(DocumentTabs, {
+      path: DOCUMENT,
+      githubUrl: "https://github.com/example/plans/blob/main/example.md",
+      current,
+      log: true,
+      editable: true,
+    }),
+    page,
+  );
+
+/**
  * Makes the pages that are about the whole repository.
  * @returns The HTML of each page, by its name.
  */
 export const browsePages = (): Record<string, string> => ({
   dashboard: framed(createElement(Dashboard, { catalog, activity }), { path: "/" }),
   compare: framed(
-    createElement(DiffView, {
-      title: "Retry policy for webhooks",
-      path: DOCUMENT,
-      from: commits[2]!,
-      to: commits[0]!,
-      rows: diffRows,
-      added: 4,
-      removed: 2,
-      layout: "split",
-    }),
+    tabbed(
+      createElement(DiffView, {
+        title: "Retry policy for webhooks",
+        path: DOCUMENT,
+        from: commits[2]!,
+        to: commits[0]!,
+        rows: diffRows,
+        added: 4,
+        removed: 2,
+        layout: "split",
+      }),
+    ),
     { path: `/compare/${DOCUMENT}` },
   ),
   list: framed(
@@ -49,12 +72,15 @@ export const browsePages = (): Record<string, string> => ({
     { path: "/entries", query: "project=billing-service&status=all", collapsed: true },
   ),
   history: framed(
-    createElement(HistoryList, {
-      title: "Retry policy for webhooks",
-      path: DOCUMENT,
-      commits,
-      currentHref: `/view/${DOCUMENT}`,
-    }),
+    tabbed(
+      createElement(HistoryList, {
+        title: "Retry policy for webhooks",
+        path: DOCUMENT,
+        commits,
+        currentHref: `/view/${DOCUMENT}`,
+      }),
+      "history",
+    ),
     { path: `/history/${DOCUMENT}` },
   ),
   settings: framed(

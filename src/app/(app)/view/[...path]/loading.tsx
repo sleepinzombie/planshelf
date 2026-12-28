@@ -1,6 +1,6 @@
 /**
- * @file What shows while a document is read: its title, a row for its details and its text, with
- * the contents beside it from the `lg` width, so the page does not jump when the document arrives.
+ * @file What shows while a document is read: its title and its text, with the panel beside them from
+ * the `xl` width, so the page does not jump when the document arrives.
  */
 
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
@@ -11,24 +11,19 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Reading the document...">
-    <div className="flex flex-col gap-4 border-b border-line pb-6">
-      <Skeleton className="h-9 w-96 max-w-full" />
-      <div className="flex gap-3">
-        <Skeleton className="h-6 w-20 rounded-full" />
-        <Skeleton className="h-6 w-32" />
-        <Skeleton className="h-6 w-32" />
-      </div>
-    </div>
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem]">
+    <div className="xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-x-10">
       <div className="flex flex-col gap-3">
+        <Skeleton className="mb-5 h-9 w-96 max-w-full" />
         {["w-full", "w-full", "w-5/6", "w-full", "w-2/3", "w-full", "w-3/4"].map((width, line) => (
           <Skeleton key={line} className={`h-4 ${width}`} />
         ))}
       </div>
-      <div className="hidden flex-col gap-3 lg:flex">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-4 w-32" />
+      <div className="hidden border-l border-line px-6 py-7 xl:-my-8 xl:block">
+        <div className="flex flex-col gap-3">
+          {["w-32", "w-24", "w-36", "w-40", "w-28"].map((width) => (
+            <Skeleton key={width} className={`h-4 ${width}`} />
+          ))}
+        </div>
       </div>
     </div>
   </SkeletonStatus>

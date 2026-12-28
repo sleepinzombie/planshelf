@@ -27,10 +27,8 @@ describe("LogView", () => {
         title: doc.title,
         entry: doc,
         path: doc.path,
-        titles: new Map(),
         githubUrl,
         context: NO_REPO,
-        historyHref: "/history/plans/alpha/2026-01-02-b.md",
         entries,
       }),
     );

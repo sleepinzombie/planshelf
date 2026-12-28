@@ -39,7 +39,7 @@ export const BackToTop = (): ReactElement => {
 
   return (
     <>
-      <span ref={marker} aria-hidden="true" className="block h-px" />
+      <span ref={marker} aria-hidden="true" className="-mb-px block h-px" />
       {below && (
         <Tooltip label="Back to top" side="left">
           <button

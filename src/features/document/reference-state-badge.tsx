@@ -7,13 +7,13 @@ import type { ReactElement } from "react";
 
 import type { ReferenceState } from "@/lib/github/reference-details";
 
-/** What each state is called, and its colours. Every class is written out in full, because Tailwind only creates the classes it finds in the source. */
-const STATES: Readonly<Record<ReferenceState, { label: string; style: string }>> = {
-  open: { label: "Open", style: "bg-ok/15 text-ok" },
-  draft: { label: "Draft", style: "bg-raised text-muted" },
-  merged: { label: "Merged", style: "bg-info/15 text-info" },
-  closed: { label: "Closed", style: "bg-bad/15 text-bad" },
-  "not-planned": { label: "Closed as not planned", style: "bg-raised text-muted" },
+/** What each state is called, and the colour of its dot. Every class is written out in full, because Tailwind only creates the classes it finds in the source. */
+const STATES: Readonly<Record<ReferenceState, { label: string; dot: string }>> = {
+  open: { label: "Open", dot: "bg-ok" },
+  draft: { label: "Draft", dot: "bg-muted/60" },
+  merged: { label: "Merged", dot: "bg-accent" },
+  closed: { label: "Closed", dot: "bg-bad" },
+  "not-planned": { label: "Closed as not planned", dot: "bg-muted/60" },
 };
 
 /**
@@ -25,9 +25,8 @@ const STATES: Readonly<Record<ReferenceState, { label: string; style: string }>>
  * <ReferenceStateBadge state="merged" />
  */
 export const ReferenceStateBadge = ({ state }: { state: ReferenceState }): ReactElement => (
-  <span
-    className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATES[state].style}`}
-  >
+  <span className="inline-flex items-center gap-1.5 text-xs text-foreground">
+    <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${STATES[state].dot}`} />
     {STATES[state].label}
   </span>
 );

@@ -13,7 +13,7 @@ import { VersionBanner } from "@/features/history/version-banner";
 import { getRepoConfig } from "@/lib/github/config";
 import { repoContextFor } from "@/features/document/load-document";
 import { loadVersion } from "@/features/history/load-history";
-import { CONVENTIONS_HREF, githubFileUrl, historyHref, viewHref } from "@/lib/navigation/hrefs";
+import { CONVENTIONS_HREF, githubFileUrl, viewHref } from "@/lib/navigation/hrefs";
 import { README_PATH } from "@/lib/catalog/entries";
 import { parseCommitParam, parseHistoryPath } from "@/lib/navigation/paths";
 
@@ -60,7 +60,6 @@ const Version = async ({ params, searchParams }: PageProps<"/version/[...path]">
         },
         repo,
       )}
-      historyHref={historyHref(path)}
       banner={
         <VersionBanner
           path={path}

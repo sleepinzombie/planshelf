@@ -25,14 +25,14 @@ export const CollapsibleEntry = ({ children }: { children: ReactNode }): ReactEl
   const hydrated = useHydrated();
   // While the entry is open it cannot overflow, so the last answer is kept until it is closed.
   const { overflows } = useOverflows({ target: body, enabled: hydrated && !expanded });
-  // The height is three lines of the text's own line height. The Markdown styles set 1.75, so the
-  // wrapper uses the same, or `lh` would measure lines of another size.
+  // The height is three lines of the wrapper's line height, so the Markdown inside takes its size and
+  // line height from the wrapper, or the third line would be cut through.
   return (
     <div className="flex flex-col items-start gap-1">
       <div
         ref={body}
         id={id}
-        className={`min-w-0 self-stretch leading-[1.75] ${hydrated && !expanded ? "max-h-[3lh] overflow-hidden" : ""}`}
+        className={`markdown-compact min-w-0 self-stretch leading-[1.75] ${hydrated && !expanded ? "max-h-[3lh] overflow-hidden" : ""}`}
       >
         {children}
       </div>

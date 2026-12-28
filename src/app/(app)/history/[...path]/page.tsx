@@ -8,6 +8,8 @@
 import { notFound } from "next/navigation";
 
 import { HistoryList } from "@/features/history/history-list";
+import { DocumentTabs } from "@/features/document/document-tabs";
+import { loadTabs } from "@/features/document/load-tabs";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { loadHistory } from "@/features/history/load-history";
 import { CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
@@ -33,13 +35,17 @@ const History = async ({ params }: PageProps<"/history/[...path]">) => {
     return <RepositoryError kind={result.kind} />;
   }
   const isReadme = path === README_PATH;
+  const tabs = await loadTabs(path);
   return (
-    <HistoryList
-      title={isReadme ? "Conventions" : (result.entry?.title ?? path)}
-      path={path}
-      commits={result.commits}
-      currentHref={isReadme ? CONVENTIONS_HREF : viewHref(path)}
-    />
+    <>
+      {tabs && <DocumentTabs {...tabs} current="history" />}
+      <HistoryList
+        title={isReadme ? "Conventions" : (result.entry?.title ?? path)}
+        path={path}
+        commits={result.commits}
+        currentHref={isReadme ? CONVENTIONS_HREF : viewHref(path)}
+      />
+    </>
   );
 };
 

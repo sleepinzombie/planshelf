@@ -50,7 +50,7 @@ The repository it reads is configured through environment variables, never in th
 | | |
 | --- | --- |
 | **Overview** | A dashboard with a row per project, a bar of how its entries are spread over their statuses, the recent activity, and a panel of what needs attention. Every number is a link to exactly those entries. |
-| **Reading** | A document reader with a header, a details card, a contents list that follows you down the page, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
+| **Reading** | A document reader that starts with the text, with the details, a digest, a contents list that follows you down the page and the latest log entry in a panel beside it, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
 | **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
@@ -66,9 +66,9 @@ The repository it reads is configured through environment variables, never in th
     <td width="50%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/reader-dark.webp">
-        <img alt="A document in the reader, with its status, details, a contents list on the right and a highlighted code block." src="docs/images/screenshots/reader-light.webp">
+        <img alt="A document in the reader, with its text on the left and its status, details and contents in a panel on the right." src="docs/images/screenshots/reader-light.webp">
       </picture>
-      <br><sub><b>The reader</b>: details, contents that follow you, copyable code.</sub>
+      <br><sub><b>The reader</b>: the text first, with details and contents beside it.</sub>
     </td>
     <td width="50%">
       <picture>
@@ -115,9 +115,9 @@ The repository it reads is configured through environment variables, never in th
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/phone-dark.webp">
-    <img alt="A document on a phone, with the menu button, back button and breadcrumbs in the header and the contents folded away." src="docs/images/screenshots/phone-light.webp" width="260">
+    <img alt="A document on a phone, with the menu button, back button and breadcrumbs in the header and the details and contents folded away." src="docs/images/screenshots/phone-light.webp" width="260">
   </picture>
-  <br><sub><b>On a phone</b>: the sidebar becomes a drawer, and the contents fold away.</sub>
+  <br><sub><b>On a phone</b>: the sidebar becomes a drawer, and the details and contents fold away.</sub>
 </div>
 
 <br>
