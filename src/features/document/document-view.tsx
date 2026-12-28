@@ -71,6 +71,7 @@ export const DocumentView = ({
     text,
     context,
     log ? <LatestLog entries={log} href={logHref(path)} context={context} /> : undefined,
+    title,
   );
   const rows = rowsOf(references, log, context.repos);
   // The request starts here, before the body is rendered, and the card streams its answer in later.

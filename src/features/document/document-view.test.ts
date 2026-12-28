@@ -94,6 +94,13 @@ describe("DocumentView", () => {
     expect(out).toMatch(/<nav [^>]*class="hidden [^"]*lg:block/);
   });
 
+  it("says the title once when the document opens with it as a heading", () => {
+    const out = view({ text: "# Plan B: the second\n\nIntro.\n" });
+
+    expect(out.match(/<h1/g)).toHaveLength(1);
+    expect(view({ text: "# Another name\n\nIntro.\n" }).match(/<h1/g)).toHaveLength(2);
+  });
+
   it("shows no table of contents for a document with no headings to jump to", () => {
     expect(view({ text: "Just text." })).not.toContain("On this page");
   });

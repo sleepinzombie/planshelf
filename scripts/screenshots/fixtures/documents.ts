@@ -12,6 +12,8 @@ export const documentText = `---
 title: Retry policy for webhooks
 status: active
 ---
+# Retry policy for webhooks
+
 Deliver every webhook at least once, without flooding a customer's endpoint while it is down. Retries back off
 exponentially and stop after a day, and every attempt records its outcome so support can see what happened.
 
