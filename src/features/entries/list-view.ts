@@ -63,7 +63,7 @@ export const activeFilters = (filters: Filters): FilterChip[] =>
  * listView(entries, parseFilters({ type: "plan" })).shown.length;
  */
 export const listView = (entries: readonly Entry[], filters: Filters): ListView => {
-  const shown = sortForList(applyFilters(entries, filters));
+  const shown = sortForList(applyFilters(entries, filters), filters.sort);
   // Without a status filter, finished and retired entries are left out. Say how many, so nobody
   // wonders where an entry went, and say nothing when none are.
   const hidden =

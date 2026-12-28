@@ -23,8 +23,11 @@ export const releaseUrl = (version: string): string =>
 /** The `status` value of the list that shows every entry, finished and retired ones included. */
 export const ALL_STATUSES = "all";
 
-/** The filters of the list that an address can set. An empty one means no restriction. */
-export type ListFilters = Partial<Record<"project" | "type" | "status" | "kind", string>>;
+/** The `sort` value of the list that shows the newest entries first, not grouped by project. */
+export const NEWEST_FIRST = "newest";
+
+/** What an address of the list can set. An empty one means no restriction, or the usual order. */
+export type ListFilters = Partial<Record<"project" | "type" | "status" | "kind" | "sort", string>>;
 
 /**
  * Builds the address of the list with some filters set.
