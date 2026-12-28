@@ -8,6 +8,8 @@
 import { notFound } from "next/navigation";
 
 import { DiffView } from "@/features/history/diff-view/diff-view";
+import { DocumentTabs } from "@/features/document/document-tabs";
+import { loadTabs } from "@/features/document/load-tabs";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { loadComparison } from "@/features/history/load-history";
 import { README_PATH } from "@/lib/catalog/entries";
@@ -35,17 +37,21 @@ const Compare = async ({ params, searchParams }: PageProps<"/compare/[...path]">
   if (result.status === "error") {
     return <RepositoryError kind={result.kind} />;
   }
+  const tabs = await loadTabs(path);
   return (
-    <DiffView
-      title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
-      path={path}
-      from={result.from}
-      to={result.to}
-      rows={result.rows}
-      added={result.added}
-      removed={result.removed}
-      layout={query.layout === "split" ? "split" : "unified"}
-    />
+    <>
+      {tabs && <DocumentTabs {...tabs} />}
+      <DiffView
+        title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
+        path={path}
+        from={result.from}
+        to={result.to}
+        rows={result.rows}
+        added={result.added}
+        removed={result.removed}
+        layout={query.layout === "split" ? "split" : "unified"}
+      />
+    </>
   );
 };
 

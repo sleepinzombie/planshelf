@@ -51,7 +51,7 @@ test("folds them above the text on a phone, so the text starts on the first scre
   await expect(panel.getByText("Started")).toBeVisible();
 });
 
-for (const kind of ["view"]) {
+for (const kind of ["view", "history", "changes"]) {
   test(`keeps the tabs of the ${kind} page clear of the breadcrumbs and the refresh button`, async ({
     page,
   }) => {
