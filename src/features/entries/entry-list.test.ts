@@ -1,16 +1,22 @@
 /**
- * @file Tests for the list of plans and docs and the form that narrows it, rendered with made-up
+ * @file Tests for the list of plans and docs, its tabs and the form that narrows it, rendered with made-up
  * entries. Text from a file, such as a title, must be shown as text and never as markup.
  */
 
 import { createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { parseFilters } from "./filters";
 import { entry, twoProjectEntries as entries } from "@/test/entries";
-import { html } from "@/test/render";
+import { hasLink, html } from "@/test/render";
 
 import { EntryList } from "./entry-list";
+
+vi.mock("next/navigation", async (importOriginal) =>
+  (await import("@/test/next-navigation")).navigationMock(
+    await importOriginal<typeof import("next/navigation")>(),
+  ),
+);
 
 describe("EntryList", () => {
   /**
@@ -58,13 +64,33 @@ describe("EntryList", () => {
     expect(out).toMatch(/<a [^>]*href="\/view\/docs\/alpha\/a%20b%23c\.md"[^>]*>.*Odd name/);
   });
 
-  it("shows each filter that is set as a chip that removes only that filter", () => {
-    const out = list({ project: "alpha", type: "plan" });
+  it("has a tab for each status, which changes only the status and marks the one shown", () => {
+    const out = list({ project: "alpha", status: "done" });
 
-    expect(out).toContain('aria-label="Filters that are set"');
-    expect(out).toMatch(/<a [^>]*href="\/entries\?type=plan"[^>]*>Project: alpha/);
-    expect(out).toMatch(/<a [^>]*href="\/entries\?project=alpha"[^>]*>Type: plan/);
-    expect(list()).not.toContain("Filters that are set");
+    expect(out).toMatch(/<nav aria-label="Status"/);
+    expect(out).toMatch(/<a [^>]*href="\/entries\?project=alpha&amp;status=all"/);
+    expect(out.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(out).toMatch(/<a [^>]*aria-current="page"[^>]*>(?:(?!<\/a>).)*>done<\/span>/);
+  });
+
+  it("puts the entries under their project, which leads to that project with the same filters", () => {
+    const out = list({ type: "plan" });
+
+    expect(hasLink(out, "/entries?project=alpha&amp;type=plan", "alpha")).toBe(true);
+    expect(out.match(/<h2/g)).toHaveLength(2);
+    expect(list({ project: "alpha" })).not.toContain("<h2");
+  });
+
+  it("names the project in each row when the list has several and is not grouped", () => {
+    /**
+     * Takes the rows out of the page.
+     * @param out - The HTML.
+     * @returns The HTML from the rows on.
+     */
+    const rows = (out: string): string => out.slice(out.indexOf('aria-label="Entries"'));
+
+    expect(rows(list({ sort: "newest" }))).toContain('<span class="truncate">beta</span>');
+    expect(rows(list({ sort: "newest", project: "beta" }))).not.toContain(">beta</span>");
   });
 
   it("shows a type, kind, status and date for each entry", () => {
@@ -72,7 +98,7 @@ describe("EntryList", () => {
 
     expect(out).toContain("Doc, reference");
     expect(out).toContain("9 January 2026");
-    expect(out).toContain(">current</span>");
+    expect(out).toMatch(/bg-teal"><\/span>current<\/span>/);
   });
 
   it("shows an entry's summary under its title, as text, and nothing when it has none", () => {
@@ -95,29 +121,35 @@ describe("EntryList", () => {
     expect(out.match(/line-clamp-2/g)).toHaveLength(1);
   });
 
-  it("keeps the filters in the form, so applying one does not lose the others", () => {
-    const out = list({ project: "alpha", type: "plan", status: "done", kind: "reference" });
+  it("keeps every choice in a form that works without a script, the tab's included", () => {
+    const out = list({
+      project: "alpha",
+      type: "plan",
+      status: "done",
+      kind: "reference",
+      sort: "newest",
+    });
 
     expect(out).toMatch(
       /<form [^>]*action="\/entries"[^>]*method="get"|<form [^>]*method="get"[^>]*action="\/entries"/,
     );
+    expect(out).toMatch(/<input type="hidden" name="status" value="done"/);
     expect(out).toMatch(/<option value="alpha" selected="">alpha<\/option>/);
     expect(out).toMatch(/<option value="plan" selected="">Plans<\/option>/);
-    expect(out).toMatch(/<option value="done" selected="">done<\/option>/);
     expect(out).toMatch(/<option value="reference" selected="">reference<\/option>/);
-    expect(out).toContain('href="/entries"');
+    expect(out).toMatch(/<option value="newest" selected="">Newest first<\/option>/);
+    expect(out).toMatch(/<noscript><button type="submit"/);
   });
 
-  it("offers a status a file uses by mistake, so the file can be found", () => {
-    const out = html(
-      createElement(EntryList, {
-        entries: [...entries, entry("docs/alpha/x.md", "status: wip")],
-        filters: parseFilters({ status: "wip" }),
-      }),
-    );
+  it("clears what narrows the list, but not the tab or the order", () => {
+    const out = list({ project: "alpha", status: "all", sort: "newest" });
 
-    expect(out).toMatch(/<option value="wip" selected="">wip<\/option>/);
-    expect(out).toContain("Showing 1 of 6 entries.");
+    expect(out).toMatch(/<a [^>]*href="\/entries\?status=all&amp;sort=newest"[^>]*>Clear filters/);
+    expect(list({ status: "all", sort: "newest" })).not.toContain("Clear filters");
+  });
+
+  it("shows a project that does not exist in the form, so it is clear why nothing matches", () => {
+    expect(list({ project: "nowhere" })).toMatch(/<option value="nowhere" selected="">/);
   });
 
   it("says when nothing matches", () => {

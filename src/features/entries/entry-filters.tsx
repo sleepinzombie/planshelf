@@ -1,117 +1,163 @@
 /**
- * @file The form that narrows the list. It is an ordinary GET form, so it works without any
- * script and every filtered view has its own address.
+ * @file The drop-downs that narrow and order the list. A choice applies as soon as it is made: it is
+ * shown at once with `useOptimistic`, and the page is asked for in a transition behind it, so the list
+ * stays on the screen until the new one is there. The address has only the filters that are set.
+ *
+ * Without a script it is an ordinary GET form with a button.
  */
+
+"use client";
 
 import Link from "next/link";
-import type { ReactElement } from "react";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useTransition, type ReactElement } from "react";
 
-import { DOC_KINDS } from "@/lib/catalog/entries";
-import { DOC_ORDER, PLAN_ORDER } from "@/lib/catalog/statuses";
-import { ALL_STATUSES } from "@/lib/navigation/hrefs";
-import { BUTTON, BUTTON_PRIMARY, CARD } from "@/components/ui/styles";
 import { SelectField } from "@/components/ui/select-field";
+import { BUTTON } from "@/components/ui/styles";
+import { NEWEST_FIRST, listHref } from "@/lib/navigation/hrefs";
 
 import type { Filters } from "./filters";
+import { PendingMark } from "./pending-mark";
 
-/**
- * One labelled drop-down of the filter form.
- * @param props - The component's props.
- * @param props.name - The query parameter the drop-down sets.
- * @param props.label - Its visible label.
- * @param props.value - The option that is selected.
- * @param props.options - The choices, each with the value it sets and the text it shows.
- * @returns The labelled drop-down.
- */
-const Filter = ({
-  name,
-  label,
-  value,
-  options,
-}: {
-  name: string;
+/** One drop-down: the query parameter it sets, its name and its choices. */
+type Choice = {
+  name: "project" | "type" | "kind" | "sort";
   label: string;
-  value: string;
-  options: readonly { value: string; text: string }[];
-}): ReactElement => (
-  <label className="flex flex-col gap-1 text-sm">
-    <span className="font-medium text-muted">{label}</span>
-    <SelectField name={name} defaultValue={value}>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.text}
-        </option>
-      ))}
-    </SelectField>
-  </label>
-);
+  options: readonly (readonly [value: string, text: string])[];
+};
 
 /**
- * Renders the filter form.
+ * Lists the drop-downs. A project or kind in the address that does not exist is offered as well, so
+ * the reader sees what is narrowing the list to nothing.
+ * @param filters - The filters that are set.
+ * @param projects - The projects to offer.
+ * @param kinds - The kinds to offer.
+ * @returns The drop-downs, in the order to show them.
+ */
+const choicesFor = (
+  filters: Filters,
+  projects: readonly string[],
+  kinds: readonly string[],
+): Choice[] => {
+  /**
+   * Makes a choice of each value, with the one that is set among them.
+   * @param values - The values to offer.
+   * @param chosen - The value that is set, or an empty text.
+   * @returns The choices.
+   */
+  const each = (values: readonly string[], chosen: string) =>
+    [...values, ...(chosen === "" || values.includes(chosen) ? [] : [chosen])].map(
+      (value) => [value, value] as const,
+    );
+  return [
+    {
+      name: "project",
+      label: "Project",
+      options: [["", "All projects"], ...each(projects, filters.project)],
+    },
+    {
+      name: "type",
+      label: "Type",
+      options: [
+        ["", "Plans and docs"],
+        ["plan", "Plans"],
+        ["doc", "Docs"],
+      ],
+    },
+    { name: "kind", label: "Kind", options: [["", "All kinds"], ...each(kinds, filters.kind)] },
+    {
+      name: "sort",
+      label: "Order",
+      options: [
+        ["", "Group by project"],
+        [NEWEST_FIRST, "Newest first"],
+      ],
+    },
+  ];
+};
+
+/**
+ * Renders the drop-downs, and a link that clears them when one narrows the list.
  * @param props - The component's props.
- * @param props.filters - The filters from the query string, which are selected.
+ * @param props.filters - The filters from the query string.
  * @param props.projects - The projects to offer.
- * @param props.unusual - Statuses the files use that no plan or doc can have, which are offered too.
+ * @param props.kinds - The kinds of doc to offer.
  * @returns The form.
  * @example
- * <EntryFilters filters={filters} projects={view.projects} unusual={view.unusual} />
+ * <EntryFilters filters={filters} projects={view.projects} kinds={view.kinds} />
  */
 export const EntryFilters = ({
   filters,
   projects,
-  unusual,
+  kinds,
 }: {
   filters: Filters;
   projects: readonly string[];
-  unusual: readonly string[];
-}): ReactElement => (
-  <form method="get" action="/entries" className={`${CARD} flex flex-wrap items-end gap-4`}>
-    <Filter
-      name="project"
-      label="Project"
-      value={filters.project}
-      options={[
-        { value: "", text: "All projects" },
-        ...projects.map((project) => ({ value: project, text: project })),
-      ]}
-    />
-    <Filter
-      name="type"
-      label="Type"
-      value={filters.type}
-      options={[
-        { value: "", text: "Plans and docs" },
-        { value: "plan", text: "Plans" },
-        { value: "doc", text: "Docs" },
-      ]}
-    />
-    <Filter
-      name="status"
-      label="Status"
-      value={filters.status}
-      options={[
-        { value: "", text: "Worth reading" },
-        { value: ALL_STATUSES, text: "All statuses" },
-        ...[...PLAN_ORDER, ...DOC_ORDER, ...unusual].map((status) => ({
-          value: status,
-          text: status,
-        })),
-      ]}
-    />
-    <Filter
-      name="kind"
-      label="Kind"
-      value={filters.kind}
-      options={[
-        { value: "", text: "All kinds" },
-        ...DOC_KINDS.map((kind) => ({ value: kind, text: kind })),
-      ]}
-    />
-    <button type="submit" className={BUTTON_PRIMARY}>
-      Apply
-    </button>
-    <Link prefetch={false} href="/entries" className={BUTTON}>
-      Reset
-    </Link>
-  </form>
-);
+  kinds: readonly string[];
+}): ReactElement => {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [chosen, choose] = useOptimistic(filters);
+  const { status, sort } = chosen;
+  const narrowed = chosen.project !== "" || chosen.type !== "" || chosen.kind !== "";
+
+  /**
+   * Shows a choice and asks for the list with it.
+   * @param change - The filter that was changed.
+   */
+  const apply = (change: Partial<Filters>): void => {
+    const next = { ...chosen, ...change };
+    startTransition(() => {
+      choose(next);
+      router.push(listHref(next), { scroll: false });
+    });
+  };
+
+  return (
+    <form
+      method="get"
+      action="/entries"
+      aria-label="Filters"
+      aria-busy={pending}
+      className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap"
+    >
+      {status !== "" && <input type="hidden" name="status" value={status} />}
+      {choicesFor(chosen, projects, kinds).map(({ name, label, options }) => (
+        <SelectField
+          key={name}
+          name={name}
+          aria-label={label}
+          value={chosen[name]}
+          onChange={(event) => apply({ [name]: event.currentTarget.value })}
+          className={
+            chosen[name] === ""
+              ? "text-muted sm:max-w-52"
+              : "border-foreground/40 font-medium sm:max-w-52"
+          }
+        >
+          {options.map(([value, text]) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </SelectField>
+      ))}
+      {narrowed && (
+        <Link
+          prefetch={false}
+          href={listHref({ status, sort })}
+          scroll={false}
+          className="justify-self-start rounded-lg px-2 py-2 text-sm text-accent hover:underline sm:py-1.5"
+        >
+          Clear filters
+          <PendingMark />
+        </Link>
+      )}
+      <noscript>
+        <button type="submit" className={BUTTON}>
+          Apply
+        </button>
+      </noscript>
+    </form>
+  );
+};
