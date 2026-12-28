@@ -7,6 +7,7 @@ import { createElement, type ReactElement } from "react";
 
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
+import { PanelWidthProvider } from "@/features/document/panel-width";
 import { ReferencedLinks } from "@/features/document/referenced-links";
 import { NO_REPO } from "@/lib/markdown/context";
 
@@ -76,6 +77,12 @@ export const documentPages = (): Record<string, string> => {
   return {
     reader: framed(reader("Retry policy for webhooks", documentText, true), viewPath),
     "reader-log": framed(reader("Retry policy for webhooks", loggedDocumentText, true), viewPath),
+    "wide-panel-still": framed(
+      <PanelWidthProvider initial={448}>
+        {reader("Retry policy for webhooks", loggedDocumentText, true)}
+      </PanelWidthProvider>,
+      viewPath,
+    ),
     diagrams: framed(reader("Webhook delivery diagrams", diagramsText, false), viewPath),
     log: framed(
       createElement(LogView, {
