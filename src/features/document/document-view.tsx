@@ -32,7 +32,7 @@ import { TableOfContents } from "./table-of-contents";
  * the page is at least as tall as the window so the line beside a short document does not stop early.
  */
 const READER =
-  "flex flex-col gap-6 xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_18rem] xl:grid-rows-[auto_1fr] xl:gap-x-10";
+  "flex flex-col gap-6 xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:gap-x-10";
 
 /**
  * Renders a document.

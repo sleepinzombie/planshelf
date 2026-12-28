@@ -14,6 +14,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 - A setting that watches for new commits, and either marks the refresh button or updates the page by itself. [#242](https://github.com/sleepinzombie/planshelf/pull/242)
 - A Changelog page, and the app's version in the account menu and in Settings. [#243](https://github.com/sleepinzombie/planshelf/issues/243)
 - The dashboard counts the entries in each status across every project, and the sidebar shows how many things need attention. [#245](https://github.com/sleepinzombie/planshelf/issues/245)
+- Drag the line beside a document to make its details and contents wider or narrower, or move it with the arrow keys. A double click goes back to the usual width, and the choice is remembered. [#252](https://github.com/sleepinzombie/planshelf/issues/252)
 
 ### Improved
 

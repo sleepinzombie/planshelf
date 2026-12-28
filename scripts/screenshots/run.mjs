@@ -57,6 +57,7 @@ const SHOTS = [
   { name: "dashboard", width: 1440, height: 1500 },
   { name: "reader", width: 1440, height: 900 },
   { name: "reader-log", width: 1440, height: 1500 },
+  { name: "wide-panel", width: 1440, height: 1000, wait: 4000 },
   { name: "log", width: 1440, height: 900 },
   { name: "diagrams", width: 1440, height: 1500 },
   { name: "palette", width: 1440, height: 900, wait: 4000 },
@@ -164,7 +165,7 @@ mkdirSync(OUT, { recursive: true });
 
 run("bunx", ["vitest", "run", "-c", "vitest.screenshots.config.mts"]);
 
-// The palette and a tooltip are drawn by scripts on the page, so bundle the real components for the
+// The palette, a tooltip and the line that resizes a panel are drawn by scripts on the page, so bundle the real components for the
 // browser and add each to a copy of a rendered page.
 for (const live of [
   {
@@ -176,6 +177,7 @@ for (const live of [
     root: '<div id="palette-root"></div>',
   },
   { name: "refresh-tooltip", entry: "tooltip-entry.tsx", from: "new-changes" },
+  { name: "wide-panel", entry: "panel-entry.tsx", from: "wide-panel-still" },
 ]) {
   run("bun", [
     "build",

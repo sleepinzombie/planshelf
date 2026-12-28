@@ -96,3 +96,78 @@ test("keeps the tabs in the header when the page scrolls, and when it is pulled 
   expect((await refresh.boundingBox())!.y).toBeGreaterThan(60);
   expect(await apart()).toBeLessThan(2);
 });
+
+test.describe("the line beside the text", () => {
+  test("is dragged to resize the panel, and the width is there after a reload", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await signIn(page, `/view/${LONG_PLAN}`);
+    const panel = page.getByRole("complementary", { name: "About this document" });
+    const line = page.getByRole("separator", { name: "Resize the panel" });
+    /**
+     * Measures the panel.
+     * @returns Its width in whole pixels.
+     */
+    const width = async (): Promise<number> => Math.round((await panel.boundingBox())!.width);
+    /**
+     * Drags the line across the text.
+     * @param by - How far, in pixels, to the right.
+     */
+    const drag = async (by: number): Promise<void> => {
+      const { x } = (await panel.boundingBox())!;
+      await page.mouse.move(x, 450);
+      await page.mouse.down();
+      await page.mouse.move(x + by / 2, 300);
+      await page.mouse.move(x + by, 500);
+      await page.mouse.up();
+    };
+
+    expect(await width()).toBe(288);
+    await drag(-150);
+    expect(await width()).toBe(438);
+    expect(await page.evaluate(() => getSelection()?.toString())).toBe("");
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(line).toHaveAttribute("aria-valuenow", "438");
+
+    // The server sends the width, so it is right before any script runs.
+    const html = await (await page.request.get(`/view/${LONG_PLAN}`)).text();
+    expect(html).toContain('width="438" height="0"');
+    await page.reload();
+    expect(await width()).toBe(438);
+    await page.goto(`/view/${SHORT_PLAN}`);
+    expect(await width()).toBe(438);
+
+    // Neither side can be dragged away.
+    await drag(-900);
+    expect(await width()).toBe(640);
+    await drag(600);
+    expect(await width()).toBe(224);
+    await line.dblclick({ position: { x: 6, y: 300 } });
+    expect(await width()).toBe(288);
+    await page.reload();
+    expect(await width()).toBe(288);
+  });
+
+  test("is moved with the keyboard, and keeps its share of a smaller window", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await signIn(page, `/view/${LONG_PLAN}`);
+    const line = page.getByRole("separator", { name: "Resize the panel" });
+
+    await line.focus();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.keyboard.press("ArrowLeft");
+    await expect(line).toHaveAttribute("aria-valuenow", "304");
+    await page.keyboard.press("End");
+    await expect(line).toHaveAttribute("aria-valuenow", "640");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(line).toHaveAttribute("aria-valuenow", "512");
+    await expect(line).toHaveAttribute("aria-valuemax", "512");
+    const panel = page.getByRole("complementary", { name: "About this document" });
+    expect(Math.round((await panel.boundingBox())!.width)).toBe(512);
+    await page.keyboard.press("Enter");
+    await expect(line).toHaveAttribute("aria-valuenow", "288");
+    await page.setViewportSize({ width: 1000, height: 900 });
+    await expect(line).toBeHidden();
+  });
+});

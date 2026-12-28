@@ -15,8 +15,10 @@ import { WatchedRefresh } from "@/components/shell/watched-refresh";
 import { Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { ThemeProvider } from "@/components/shell/theme-provider";
+import { PanelWidthProvider } from "@/features/document/panel-width";
 import { requireUser } from "@/lib/auth/viewer";
 import { appVersion } from "@/lib/changelog/load";
+import { PANEL_COOKIE, parsePanelWidth } from "@/lib/preferences/panel";
 import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/preferences/sidebar";
 import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 import {
@@ -63,7 +65,9 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
           />
         }
       >
-        {children}
+        <PanelWidthProvider initial={parsePanelWidth(jar.get(PANEL_COOKIE)?.value)}>
+          {children}
+        </PanelWidthProvider>
       </AppFrame>
       <CommandPalette />
     </ThemeProvider>

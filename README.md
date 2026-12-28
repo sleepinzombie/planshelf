@@ -50,7 +50,7 @@ The repository it reads is configured through environment variables, never in th
 | | |
 | --- | --- |
 | **Overview** | A dashboard with a row per project, a bar of how its entries are spread over their statuses, the recent activity, and a panel of what needs attention. Every number is a link to exactly those entries. |
-| **Reading** | A document reader that starts with the text, with the details, a digest, a contents list that follows you down the page and the latest log entry in a panel beside it, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
+| **Reading** | A document reader that starts with the text, with the details, a digest, a contents list that follows you down the page and the latest log entry in a panel beside it that you can make wider or narrower, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
 | **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a filtered list with removable filter chips. |
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
