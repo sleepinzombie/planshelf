@@ -21,6 +21,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 - A quieter look for the whole app: the page is a panel beside the sidebar, thin lines replace most cards, each project has its own colour, and "current" no longer shares a green with "active". [#245](https://github.com/sleepinzombie/planshelf/issues/245)
 - A document starts with its text. Its details, digest, contents, mentioned pull requests and latest log entry are in a panel beside it, and the links to its log, changes, history and editor are in the header of each of those pages. [#246](https://github.com/sleepinzombie/planshelf/issues/246)
 - Notes, tables, quotes and code blocks in a document are quieter. [#246](https://github.com/sleepinzombie/planshelf/issues/246)
+- The list has a tab with a count for each status, filters that apply as soon as they are chosen, and details that line up. It is grouped by project, or shows the newest first. [#247](https://github.com/sleepinzombie/planshelf/issues/247)
 
 ### Fixed
 

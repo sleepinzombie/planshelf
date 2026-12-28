@@ -24,9 +24,12 @@ describe("parseFilters", () => {
       type: "doc",
       status: "active",
       kind: "reference",
+      sort: "",
     });
     expect(parseFilters({ type: "everything" }).type).toBe("");
-    expect(parseFilters({})).toEqual({ project: "", type: "", status: "", kind: "" });
+    expect(parseFilters({ sort: "newest" }).sort).toBe("newest");
+    expect(parseFilters({ sort: "oldest" }).sort).toBe("");
+    expect(parseFilters({})).toEqual({ project: "", type: "", status: "", kind: "", sort: "" });
   });
 
   it("trims a value and cuts a very long one, so a query string cannot make a huge page", () => {
@@ -91,6 +94,21 @@ describe("sortForList", () => {
     ]);
   });
 
+  it("orders by the date alone when asked for the newest, with entries that have none last", () => {
+    expect(sortForList(entries, "newest").map((e) => e.title)).toEqual([
+      "Notes",
+      "Ref",
+      "Design",
+      "Odd",
+      "X",
+      "C",
+      "B",
+      "A",
+      "Old",
+      "Bare",
+    ]);
+  });
+
   it("does not change the list it is given", () => {
     const before = entries.map((e) => e.path);
     sortForList(entries);
@@ -106,6 +124,7 @@ describe("listHref", () => {
       type: "plan" as const,
       status: "active",
       kind: "reference",
+      sort: "newest" as const,
     };
     const query = Object.fromEntries(new URL(listHref(filters), "https://x.example").searchParams);
 

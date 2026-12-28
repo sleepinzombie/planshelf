@@ -67,9 +67,16 @@ export const browsePages = (): Record<string, string> => ({
   list: framed(
     createElement(EntryList, {
       entries,
-      filters: parseFilters({ project: "billing-service", status: "all" }),
+      filters: parseFilters({}),
     }),
-    { path: "/entries", query: "project=billing-service&status=all", collapsed: true },
+    { path: "/entries", collapsed: true },
+  ),
+  "list-newest": framed(
+    createElement(EntryList, {
+      entries,
+      filters: parseFilters({ type: "plan", status: "all", sort: "newest" }),
+    }),
+    { path: "/entries", query: "type=plan&status=all&sort=newest" },
   ),
   history: framed(
     tabbed(
