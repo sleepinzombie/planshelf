@@ -46,7 +46,7 @@ const LogDay = ({ group, context }: { group: LogGroup; context: RepoContext }): 
         {group.items.map(({ entry, tags }, index) => (
           <li
             key={index}
-            className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${
+            className={`flex flex-col gap-2 rounded-xl border px-4 py-3 text-[0.96875rem] ${
               tags.version !== null ? "border-ok/40 bg-ok/5" : "border-line bg-surface"
             }`}
           >

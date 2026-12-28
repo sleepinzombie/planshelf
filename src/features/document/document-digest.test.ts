@@ -34,11 +34,13 @@ describe("DocumentDigest", () => {
     expect(out).toContain("0 of 2");
   });
 
-  it("is closed until the screen is known to be wide, and has a way to open without a script", () => {
+  it("is closed, with the overall progress in the part that is always shown", () => {
     const out = digestOf(plan);
 
     expect(out).toMatch(/<details [^>]*>\s*<summary/);
     expect(out).not.toMatch(/<details [^>]*\bopen\b/);
+    expect(out.indexOf("25% of tasks done")).toBeLessThan(out.indexOf("</summary>"));
+    expect(out.indexOf("Short version.")).toBeGreaterThan(out.indexOf("</summary>"));
   });
 
   it("shows only the summary when there are no tasks, and only the progress when there is no summary", () => {

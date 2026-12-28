@@ -191,7 +191,12 @@ to begin their own plans repository. It is outside this repository's code and is
   The address is `https://github.com/<owner>/<name>/issues/<number>`, built from digits and a repository that matches
   `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
   carries a `data-reference` attribute with the reference it stands for.
-- The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
+- The Read page of a document has a side panel (`src/features/document/side-panel.tsx`) with its details, digest, contents,
+  mentioned pull requests and issues, and newest log entry. It is one `details` element: folded above the text on a
+  narrower screen, and shown as a column from the `xl` width by the stylesheet, which overrides `::details-content`. A
+  browser without that selector keeps the folded form. The tabs that lead to a document's other pages are links the page
+  renders, placed in the header by the stylesheet from the `lg` width.
+- That panel lists the pull requests and issues the document mentions, open when there are at most five.
   It is read from the links described above, the log's included, so what is listed is exactly what is linked. Each row
   shows the link, how many places mention it, the first and last date of the log entries that name it, and a Merged
   marker when a log entry tagged Merged names that reference and no other. A document with no reference has no list.
