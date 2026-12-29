@@ -50,7 +50,8 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 
 ```text
 src/
-├─ app/                 routes only: a page loads data and puts components together
+├─ app/                 routes only: a page loads data and puts components together. Each part has its own
+│                       root layout around `root-document.tsx`, and `(plain)` answers unknown addresses
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  ├─ changelog/  dashboard/  entries/  document/  history/  search/  drift/  editor/  settings/
 ├─ components/          UI shared by several features
@@ -128,7 +129,7 @@ the smoke test), `scripts/release/` (choosing and checking a version), `scripts/
 - The app needs a script to show a page in a browser, because pages stream their content behind a loading state, and
   that is accepted. Still write links and forms as ordinary HTML that works without one (a link, a `GET` form, or a form
   posting to a server action), because it is simpler and it is how the forms are tested.
-- Every route renders on request: the root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
+- Every route renders on request: each root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
   prefetching, ISR and static generation stay off for anything that shows content. Pages and API responses send
   `Cache-Control: private, no-store`.
 - Content is fetched only with the signed-in user's token, never with an app installation token, so GitHub itself

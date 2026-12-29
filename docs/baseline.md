@@ -112,8 +112,12 @@ to begin their own plans repository. It is outside this repository's code and is
 
 ## Rendering and caching
 
-- The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
-  every route `ƒ (Dynamic)`.
+- There is no single root layout. The app's pages (`(app)`), the sign-in pages (`auth`) and unknown addresses
+  (`(plain)`) each have a root layout of their own around the shared document in `src/app/root-document.tsx`, so a part
+  of the app can decide its own colour scheme. Moving between them is a full page load. Each exports
+  `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
+  every route `ƒ (Dynamic)`, apart from Next.js's own `/_not-found`. That one is built ahead of time, so its scripts
+  would have no nonce, and a catch-all route (`src/app/(plain)/[...missing]`) answers every unknown address instead.
 - The app needs a script to show a page in a browser. Each page streams its main content behind a loading state (the
   `loading.tsx` files under `src/app/(app)/`) so a click shows a skeleton at once while the server reads the repository,
   and a small script moves the content into place when it arrives. With scripts off a browser shows the sidebar and no
@@ -131,7 +135,7 @@ to begin their own plans repository. It is outside this repository's code and is
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
-  (`light` or `dark`, one year, no secret), and the root layout turns it into `data-theme` on the `html` element. With
+  (`light` or `dark`, one year, no secret), and the root layouts turn it into `data-theme` on the `html` element. With
   a script the account menu changes the scheme in the browser, at once and with no reload: it sets `data-theme` and the
   same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to a server action,
   which sets the cookie and the page is rendered again with it. The action checks the session again, and Next.js compares the

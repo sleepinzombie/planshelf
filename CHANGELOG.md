@@ -8,6 +8,10 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 ## Unreleased
 
+### Fixed
+
+- The page for an address that does not exist is laid out properly and has a way back. [#262](https://github.com/sleepinzombie/planshelf/issues/262)
+
 ## 1.9.0 - 2026-12-29
 
 ### Added

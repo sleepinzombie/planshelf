@@ -1,11 +1,13 @@
 /**
  * @file The pages that are about the whole repository for the README's screenshots: the dashboard, the
  * list, the history of a file and the comparison of two of its versions, the settings, the changelog
- * and the open account menu.
+ * the open account menu and the page for an unknown address.
  */
 
 import { createElement, Fragment, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
+import NotFound from "@/app/(plain)/not-found";
 import { ChangelogView } from "@/features/changelog/changelog-view";
 import { appVersion, loadChangelog } from "@/lib/changelog/load";
 import { Dashboard } from "@/features/dashboard/dashboard";
@@ -79,6 +81,8 @@ const listPages = (): Record<string, string> => ({
  */
 export const browsePages = (): Record<string, string> => ({
   dashboard: framed(createElement(Dashboard, { catalog, activity }), { path: "/" }),
+  // An unknown address has no sidebar or header around it.
+  "not-found": renderToStaticMarkup(createElement(NotFound)),
   compare: framed(
     tabbed(
       createElement(DiffView, {
