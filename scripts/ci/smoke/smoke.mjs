@@ -22,7 +22,7 @@
 import { fileURLToPath } from "node:url";
 
 import { checkRoute, nonceOf } from "./check-route.mjs";
-import { ROUTES } from "./routes.mjs";
+import { ROUTES, routesFor } from "./routes.mjs";
 
 /** @typedef {import("./routes.mjs").Route} Route */
 
@@ -35,17 +35,19 @@ export const EXIT_FAILED = 1;
  * Requests every route and collects what is wrong.
  * @param {string} baseUrl - The origin to test, such as `http://localhost:3000`.
  * @param {typeof fetch} [fetchImpl] - The `fetch` to use. Defaults to the global one.
+ * @param {readonly Route[]} [routes] - The routes to request. Defaults to those of a deployment
+ * with the public home page off.
  * @returns {Promise<{ route: Route, problems: string[] }[]>} One entry per route that has
  * problems, including a nonce that an earlier response already used.
  * @example
  * const failures = await runSmoke("http://localhost:3000");
  */
-export const runSmoke = async (baseUrl, fetchImpl = fetch) => {
+export const runSmoke = async (baseUrl, fetchImpl = fetch, routes = ROUTES) => {
   /** @type {{ route: Route, problems: string[] }[]} */
   const failures = [];
   /** @type {Map<string, string>} */
   const nonces = new Map();
-  for (const route of ROUTES) {
+  for (const route of routes) {
     let problems;
     try {
       const response = await fetchImpl(new URL(route.path, baseUrl), {
@@ -97,23 +99,30 @@ const waitForServer = async (baseUrl, seconds) => {
 /**
  * Parses the command line.
  * @param {string[]} args - The arguments after the script name.
- * @returns {{ baseUrl: string, wait: number }} The origin to test and how long to wait for it.
+ * @returns {{ baseUrl: string, wait: number, site: boolean }} The origin to test, how long to wait
+ * for it and whether it shows the public home page.
  * @example
- * parseArgs(["http://localhost:3000", "--wait", "30"]); // { baseUrl: "http://localhost:3000", wait: 30 }
+ * parseArgs(["http://localhost:3000", "--site"]); // { baseUrl: "http://localhost:3000", wait: 0, site: true }
  */
 export const parseArgs = (args) => {
-  const usage = "Usage: node scripts/ci/smoke/smoke.mjs <origin> [--wait <seconds>]";
-  const [baseUrl, flag, seconds] = args;
+  const usage = "Usage: node scripts/ci/smoke/smoke.mjs <origin> [--wait <seconds>] [--site]";
+  const [baseUrl, ...rest] = args;
   if (!baseUrl || !/^https?:\/\/[^/]+\/?$/.test(baseUrl)) {
     throw new Error(usage);
   }
-  if (flag === undefined) {
-    return { baseUrl, wait: 0 };
+  let wait = 0;
+  let site = false;
+  for (let index = 0; index < rest.length; index += 1) {
+    if (rest[index] === "--site") {
+      site = true;
+    } else if (rest[index] === "--wait" && /^\d+$/.test(rest[index + 1] ?? "")) {
+      wait = Number(rest[index + 1]);
+      index += 1;
+    } else {
+      throw new Error(usage);
+    }
   }
-  if (flag !== "--wait" || !/^\d+$/.test(seconds ?? "") || args.length > 3) {
-    throw new Error(usage);
-  }
-  return { baseUrl, wait: Number(seconds) };
+  return { baseUrl, wait, site };
 };
 
 /**
@@ -132,8 +141,9 @@ export const run = async (args = process.argv.slice(2)) => {
     return EXIT_FAILED;
   }
   await waitForServer(options.baseUrl, options.wait);
-  const failures = await runSmoke(options.baseUrl);
-  for (const route of ROUTES) {
+  const routes = routesFor(options.site);
+  const failures = await runSmoke(options.baseUrl, fetch, routes);
+  for (const route of routes) {
     const failure = failures.find((entry) => entry.route === route);
     console.log(`${failure ? "FAIL" : "ok  "} ${route.name} (${route.path})`);
     for (const problem of failure?.problems ?? []) {

@@ -233,6 +233,8 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
 | `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000`. It must be one of the callback URLs of your GitHub App, with `/auth/callback` added |
 
+One more is optional. With `PUBLIC_SITE` set to `on`, someone who is not signed in sees a public home page about Planshelf at `/` instead of being sent to GitHub. Leave it unset to keep your address for you alone, and pass `--site` to the smoke test when it is on.
+
 ### 3. Run it
 
 ```sh
@@ -297,7 +299,7 @@ Run `bun run format` and then all five checks (`format:check`, `lint`, `typechec
 ```text
 src/
   app/            Routes: the pages behind sign-in, auth, the JSON routes under /api and /theme
-  features/       One folder per area: changelog, dashboard, entries, document, history, search, drift, editor and settings
+  features/       One folder per area: changelog, dashboard, entries, document, history, search, drift, editor, settings and site, the public home page
   components/
     shell/        The frame around every page: sidebar, header, command palette, account menu
     markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles

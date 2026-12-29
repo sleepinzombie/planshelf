@@ -3,8 +3,9 @@
  *
  * Only POST is exported, so any other method gets a 405, and the request must come from the
  * app's own origin. The access token is revoked on GitHub before the session cookie is
- * cleared, so a copy of the token stops working too. It then lands on `/auth/signed-out`
- * rather than the home page, which the request gate would send straight back through sign-in.
+ * cleared, so a copy of the token stops working too. It then lands on the home page when the
+ * public one is on. Otherwise it lands on `/auth/signed-out`, because the request gate would send
+ * the home page straight back through sign-in.
  */
 
 import { getIronSession, webCookies } from "iron-session";
@@ -13,13 +14,14 @@ import { getAuthConfig } from "@/lib/auth/config";
 import { revokeToken } from "@/lib/auth/github";
 import { isSameOriginRequest, redirectResponse, textResponse } from "@/lib/auth/http";
 import { sessionOptions, type SessionData } from "@/lib/auth/session";
+import { isPublicSiteOn } from "@/lib/site/public-site";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Signs the current user out.
  * @param request - The incoming request.
- * @returns A redirect to the signed-out page, or a 403 for a cross-site request.
+ * @returns A redirect to the home page or the signed-out page, or a 403 for a cross-site request.
  */
 export const POST = async (request: Request): Promise<Response> => {
   const config = getAuthConfig();
@@ -39,5 +41,6 @@ export const POST = async (request: Request): Promise<Response> => {
   }
   session.destroy();
 
-  return redirectResponse(`${config.appOrigin}/auth/signed-out`, headers);
+  const landing = isPublicSiteOn() ? "/" : "/auth/signed-out";
+  return redirectResponse(`${config.appOrigin}${landing}`, headers);
 };

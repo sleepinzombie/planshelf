@@ -65,6 +65,7 @@ const FEATURES = [
   "history",
   "search",
   "settings",
+  "site",
 ];
 
 // Every layer lists this too, because a later config replaces the rule's options instead of adding to them.
@@ -134,6 +135,28 @@ const layers = [
       "A feature never imports another feature. What two of them need belongs in components or lib.",
     ),
   })),
+  // The public home page is shown to strangers, so neither it nor its routes may reach anything
+  // that reads GitHub, the session or the repository's files. The sign-in address is only a path.
+  {
+    files: ["src/features/site/**", "src/app/(site)/**"],
+    rules: restrictImports(
+      [
+        ...FEATURES.filter((other) => other !== "site").map((other) => `@/features/${other}/**`),
+        "@/lib/github/**",
+        "@/lib/authoring/**",
+        "@/lib/catalog/load",
+        "next/headers",
+        "server-only",
+      ],
+      "The public home page reads nothing private, and imports no other feature.",
+      [
+        ...["config", "gate", "session", "viewer", "github"].map((name) => ({
+          name: `@/lib/auth/${name}`,
+          message: "The public home page reads nothing private.",
+        })),
+      ],
+    ),
+  },
 ];
 
 const eslintConfig = defineConfig([

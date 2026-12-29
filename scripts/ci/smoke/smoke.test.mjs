@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { ROUTES } from "./routes.mjs";
+import { ROUTES, routesFor } from "./routes.mjs";
 import { parseArgs, runSmoke } from "./smoke.mjs";
 
 const POLICY =
@@ -100,11 +100,28 @@ describe("the editor's routes", () => {
   });
 });
 
+describe("routesFor", () => {
+  it("expects the public page where the home page redirected, and nothing else to change", () => {
+    const changed = routesFor(true).filter((route, index) => route !== ROUTES[index]);
+
+    expect(changed.map((route) => [route.name, route.status, route.location])).toEqual([
+      ["home page", 200, undefined],
+      ["cookie that does not unseal", 200, undefined],
+    ]);
+    expect(routesFor(false)).toEqual(ROUTES);
+  });
+});
+
 describe("parseArgs", () => {
   it("reads the origin and the wait, and refuses anything else", () => {
     expect(parseArgs(["http://localhost:3000"])).toEqual({
       baseUrl: "http://localhost:3000",
       wait: 0,
+      site: false,
+    });
+    expect(parseArgs(["http://localhost:3000", "--site", "--wait", "5"])).toMatchObject({
+      wait: 5,
+      site: true,
     });
     expect(parseArgs(["https://example.com", "--wait", "30"]).wait).toBe(30);
     for (const args of [

@@ -2,7 +2,7 @@
  * @file Tests for the route that signs out, run against a fake GitHub.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import {
@@ -42,6 +42,14 @@ describe("POST /auth/logout", () => {
     expect(response.headers.get("location")).toBe(`${ORIGIN}/auth/signed-out`);
     expect(nextCookies(response, jar).has(SESSION_COOKIE)).toBe(false);
     expect(revokedTokens()).toEqual([tokenNumber(1)]);
+  });
+
+  it("lands on the home page when the public one is on", async () => {
+    vi.stubEnv("PUBLIC_SITE", "on");
+    const { jar } = await signIn();
+    const response = await signOut(jar, { origin: ORIGIN });
+
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/`);
   });
 
   it("accepts Origin: null only when the browser marks the request same-origin", async () => {

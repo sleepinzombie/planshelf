@@ -27,7 +27,7 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test, twice, with the public home page off and on: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
 | `e2e` | `bun run build`, then Playwright (`bun run e2e`) drives the built app in Chromium against a fake GitHub loaded into the server: sign-in, reading, the command palette, editing, creating, the preview and the synced scrolling. It uses no secrets, uploads its report only when it fails, and is not required by any ruleset |
 | `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
@@ -97,6 +97,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `PLANS_COMMIT_EMAIL` | Email address on every commit made from the app. The app never uses the signed-in account's own identity, so GitHub cannot fill in a `noreply` address. Saving is refused when it is unset |
 | `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
+| `PUBLIC_SITE` | Optional. `on` shows the public home page at `/` to people who are not signed in. Not set in any environment, so no deployment shows it |
 
 ## The starter repository
 
@@ -305,6 +306,11 @@ to begin their own plans repository. It is outside this repository's code and is
   `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, and
   `X-Robots-Tag: noindex, nofollow`. `Cache-Control: private, no-store` goes on everything except
   `/_next/static` and `/_next/image`, which stay cacheable.
+- With `PUBLIC_SITE=on`, the gate answers a `GET` or `HEAD` of `/` without a session by rewriting it to `/welcome`, the
+  public home page, after the same session check, so an unusable cookie is still cleared. Every other request without a
+  session is answered as before. A request for `/welcome` is redirected to `/`, on or off. Signing out lands on `/` when
+  the page is on. The page is in `src/features/site/`, has a root layout of its own that is always light, and ESLint
+  stops it importing anything that reads GitHub, the session or the repository's files. It is `noindex` like every page.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load

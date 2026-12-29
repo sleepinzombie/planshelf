@@ -79,6 +79,8 @@ const SHOTS = [
   { name: "refresh-tooltip", width: 1440, height: 400, wait: 4000 },
   { name: "changelog", width: 1440, height: 1200 },
   { name: "not-found", width: 1440, height: 640 },
+  { name: "home", width: 1440, height: 900 },
+  { name: "home-phone", file: "home", width: 390, height: 844, narrow: true, wait: 4000 },
   { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
