@@ -27,6 +27,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 ### Fixed
 
 - A tooltip near the edge of the window, such as the refresh button's, is no longer cut off. [#249](https://github.com/sleepinzombie/planshelf/issues/249)
+- A code block no longer loses some of its colours the first time its language is shown on a busy server. [#258](https://github.com/sleepinzombie/planshelf/issues/258)
 
 ## 1.8.0 - 2026-12-26
 
