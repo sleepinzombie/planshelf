@@ -6,7 +6,8 @@
  */
 
 import { entryDate, type Entry, type EntryType } from "@/lib/catalog/entries";
-import { ALL_STATUSES } from "@/lib/navigation/hrefs";
+import { ALL_STATUSES, NEWEST_FIRST } from "@/lib/navigation/hrefs";
+import { parseViewPath } from "@/lib/navigation/paths";
 import { DOC_ORDER, PLAN_ORDER, SHOWN_BY_DEFAULT, hasKnownStatus } from "@/lib/catalog/statuses";
 
 const MAX_VALUE_LENGTH = 100;
@@ -57,6 +58,8 @@ export type Filters = {
   status: string;
   /** A doc kind. */
   kind: string;
+  /** The newest first, or empty for the usual order, grouped by project. */
+  sort: "" | typeof NEWEST_FIRST;
 };
 
 /** Query parameters as Next.js hands them to a page. */
@@ -65,10 +68,10 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 /**
  * Reads the filters from a page's query parameters.
  * @param params - The query parameters.
- * @returns The filters. A type that is neither `plan` nor `doc` is ignored.
+ * @returns The filters. A type that is neither `plan` nor `doc` is ignored, and so is an unknown order.
  * @example
  * parseFilters({ project: "example", status: ["active", "draft"] });
- * // { project: "example", type: "", status: "active", kind: "" }
+ * // { project: "example", type: "", status: "active", kind: "", sort: "" }
  */
 export const parseFilters = (params: SearchParams): Filters => {
   const type = single(params.type);
@@ -77,8 +80,19 @@ export const parseFilters = (params: SearchParams): Filters => {
     type: type === "plan" || type === "doc" ? type : "",
     status: single(params.status),
     kind: single(params.kind),
+    sort: single(params.sort) === NEWEST_FIRST ? NEWEST_FIRST : "",
   };
 };
+
+/**
+ * Reads which entry the page's query parameters ask to see beside the list.
+ * @param params - The query parameters.
+ * @returns The path, or null when there is none or it cannot be an entry's.
+ * @example
+ * parseChosen({ entry: "plans/example/a.md" }); // "plans/example/a.md"
+ */
+export const parseChosen = (params: SearchParams): string | null =>
+  typeof params.entry === "string" ? parseViewPath(params.entry.split("/")) : null;
 
 /**
  * Narrows the entries to the ones that pass every filter.
@@ -98,20 +112,27 @@ export const applyFilters = (entries: readonly Entry[], filters: Filters): Entry
   );
 
 /**
+ * Compares two texts by their characters, so the order is the same on every machine.
+ * @param a - The first text.
+ * @param b - The second text.
+ * @returns A negative number, zero or a positive one, as `sort` expects.
+ */
+const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
  * Orders entries for the list: by project, plans before docs, the most useful status first, then
  * the newest first. A plan's date is when it was started and a doc's is its last update.
  * @param entries - The entries to order.
+ * @param sort - `newest` to order by the date alone, with entries that have none last.
  * @returns A new, ordered list.
  */
-export const sortForList = (entries: readonly Entry[]): Entry[] =>
+export const sortForList = (entries: readonly Entry[], sort: Filters["sort"] = ""): Entry[] =>
   [...entries].sort((a, b) => {
-    const dateA = entryDate(a);
-    const dateB = entryDate(b);
-    return (
-      (a.project < b.project ? -1 : a.project > b.project ? 1 : 0) ||
-      (a.type === b.type ? 0 : a.type === "plan" ? -1 : 1) ||
-      statusRank(a) - statusRank(b) ||
-      (dateA < dateB ? 1 : dateA > dateB ? -1 : 0) ||
-      (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
-    );
+    const byDate = compare(entryDate(b), entryDate(a)) || compare(a.path, b.path);
+    return sort === NEWEST_FIRST
+      ? byDate
+      : compare(a.project, b.project) ||
+          (a.type === b.type ? 0 : a.type === "plan" ? -1 : 1) ||
+          statusRank(a) - statusRank(b) ||
+          byDate;
   });

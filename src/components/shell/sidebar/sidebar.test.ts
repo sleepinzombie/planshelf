@@ -4,15 +4,16 @@
  * renders it.
  */
 
-import { createElement } from "react";
+import { createElement, Fragment } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { html } from "@/test/render";
 
+import { loadRepository } from "@/lib/catalog/load";
 import { summarise } from "@/lib/catalog/summary";
 import { twoProjectEntries } from "@/test/entries";
 
-import { ProjectLinks, Sidebar } from "./sidebar";
+import { ProblemCount, ProjectLinks, Sidebar } from "./sidebar";
 import { SidebarToggle } from "./sidebar-toggle";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
 
@@ -21,6 +22,37 @@ vi.mock("next/navigation", async (importOriginal) =>
     await importOriginal<typeof import("next/navigation")>(),
   ),
 );
+
+vi.mock("@/lib/catalog/load", () => ({ loadRepository: vi.fn() }));
+
+describe("ProblemCount", () => {
+  /**
+   * Renders the count for a repository with some entries that agrees with its index.
+   * @param entries - The entries.
+   * @returns The HTML.
+   */
+  const countOf = async (entries: typeof twoProjectEntries): Promise<string> => {
+    const catalog = { sha: "0".repeat(40), entries, drift: [], hasIndex: true };
+    vi.mocked(loadRepository).mockResolvedValueOnce({
+      status: "ok",
+      catalog,
+      snapshot: { sha: catalog.sha, entries: [] },
+    } as unknown as Awaited<ReturnType<typeof loadRepository>>);
+    return html(createElement(Fragment, null, await ProblemCount()));
+  };
+
+  it("counts what needs attention, and says to a screen reader what the number is", async () => {
+    expect(await countOf(twoProjectEntries)).toBe(
+      '<span class="sr-only">, needing attention: </span>1',
+    );
+  });
+
+  it("shows nothing when everything is in order, or when the repository cannot be read", async () => {
+    expect(await countOf(twoProjectEntries.slice(0, 1))).toBe("");
+    vi.mocked(loadRepository).mockResolvedValueOnce({ status: "error", kind: "unavailable" });
+    expect(await ProblemCount()).toBeNull();
+  });
+});
 
 describe("ProjectLinks", () => {
   const out = html(createElement(ProjectLinks, { projects: summarise(twoProjectEntries) }));
@@ -33,8 +65,13 @@ describe("ProjectLinks", () => {
   });
 
   it("keeps each project's initial for the rail, hidden from a screen reader", () => {
-    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">a<\/span>/);
-    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">b<\/span>/);
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">a</);
+    expect(out).toMatch(/<span aria-hidden="true" class="[^"]*uppercase[^"]*">b</);
+  });
+
+  it("gives neighbouring projects different colours", () => {
+    expect(out.indexOf("bg-project-1")).toBeGreaterThan(-1);
+    expect(out.indexOf("bg-project-2")).toBeGreaterThan(out.indexOf(">alpha</span>"));
   });
 });
 
@@ -65,7 +102,7 @@ describe("Sidebar", () => {
     for (const label of ["Dashboard", "List", "New", "Conventions", "Drift"]) {
       expect(out).toMatch(
         new RegExp(
-          `<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg><span [^>]*>${label}</span></a>`,
+          `<a [^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?</svg><span [^>]*>${label}</span>(<span [^>]*></span>)?</a>`,
         ),
       );
     }

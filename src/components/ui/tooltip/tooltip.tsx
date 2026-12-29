@@ -23,13 +23,33 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { ALIGN, tooltipPoint, type Side } from "./position";
+import { ALIGN, shiftInside, tooltipPoint, type Side } from "./position";
 
 /** How long the pointer must rest on the trigger before the tooltip shows, in milliseconds. */
 const HOVER_DELAY = 250;
 
 /** Where the tooltip is and what it says. */
 type Shown = { left: number; top: number };
+
+/**
+ * Puts the drawn tooltip at its point, then moves it back if that left part of it outside the
+ * window. It can only be measured once it is drawn. The position is set from script after the page
+ * is up, which the Content Security Policy allows: it only blocks a style attribute in the markup
+ * the server sends.
+ * @param tooltip - The tooltip, or null once it is gone.
+ * @param shown - The point it is placed at.
+ */
+const place = (tooltip: HTMLElement | null, shown: Shown): void => {
+  if (!tooltip) {
+    return;
+  }
+  tooltip.style.left = `${shown.left}px`;
+  tooltip.style.top = `${shown.top}px`;
+  const { clientWidth: width, clientHeight: height } = document.documentElement;
+  const shift = shiftInside(tooltip.getBoundingClientRect(), { width, height });
+  tooltip.style.left = `${shown.left + shift.x}px`;
+  tooltip.style.top = `${shown.top + shift.y}px`;
+};
 
 /**
  * Renders the trigger with a tooltip.
@@ -108,11 +128,9 @@ export const Tooltip = ({
         !disabled &&
         createPortal(
           <div
+            ref={(tooltip) => place(tooltip, shown)}
             aria-hidden="true"
-            className={`pointer-events-none fixed z-[60] rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground shadow-card ${ALIGN[side]}`}
-            // Set from script after the page is up, which the Content Security Policy allows. It
-            // only blocks a style attribute in the markup the server sends.
-            style={{ left: shown.left, top: shown.top }}
+            className={`pointer-events-none fixed z-[60] rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground shadow-float ${ALIGN[side]}`}
           >
             {label}
           </div>,

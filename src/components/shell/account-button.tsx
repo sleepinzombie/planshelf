@@ -45,11 +45,11 @@ export const AccountButton = ({
         ref={buttonRef}
         type="button"
         popoverTarget={popoverId}
-        className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface p-2 text-left text-sm transition-colors hover:bg-raised lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:border-0 lg:group-data-[collapsed=true]/side:bg-transparent lg:group-data-[collapsed=true]/side:p-0"
+        className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left text-sm transition-colors hover:bg-foreground/5 lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:p-0"
       >
         <span
           aria-hidden="true"
-          className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:size-10"
+          className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:size-9"
         >
           {initial}
           {avatarUrl && !failed && (

@@ -39,7 +39,7 @@ export const Switch = ({
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-line transition-colors ${on ? "bg-accent" : "bg-raised"}`}
     >
       <span
-        className={`size-4 rounded-full shadow-card transition-transform ${on ? "translate-x-6 bg-background" : "translate-x-1 bg-muted"}`}
+        className={`size-4 rounded-full shadow-sm transition-transform ${on ? "translate-x-6 bg-surface" : "translate-x-1 bg-muted"}`}
       />
     </span>
     <span>{children}</span>

@@ -14,7 +14,11 @@ describe("matchingPages", () => {
 
   it("keeps the pages whose name holds what was typed, ignoring case", () => {
     expect(matchingPages("DR")).toEqual([{ label: "Drift", href: "/drift" }]);
-    expect(matchingPages("o").map((page) => page.label)).toEqual(["Dashboard", "Conventions"]);
+    expect(matchingPages("o").map((page) => page.label)).toEqual([
+      "Dashboard",
+      "Conventions",
+      "Changelog",
+    ]);
     expect(matchingPages("sett")).toEqual([{ label: "Settings", href: "/settings" }]);
     expect(matchingPages("zzz")).toEqual([]);
   });

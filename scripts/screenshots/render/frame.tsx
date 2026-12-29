@@ -15,6 +15,7 @@ import { CommandPalette } from "@/components/shell/command-palette/command-palet
 import { ProjectLinks, Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { summarise } from "@/lib/catalog/summary";
+import { appVersion } from "@/lib/changelog/load";
 
 import { entries } from "../fixtures/repository";
 import { where } from "./location";
@@ -48,11 +49,12 @@ export const builtAssets = (): BuiltAssets => {
  * @param options.path - The page's address.
  * @param options.query - The page's query string, without the question mark.
  * @param options.collapsed - Whether the sidebar is a rail of icons.
+ * @param options.refresh - The header's refresh button, when the picture shows one of its states.
  * @returns The HTML of the frame and the page.
  */
 export const framed = (
   page: ReactElement,
-  options: { path: string; query?: string; collapsed?: boolean },
+  options: { path: string; query?: string; collapsed?: boolean; refresh?: ReactElement },
 ): string => {
   where.path = options.path;
   where.query = options.query ?? "";
@@ -60,8 +62,10 @@ export const framed = (
   const sidebar = createElement(Sidebar, {
     login: "example-user",
     toggle: createElement(SidebarToggle),
+    version: appVersion(),
   });
-  const frameProps = { collapsed: options.collapsed, sidebar, children: page };
+  const { collapsed, refresh } = options;
+  const frameProps = { collapsed, refresh, sidebar, children: page };
   const html = renderToStaticMarkup(
     createElement("div", null, createElement(AppFrame, frameProps), createElement(CommandPalette)),
   );
@@ -74,7 +78,8 @@ export const framed = (
 };
 
 /**
- * Wraps a frame in a complete document, in one colour scheme.
+ * Wraps a frame in a complete document, in one colour scheme. Transitions are off, or a picture could
+ * be taken while a link is still fading from the browser's own blue to its colour.
  * @param body - The HTML of the page.
  * @param theme - The colour scheme.
  * @param assets - The built stylesheets and font classes.
@@ -83,4 +88,4 @@ export const framed = (
  * @returns The document.
  */
 export const pageDocument = (body: string, theme: "light" | "dark", assets: BuiltAssets): string =>
-  `<!doctype html><html lang="en" data-theme="${theme}" class="${assets.fonts} h-full antialiased"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body class="min-h-full flex flex-col">${body}</body></html>`;
+  `<!doctype html><html lang="en" data-theme="${theme}" class="${assets.fonts} h-full antialiased"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}<style>*{transition:none!important}</style></head><body class="min-h-full flex flex-col">${body}</body></html>`;

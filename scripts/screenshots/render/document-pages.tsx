@@ -7,6 +7,7 @@ import { createElement, type ReactElement } from "react";
 
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
+import { PanelWidthProvider } from "@/components/panel/panel-width";
 import { ReferencedLinks } from "@/features/document/referenced-links";
 import { NO_REPO } from "@/lib/markdown/context";
 
@@ -33,7 +34,6 @@ const reader = (title: string, text: string, entry: boolean): ReactElement =>
     titles,
     githubUrl: GITHUB_URL,
     context: NO_REPO,
-    historyHref: `/history/${DOCUMENT}`,
   });
 
 /**
@@ -74,28 +74,26 @@ const referenceDetails = (): string => {
  */
 export const documentPages = (): Record<string, string> => {
   const viewPath = { path: `/view/${DOCUMENT}` };
-  const readerLog = framed(reader("Retry policy for webhooks", loggedDocumentText, true), viewPath);
   return {
     reader: framed(reader("Retry policy for webhooks", documentText, true), viewPath),
-    "reader-log": readerLog,
+    "reader-log": framed(reader("Retry policy for webhooks", loggedDocumentText, true), viewPath),
+    "wide-panel-still": framed(
+      <PanelWidthProvider initial={448}>
+        {reader("Retry policy for webhooks", loggedDocumentText, true)}
+      </PanelWidthProvider>,
+      viewPath,
+    ),
     diagrams: framed(reader("Webhook delivery diagrams", diagramsText, false), viewPath),
     log: framed(
       createElement(LogView, {
         title: "Retry policy for webhooks",
         entry: entries[0] ?? null,
         path: DOCUMENT,
-        titles,
         githubUrl: GITHUB_URL,
         context: NO_REPO,
-        historyHref: `/history/${DOCUMENT}`,
         entries: logEntries,
       }),
       { path: `/log/${DOCUMENT}` },
-    ),
-    // Nothing runs in the picture, so the list is opened in the markup to show what is inside it.
-    references: readerLog.replace(
-      /<details (?=[^>]*><summary[^>]*>Pull requests and issues mentioned)/,
-      "<details open ",
     ),
     "reference-details": referenceDetails(),
   };

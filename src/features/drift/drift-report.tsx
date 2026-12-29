@@ -55,7 +55,7 @@ export const DriftReport = ({
         aria-labelledby={`drift-${group.kind}`}
         className={`${CARD} flex flex-col gap-2`}
       >
-        <h2 id={`drift-${group.kind}`} className="text-lg font-semibold tracking-tight">
+        <h2 id={`drift-${group.kind}`} className="text-base font-semibold tracking-tight">
           {group.title} ({group.items.length})
         </h2>
         <p className="text-sm text-muted">{group.fix}</p>

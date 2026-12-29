@@ -32,7 +32,7 @@ type Match =
  * @param props.icon - An icon shown before the label.
  * @param props.label - The link's name as text, shown as a tooltip when the sidebar is a rail of icons, where the visible label is gone.
  * @param props.children - The link's label.
- * @param props.count - A number shown at the end, such as how many entries a project has.
+ * @param props.count - What is counted at the end, such as how many entries a project has.
  * @returns The link.
  * @example
  * <NavLink href="/drift" match={{ kind: "path", path: "/drift" }}>Drift</NavLink>
@@ -50,7 +50,7 @@ export const NavLink = ({
   icon?: ReactNode;
   label: string;
   children: ReactNode;
-  count?: number;
+  count?: ReactNode;
 }): ReactElement => {
   const { collapsed } = useSidebar();
   const pathname = usePathname() ?? "";
@@ -68,7 +68,7 @@ export const NavLink = ({
         prefetch={false}
         href={href}
         aria-current={current ? "page" : undefined}
-        className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-muted transition-colors lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:px-0 hover:bg-raised hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent"
+        className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-muted max-lg:py-2 transition-colors lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:px-0 hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/8 aria-[current=page]:font-medium aria-[current=page]:text-foreground"
       >
         {icon}
         <span className="min-w-0 truncate lg:group-data-[collapsed=true]/side:sr-only">

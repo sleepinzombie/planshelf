@@ -139,6 +139,18 @@ describe("ReferencedLinks with details", () => {
     expect(out).not.toContain('href="https://evil.example"');
   });
 
+  it("starts open when it is short, and closed when it would push the rest of the panel away", () => {
+    const short = html(
+      createElement(ReferencedLinks, { rows: [1, 2, 3, 4, 5].map((n) => row(n)) }),
+    );
+    const long = html(
+      createElement(ReferencedLinks, { rows: [1, 2, 3, 4, 5, 6].map((n) => row(n)) }),
+    );
+
+    expect(short).toMatch(/<details [^>]*open=""/);
+    expect(long).not.toMatch(/<details [^>]*open=""/);
+  });
+
   it("draws nothing for a document with no reference", () => {
     expect(html(createElement(ReferencedLinks, { rows: [], details: said({}) }))).toBe("");
   });

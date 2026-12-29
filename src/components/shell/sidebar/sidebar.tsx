@@ -1,7 +1,7 @@
 /**
  * @file The sidebar: the name, search, the pages, the projects with their counts, and the account.
- * The project list reads the repository, so it streams in behind a placeholder and the rest of the
- * sidebar, and the page, do not wait for it. If the repository cannot be read the list is left
+ * The project list and the number of problems read the repository, so they stream in and the rest of
+ * the sidebar, and the page, do not wait for them. If the repository cannot be read they are left
  * out, because the page itself already says so.
  */
 
@@ -10,9 +10,12 @@ import { Suspense, type ReactElement, type ReactNode } from "react";
 
 import { AccountMenu } from "@/components/shell/account-menu";
 import { Icon } from "@/components/ui/icon";
+import { Mark } from "@/components/ui/mark";
+import { projectColour } from "@/components/ui/project-colours";
 import { NavLink } from "./nav-link";
 import { SearchLauncher } from "@/components/shell/search-launcher";
 import { Skeleton } from "@/components/ui/skeleton";
+import { attentionItems } from "@/lib/catalog/attention";
 import { listHref, CONVENTIONS_HREF } from "@/lib/navigation/hrefs";
 import { loadRepository } from "@/lib/catalog/load";
 import { summarise, type ProjectSummary } from "@/lib/catalog/summary";
@@ -32,7 +35,7 @@ export const ProjectLinks = ({
   projects: readonly ProjectSummary[];
 }): ReactElement => (
   <ul className="flex flex-col gap-0.5">
-    {projects.map(({ project, total }) => (
+    {projects.map(({ project, total }, index) => (
       <li key={project}>
         <NavLink
           href={listHref({ project })}
@@ -43,13 +46,14 @@ export const ProjectLinks = ({
             <>
               <span
                 aria-hidden="true"
-                className="size-2 shrink-0 rounded-full bg-accent/60 lg:group-data-[collapsed=true]/side:hidden"
+                className={`size-2.5 shrink-0 rounded-sm ${projectColour(index)} lg:group-data-[collapsed=true]/side:hidden`}
               />
               <span
                 aria-hidden="true"
-                className="hidden size-6 shrink-0 items-center justify-center rounded-md bg-accent-soft text-xs font-semibold text-accent uppercase lg:group-data-[collapsed=true]/side:flex"
+                className="relative hidden size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface text-xs font-semibold text-foreground uppercase lg:group-data-[collapsed=true]/side:flex"
               >
                 {[...project][0]}
+                <span className={`absolute inset-x-0 bottom-0 h-0.75 ${projectColour(index)}`} />
               </span>
             </>
           }
@@ -86,6 +90,21 @@ const ProjectsPlaceholder = (): ReactElement => (
   </div>
 );
 
+/**
+ * How many things need attention, read from the repository. A screen reader hears what is counted.
+ * @returns The number, or nothing when everything is in order or the repository could not be read.
+ */
+export const ProblemCount = async (): Promise<ReactElement | null> => {
+  const result = await loadRepository();
+  const count = result.status === "ok" ? attentionItems(result.catalog).length : 0;
+  return count === 0 ? null : (
+    <>
+      <span className="sr-only">, needing attention: </span>
+      {count}
+    </>
+  );
+};
+
 /** The pages the sidebar links to, in its order. */
 const PAGES = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -103,16 +122,19 @@ const PAGES = [
  * @param props.avatarUrl - The address of the user's profile picture, when there is one.
  * @param props.theme - The colour scheme in force, or undefined when following the system.
  * @param props.toggle - The button that collapses the sidebar, which sits beside the name.
+ * @param props.version - The app's version, shown in the account menu.
  * @returns The content.
  * @example
- * <Sidebar login="example-user" theme="dark" />
+ * <Sidebar login="example-user" theme="dark" version="1.2.3" />
  */
 export const Sidebar = ({
   login,
   avatarUrl,
   theme,
   toggle,
+  version,
 }: {
+  version?: string;
   login: string;
   avatarUrl?: string;
   theme?: ForcedTheme;
@@ -120,10 +142,7 @@ export const Sidebar = ({
 }): ReactElement => (
   <div className="flex min-h-full flex-col gap-5 text-sm">
     <div className="flex items-center gap-2.5 px-2 lg:group-data-[collapsed=true]/side:flex-col lg:group-data-[collapsed=true]/side:px-0">
-      <span
-        aria-hidden="true"
-        className="size-6 rounded-lg bg-linear-to-br from-accent to-fuchsia-500"
-      />
+      <Mark />
       <span className="text-base font-semibold tracking-tight lg:group-data-[collapsed=true]/side:sr-only">
         Planshelf
       </span>
@@ -139,6 +158,13 @@ export const Sidebar = ({
               match={href === "/entries" ? { kind: "list" } : { kind: "path", path: href }}
               icon={<Icon icon={icon} />}
               label={label}
+              count={
+                href === "/drift" ? (
+                  <Suspense>
+                    <ProblemCount />
+                  </Suspense>
+                ) : undefined
+              }
             >
               {label}
             </NavLink>
@@ -147,7 +173,7 @@ export const Sidebar = ({
       </ul>
     </nav>
     <nav aria-label="Projects">
-      <h2 className="px-2.5 pb-1.5 text-xs font-medium tracking-wider text-muted uppercase lg:group-data-[collapsed=true]/side:sr-only">
+      <h2 className="px-2.5 pb-1.5 text-xs font-medium text-muted lg:group-data-[collapsed=true]/side:sr-only">
         Projects
       </h2>
       <Suspense fallback={<ProjectsPlaceholder />}>
@@ -155,7 +181,7 @@ export const Sidebar = ({
       </Suspense>
     </nav>
     <div className="mt-auto">
-      <AccountMenu login={login} avatarUrl={avatarUrl} theme={theme} />
+      <AccountMenu login={login} avatarUrl={avatarUrl} theme={theme} version={version} />
     </div>
   </div>
 );

@@ -25,6 +25,7 @@ const TOP_LEVEL: Readonly<Record<string, string>> = {
   drift: "Drift",
   conventions: "Conventions",
   settings: "Settings",
+  changelog: "Changelog",
 };
 
 /** The pages about one file, with the name each is shown as. */

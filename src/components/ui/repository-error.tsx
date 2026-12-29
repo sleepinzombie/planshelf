@@ -49,7 +49,7 @@ const MESSAGES: Record<GitHubErrorKind, { title: string; detail: string }> = {
 export const RepositoryError = ({ kind }: { kind: GitHubErrorKind }): ReactElement => {
   const message = MESSAGES[kind];
   return (
-    <section role="alert" className="rounded-2xl border border-bad/40 bg-bad/5 p-6">
+    <section role="alert" className="rounded-xl border border-bad/40 bg-bad/5 p-6">
       <h1 className="text-xl font-semibold tracking-tight">{message.title}</h1>
       <p className="mt-2 text-muted">{message.detail}</p>
       {kind === "unauthorized" && (

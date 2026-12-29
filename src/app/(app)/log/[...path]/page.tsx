@@ -13,7 +13,7 @@ import { datedLogOf } from "@/lib/markdown/dated-log";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { LogView } from "@/features/document/log-view";
 import { getRepoConfig } from "@/lib/github/config";
-import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
+import { githubFileUrl } from "@/lib/navigation/hrefs";
 import { parseViewPath } from "@/lib/navigation/paths";
 
 /**
@@ -45,10 +45,8 @@ const Log = async ({ params }: PageProps<"/log/[...path]">) => {
       title={result.entry.title}
       entry={result.entry}
       path={path}
-      titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}
       context={repoContextFor(result, repo)}
-      historyHref={historyHref(path)}
       entries={entries}
     />
   );

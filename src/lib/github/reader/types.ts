@@ -68,6 +68,14 @@ export type Snapshot = {
 /** Reads snapshots of the repository. */
 export type Reader = {
   /**
+   * Finds the head commit of the default branch as the user the token belongs to, and reads nothing
+   * else.
+   * @param token - The signed-in user's access token.
+   * @returns The head commit's SHA.
+   * @throws {GitHubError} When GitHub refuses, cannot be reached, or answers something unusable.
+   */
+  readonly headSha: (token: string) => Promise<string>;
+  /**
    * Opens a snapshot of the repository's default branch as the user the token belongs to.
    * @param token - The signed-in user's access token.
    * @returns The snapshot.

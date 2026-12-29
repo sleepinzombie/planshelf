@@ -24,6 +24,7 @@ import { LOG_SLOT_TAG, replaceLogLists } from "@/lib/markdown/log-section";
 import { MERMAID_TAG } from "@/lib/markdown/mermaid-blocks";
 import { markdownToHast } from "@/lib/markdown/processor";
 import { referencesOf, type MentionedReference } from "@/lib/markdown/reference-list";
+import { dropRepeatedTitle } from "@/lib/markdown/repeated-title";
 import { headingsOf, type Heading } from "@/lib/markdown/toc";
 
 /** A document turned into elements, with its headings. */
@@ -85,12 +86,14 @@ export const markdownBody = (children: ReactNode): ReactElement => (
  * @param body - The Markdown text, without front matter.
  * @param context - The repository the document is in.
  * @param log - What to show in place of the lists of the Log section, if anything.
+ * @param title - The title the page shows, if the document should not repeat it.
  * @returns The elements and headings, or null when the text cannot be processed.
  */
 const convert = (
   body: string,
   context: RepoContext | undefined,
   log: ReactNode,
+  title: string | undefined,
 ): {
   elements: ReactNode;
   headings: Heading[];
@@ -99,6 +102,9 @@ const convert = (
 } | null => {
   try {
     const tree = markdownToHast(body, context);
+    if (title !== undefined) {
+      dropRepeatedTitle(tree, title);
+    }
     // Read before the log's list is swapped for a card, or a reference only the log names is lost.
     const references = referencesOf(tree);
     const swapped = log !== undefined && log !== null && replaceLogLists(tree);
@@ -129,6 +135,8 @@ const convert = (
  * points anywhere.
  * @param log - What to show in place of the lists of the Log section, such as its latest entries.
  * The section's heading stays. Left out, the document is shown as it is written.
+ * @param title - The title the page shows above the document. An opening heading that says the same
+ * is then left out. Without it every heading is shown.
  * @returns The rendered file, its headings, its digest and the references it mentions.
  * @example
  * const { content, headings } = renderMarkdown(await snapshot.readText(entry));
@@ -137,9 +145,10 @@ export const renderMarkdown = (
   source: string,
   context?: RepoContext,
   log?: ReactNode,
+  title?: string,
 ): RenderedMarkdown => {
   const body = stripFrontMatter(source);
-  const converted = convert(body, context, log);
+  const converted = convert(body, context, log, title);
   return {
     headings: converted?.headings ?? [],
     digest: converted?.digest ?? NO_DIGEST,

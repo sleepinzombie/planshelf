@@ -31,7 +31,7 @@ actions pinned to full commit SHAs.
 | `e2e` | `bun run build`, then Playwright (`bun run e2e`) drives the built app in Chromium against a fake GitHub loaded into the server: sign-in, reading, the command palette, editing, creating, the preview and the synced scrolling. It uses no secrets, uploads its report only when it fails, and is not required by any ruleset |
 | `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
-| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release |
+| `release-version` | `scripts/release/check-version.mjs`, on pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release, and `CHANGELOG.md` has a section for it with nothing left under "Unreleased" |
 
 `.github/workflows/release.yml` runs when `release` moves. It has no permissions except `contents: write` for its
 one job, uses no third-party actions and reads only GitHub's own context values and `package.json` at the release
@@ -124,6 +124,10 @@ to begin their own plans repository. It is outside this repository's code and is
   something works without a script, it means that server-rendered markup, not what a script-less browser displays.
 - `cacheComponents` and `partialPrefetching` are off in `next.config.ts`. They prerender static shells, which
   cannot carry a per-request Content Security Policy nonce.
+- The button at the right of the header calls `router.refresh()`, which renders the page and the sidebar again and drops
+  the pages the browser keeps for Back and Forward, with no reload. The Edit and New pages have no button, and their
+  forms keep the commit they were loaded at, so a save is still refused when the repository has moved since. An image
+  replaced under the same name needs a reload, because its address does not change.
 - `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
@@ -148,17 +152,36 @@ to begin their own plans repository. It is outside this repository's code and is
 - On a wide screen the sidebar can be collapsed to a rail of icons. The choice is a plain `planshelf-sidebar` cookie
   (`collapsed`, one year, no secret) that the browser sets when the toggle is pressed and the app layout reads, so the
   first response already has the right width. No cookie means open. A phone always gets the full sidebar as a drawer.
+- The panel beside a document, or beside the list, can be made wider or narrower where it is a column. The choice is a plain
+  `planshelf-panel` cookie (a whole number of pixels, one year, no secret) that the browser sets when the line is moved
+  and the app layout reads, kept between 224 and 768 pixels. The width reaches the page as the `width` attribute of an
+  empty SVG, because the Content Security Policy does not allow a style attribute, and the stylesheet limits it to 40% of
+  the window. No cookie means 288 pixels.
+- On a wide screen choosing a row of the list shows a preview beside it. Turning that off is a plain `planshelf-preview`
+  cookie (`off`, one year, no secret) that the browser sets when the button is pressed and the app layout reads. No cookie
+  means on. Which entry is shown is in the address (`entry`), and only a path the repository's own listing has is read.
 - Markdown from the repository is untrusted. It goes through a fixed pipeline (`src/lib/markdown/`): parsed with
   GitHub's extensions, raw HTML parsed like a browser would, then sanitised against a GitHub-like allowlist before
   anything the app adds itself, and rendered to React elements, never inserted as an HTML string. Ids carry a
   `user-content-` prefix, classes and inline styles from a file are removed, and the styles for rendered Markdown
   are a stylesheet served from the app's own origin, so the Content Security Policy needs no `unsafe-inline`. An XSS
   suite (`src/components/markdown/xss.test.ts`) attacks the pipeline on every change.
+- The app's version and its Changelog page come from `package.json` and `CHANGELOG.md`, read from disk as the page
+  renders, so they describe the running build and ask GitHub for nothing. `outputFileTracingIncludes` in
+  `next.config.ts` ships both files with every route.
 - The command palette (Cmd+K or Ctrl+K, or the sidebar's search field) is a script on the page. It asks
   `GET /api/search?q=<words>`, which needs a session like every route under `/api`, reads with the user's token,
   runs the same search as the search page (every word, plain text, query cut to 100 characters) and answers at most
   eight entries with a short snippet, `Cache-Control: private, no-store`. Without a script the sidebar's search is a
   form that goes to the search page.
+- The Settings choice of what happens on a new commit is a plain `planshelf-watch` cookie (`dot` or `auto`, one year,
+  no secret). No cookie means nothing is checked. Otherwise the header asks `GET /api/head` while the tab is visible,
+  and when it is returned to, never on the Edit and New pages. How often is a second cookie, `planshelf-watch-every`,
+  which holds 15, 60 or 300 seconds, with 30 when there is none. The route needs a session, asks GitHub
+  for the head commit with the user's token and a conditional request, and answers `Cache-Control: private, no-store`.
+  A commit other than the one the page was rendered at marks the refresh button or refreshes the page. The layout is
+  not rendered again on moving between pages, so the first check after a move can report a commit the page already
+  shows, because the sidebar does not.
 - Links and images in a document are pointed at the right place after sanitising, from the repository's own file
   list and never copied from the file. A relative link to a plan or doc becomes a page of the app, one to the
   README becomes the Conventions page, one to any other file of the repository goes to GitHub at the commit that
@@ -176,7 +199,12 @@ to begin their own plans repository. It is outside this repository's code and is
   The address is `https://github.com/<owner>/<name>/issues/<number>`, built from digits and a repository that matches
   `owner/name`, with each part encoded, and GitHub sends a pull request opened this way to its own page. Each link
   carries a `data-reference` attribute with the reference it stands for.
-- The Read tab of a plan or doc has a collapsible list of the pull requests and issues it mentions, after the digest.
+- The Read page of a document has a side panel (`src/features/document/side-panel.tsx`) with its details, digest, contents,
+  mentioned pull requests and issues, and newest log entry. It is one `details` element: folded above the text on a
+  narrower screen, and shown as a column from the `xl` width by the stylesheet, which overrides `::details-content`. A
+  browser without that selector keeps the folded form. The tabs that lead to a document's other pages are links the page
+  renders, placed in the header by the stylesheet from the `lg` width.
+- That panel lists the pull requests and issues the document mentions, open when there are at most five.
   It is read from the links described above, the log's included, so what is listed is exactly what is linked. Each row
   shows the link, how many places mention it, the first and last date of the log entries that name it, and a Merged
   marker when a log entry tagged Merged names that reference and no other. A document with no reference has no list.

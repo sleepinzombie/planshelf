@@ -7,11 +7,32 @@
 /** Where the Conventions page is. */
 export const CONVENTIONS_HREF = "/conventions";
 
+/** Where the Changelog page is. */
+export const CHANGELOG_HREF = "/changelog";
+
+/**
+ * Builds the address of a release of the app itself on GitHub.
+ * @param version - The version, without the `v`.
+ * @returns The address of its release.
+ * @example
+ * releaseUrl("1.2.3"); // "https://github.com/sleepinzombie/planshelf/releases/tag/v1.2.3"
+ */
+export const releaseUrl = (version: string): string =>
+  `https://github.com/sleepinzombie/planshelf/releases/tag/v${version}`;
+
 /** The `status` value of the list that shows every entry, finished and retired ones included. */
 export const ALL_STATUSES = "all";
 
-/** The filters of the list that an address can set. An empty one means no restriction. */
-export type ListFilters = Partial<Record<"project" | "type" | "status" | "kind", string>>;
+/** The `sort` value of the list that shows the newest entries first, not grouped by project. */
+export const NEWEST_FIRST = "newest";
+
+/**
+ * What an address of the list can set. An empty one means no restriction, or the usual order. The
+ * `entry` is the path of the one shown beside the list.
+ */
+export type ListFilters = Partial<
+  Record<"project" | "type" | "status" | "kind" | "sort" | "entry", string>
+>;
 
 /**
  * Builds the address of the list with some filters set.

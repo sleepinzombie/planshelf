@@ -4,9 +4,32 @@
 
 import { describe, expect, it } from "vitest";
 
-import { ALIGN, GAP, tooltipPoint, type Side } from "./position";
+import { ALIGN, EDGE, GAP, shiftInside, tooltipPoint, type Side } from "./position";
 
 const box = { left: 100, top: 200, right: 140, bottom: 230 };
+
+describe("shiftInside", () => {
+  const view = { width: 400, height: 300 };
+
+  it("leaves a tooltip that fits where it is", () => {
+    expect(shiftInside(box, view)).toEqual({ x: 0, y: 0 });
+  });
+
+  it("moves a tooltip that sticks out back from each edge", () => {
+    expect(shiftInside({ left: 350, top: 280, right: 430, bottom: 310 }, view)).toEqual({
+      x: -30 - EDGE,
+      y: -10 - EDGE,
+    });
+    expect(shiftInside({ left: -20, top: -5, right: 60, bottom: 25 }, view)).toEqual({
+      x: 20 + EDGE,
+      y: 5 + EDGE,
+    });
+  });
+
+  it("keeps the start of a tooltip that is too wide in view", () => {
+    expect(shiftInside({ left: 50, top: 50, right: 550, bottom: 80 }, view).x).toBe(EDGE - 50);
+  });
+});
 
 describe("tooltipPoint", () => {
   it("puts the point a gap away from the middle of the edge that faces the tooltip", () => {

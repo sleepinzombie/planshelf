@@ -39,13 +39,13 @@ export const BackToTop = (): ReactElement => {
 
   return (
     <>
-      <span ref={marker} aria-hidden="true" className="block h-px" />
+      <span ref={marker} aria-hidden="true" className="-mb-px block h-px" />
       {below && (
         <Tooltip label="Back to top" side="left">
           <button
             type="button"
             onClick={toTop}
-            className="fixed right-4 bottom-4 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:text-foreground sm:right-6 sm:bottom-6"
+            className="fixed right-4 bottom-4 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-float transition-colors hover:text-foreground sm:right-6 sm:bottom-6"
           >
             <span className="sr-only">Back to top</span>
             <Icon icon={ArrowUp} className="size-5" />

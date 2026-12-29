@@ -7,6 +7,8 @@
 
 import { notFound } from "next/navigation";
 
+import { DocumentTabs } from "@/features/document/document-tabs";
+import { loadTabs } from "@/features/document/load-tabs";
 import { RepositoryError } from "@/components/ui/repository-error";
 import { ChangesView } from "@/features/history/changes-view/changes-view";
 import { loadChanges } from "@/features/history/load-history";
@@ -37,17 +39,21 @@ const Changes = async ({ params, searchParams }: PageProps<"/changes/[...path]">
   if (result.status === "error") {
     return <RepositoryError kind={result.kind} />;
   }
+  const tabs = await loadTabs(path);
   return (
-    <ChangesView
-      title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
-      path={path}
-      commits={result.commits}
-      latest={result.latest}
-      since={result.since}
-      beforeFirst={result.beforeFirst}
-      date={since === null ? date : null}
-      comparison={result.comparison}
-    />
+    <>
+      {tabs && <DocumentTabs {...tabs} current="changes" />}
+      <ChangesView
+        title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
+        path={path}
+        commits={result.commits}
+        latest={result.latest}
+        since={result.since}
+        beforeFirst={result.beforeFirst}
+        date={since === null ? date : null}
+        comparison={result.comparison}
+      />
+    </>
   );
 };
 

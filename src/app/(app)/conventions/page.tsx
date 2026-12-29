@@ -5,10 +5,11 @@
 
 import { DocumentView } from "@/features/document/document-view";
 import { RepositoryError } from "@/components/ui/repository-error";
+import { PAGE_TITLE } from "@/components/ui/styles";
 import { getRepoConfig } from "@/lib/github/config";
 import { loadDocument, repoContextFor } from "@/features/document/load-document";
 import { README_PATH } from "@/lib/catalog/entries";
-import { githubFileUrl, historyHref } from "@/lib/navigation/hrefs";
+import { githubFileUrl } from "@/lib/navigation/hrefs";
 
 /**
  * Renders the README, or says why it could not be shown.
@@ -22,7 +23,7 @@ const Conventions = async () => {
   if (result.status === "not-found") {
     return (
       <section>
-        <h1 className="text-3xl font-semibold tracking-tight">Conventions</h1>
+        <h1 className={PAGE_TITLE}>Conventions</h1>
         <p className="mt-2 text-muted">The repository has no README.md.</p>
       </section>
     );
@@ -37,7 +38,6 @@ const Conventions = async () => {
       titles={result.titles}
       githubUrl={githubFileUrl(repo, result.sha, result.path)}
       context={repoContextFor(result, repo)}
-      historyHref={historyHref(README_PATH)}
     />
   );
 };

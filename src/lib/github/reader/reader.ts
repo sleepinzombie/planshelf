@@ -130,5 +130,5 @@ export const createReader = (options: ReaderOptions): Reader => {
     return { sha, entries, readText, readBytes, history, readAt };
   };
 
-  return { openSnapshot };
+  return { openSnapshot, headSha: http.headSha };
 };

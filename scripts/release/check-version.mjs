@@ -1,7 +1,7 @@
 /**
  * @file Fails when the version in `package.json` cannot be released: it is not a plain
  * `major.minor.patch` version, its tag already exists, or it is not higher than the latest
- * release. It runs on pull requests into `release`, so a release that forgot its version bump is
+ * release, and when `CHANGELOG.md` does not say what is in it. It runs on pull requests into `release`, so a release that forgot its version bump is
  * stopped before it is merged, not after production has already moved.
  *
  * Run it from the repository root, with the tags fetched:
@@ -11,8 +11,10 @@
  * ```
  */
 
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { checkChangelog } from "./changelog.mjs";
 import {
   compareVersions,
   latestVersion,
@@ -57,7 +59,9 @@ export const checkVersion = (version, tags) => {
  */
 export const run = () => {
   const version = readPackageVersion();
-  const problem = checkVersion(version, releaseTags());
+  const problem =
+    checkVersion(version, releaseTags()) ??
+    checkChangelog(readFileSync("CHANGELOG.md", "utf8"), version);
   if (problem) {
     console.error(problem);
     return EXIT_FAILED;

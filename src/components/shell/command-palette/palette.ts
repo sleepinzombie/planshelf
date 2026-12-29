@@ -6,7 +6,7 @@
 
 import type { Entry } from "@/lib/catalog/entries";
 import { hasKnownStatus } from "@/lib/catalog/statuses";
-import { CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
+import { CHANGELOG_HREF, CONVENTIONS_HREF, viewHref } from "@/lib/navigation/hrefs";
 import { parseQuery, type SearchResult } from "@/lib/catalog/search";
 
 /** How many results the palette lists. The search page lists more. */
@@ -45,7 +45,7 @@ export type PalettePage = {
   href: string;
 };
 
-/** The pages of the app: the ones the sidebar lists, in its order, then Settings, which is in the account menu. */
+/** The pages of the app: the ones the sidebar lists, in its order, then the ones in the account menu. */
 export const PALETTE_PAGES: readonly PalettePage[] = [
   { label: "Dashboard", href: "/" },
   { label: "List", href: "/entries" },
@@ -53,6 +53,7 @@ export const PALETTE_PAGES: readonly PalettePage[] = [
   { label: "Conventions", href: CONVENTIONS_HREF },
   { label: "Drift", href: "/drift" },
   { label: "Settings", href: "/settings" },
+  { label: "Changelog", href: CHANGELOG_HREF },
 ];
 
 /**

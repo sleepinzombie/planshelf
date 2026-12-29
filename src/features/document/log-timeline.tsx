@@ -29,7 +29,7 @@ const LogDay = ({ group, context }: { group: LogGroup; context: RepoContext }): 
       <span
         aria-hidden
         className={`absolute top-1.5 -left-[30.5px] size-3 rounded-full border-2 ${
-          released ? "border-ok bg-ok" : "border-accent bg-background"
+          released ? "border-ok bg-ok" : "border-accent bg-surface"
         }`}
       />
       <h2 className="flex flex-wrap items-baseline gap-x-2 text-base font-semibold">
@@ -46,7 +46,7 @@ const LogDay = ({ group, context }: { group: LogGroup; context: RepoContext }): 
         {group.items.map(({ entry, tags }, index) => (
           <li
             key={index}
-            className={`flex flex-col gap-2 rounded-xl border px-4 py-3 ${
+            className={`flex flex-col gap-2 rounded-xl border px-4 py-3 text-[0.96875rem] ${
               tags.version !== null ? "border-ok/40 bg-ok/5" : "border-line bg-surface"
             }`}
           >
