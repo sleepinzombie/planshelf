@@ -8,6 +8,8 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 ## Unreleased
 
+## 1.9.0 - 2026-12-29
+
 ### Added
 
 - A button in the header that refreshes the content, so a change made elsewhere shows without reloading the page. [#240](https://github.com/sleepinzombie/planshelf/pull/240)
