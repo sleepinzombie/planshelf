@@ -30,6 +30,23 @@ test("reads the repository: the dashboard, a plan and its history", async ({ pag
   await expect(page.getByText("Add the example files")).toBeVisible();
 });
 
+test("answers 404 for an address it does not have, and asks a stranger to sign in", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  const response = await page.goto("/no/such/page");
+  expect(response?.status()).toBe(404);
+  // The fixtures fail the test on a Content Security Policy error, which an unnonced page would raise.
+  await expect(page.getByRole("heading", { name: "Not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the start" }).click();
+  await expect(page.getByRole("link", { name: "example-project" }).first()).toBeVisible();
+
+  await context.clearCookies();
+  const stranger = await page.request.get("/no/such/page", { maxRedirects: 0 });
+  expect(stranger.status()).toBe(303);
+});
+
 test("finds an entry with the command palette", async ({ page }) => {
   await signIn(page);
   await page.keyboard.press("Control+k");
