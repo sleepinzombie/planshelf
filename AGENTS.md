@@ -56,6 +56,7 @@ src/
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
 │  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+│  ├─ panel/            the panel beside a document or the list: its width, the details, the latest log entries
 │  ├─ diff/             the views of a comparison, shared by history and the editor
 │  └─ ui/               small building blocks: icon, tooltip/, badge, chip, skeleton, styles
 ├─ lib/                 logic with no UI
@@ -65,7 +66,7 @@ src/
 │  ├─ changelog/        the app's own version and CHANGELOG.md
 │  ├─ catalog/          reading the repository into entries, statuses, summaries, search
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
-│  ├─ preferences/      the theme and sidebar cookies
+│  ├─ preferences/      the cookies that remember a choice: theme, sidebar, panel, preview
 │  ├─ format/           dates
 │  └─ text/             where a line ends, for data and for Markdown
 ├─ test/                helpers and made-up fixtures that tests share
