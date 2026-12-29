@@ -31,7 +31,7 @@ bun run lint         # ESLint, including the documentation and function-style ru
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, in Node, and in happy-dom for the files that ask for it
 bun run build
-bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run smoke <origin>  # anonymous checks of every route on a running server; add --site when PUBLIC_SITE is on
 bun run e2e          # browser tests of the built app against a fake GitHub; build first
 bun run bump         # set the version for the next release; see docs/releasing.md
 ```
@@ -54,6 +54,7 @@ src/
 │                       root layout around `root-document.tsx`, and `(plain)` answers unknown addresses
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  ├─ changelog/  dashboard/  entries/  document/  history/  search/  drift/  editor/  settings/
+│  └─ site/             the public home page, which may not read anything private
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
 │  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
@@ -69,6 +70,7 @@ src/
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
 │  ├─ preferences/      the cookies that remember a choice: theme, sidebar, panel, preview
 │  ├─ format/           dates
+│  ├─ site/             whether the public home page is on
 │  └─ text/             where a line ends, for data and for Markdown
 ├─ test/                helpers and made-up fixtures that tests share
 └─ proxy.ts             the request gate
