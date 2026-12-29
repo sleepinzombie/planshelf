@@ -5,7 +5,7 @@
  * a token can get has a rule.
  */
 
-import { createHighlighterCoreSync } from "shiki/core";
+import { codeToTokensWithThemes, createHighlighterCoreSync } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import bash from "shiki/langs/bash.mjs";
 import c from "shiki/langs/c.mjs";
@@ -60,6 +60,10 @@ export type HighlightToken = {
 const MAX_CODE_LENGTH = 50_000;
 const MAX_LINE_LENGTH = 2_000;
 const TIME_LIMIT_MS = 500;
+
+// The limit is for one line, and the first lines in a language also pay for compiling its grammar. What
+// was compiled is kept, so another try gets further, and a block that is still too slow is shown plain.
+const MAX_TRIES = 5;
 
 const highlighter = createHighlighterCoreSync({
   themes: [oneLight, oneDarkPro],
@@ -119,36 +123,96 @@ const hexOf = (color: string | undefined): string | null => {
 export const isKnownLanguage = (lang: string): boolean =>
   highlighter.getLoadedLanguages().includes(lang.toLowerCase());
 
+/** Thrown when a line was not finished within the time limit. */
+class StoppedEarly extends Error {}
+
+/**
+ * Passes on what a grammar made of a line, if it got to the end of it.
+ * @param result - The result for the line.
+ * @returns The same result.
+ */
+const finished = <Result extends { stoppedEarly: boolean }>(result: Result): Result => {
+  if (result.stoppedEarly) {
+    throw new StoppedEarly();
+  }
+  return result;
+};
+
+/**
+ * The highlighter with grammars that refuse a line they did not finish. Shiki does not pass on that a
+ * line was stopped, and would return it with its rest in one colour. Each grammar is a layer over the
+ * real one, which keeps what it compiled and is not changed.
+ */
+const strict: typeof highlighter = {
+  ...highlighter,
+  /**
+   * Finds a grammar.
+   * @param name - The language.
+   * @returns The grammar.
+   */
+  getLanguage: (name) => {
+    const grammar = highlighter.getLanguage(name);
+    return Object.assign(Object.create(grammar) as typeof grammar, {
+      /**
+       * Splits a line into tokens with their scopes.
+       * @param line - The line, the state before it and the time limit.
+       * @returns The tokens and the state after the line.
+       */
+      tokenizeLine: (...line: Parameters<typeof grammar.tokenizeLine>) =>
+        finished(grammar.tokenizeLine(...line)),
+      /**
+       * Splits a line into tokens in the binary format.
+       * @param line - The line, the state before it and the time limit.
+       * @returns The tokens and the state after the line.
+       */
+      tokenizeLine2: (...line: Parameters<typeof grammar.tokenizeLine2>) =>
+        finished(grammar.tokenizeLine2(...line)),
+    });
+  },
+};
+
+/**
+ * Colours source code once.
+ * @param code - The code, without its final newline.
+ * @param lang - The name of a known language, in lower case.
+ * @returns The lines.
+ */
+const colour = (code: string, lang: string): HighlightToken[][] =>
+  codeToTokensWithThemes(strict, code, {
+    lang,
+    themes: { light: "one-light", dark: "one-dark-pro" },
+    tokenizeMaxLineLength: MAX_LINE_LENGTH,
+    tokenizeTimeLimit: TIME_LIMIT_MS,
+  }).map((line) =>
+    line.map((token) => ({
+      content: token.content,
+      light: hexOf(token.variants.light?.color),
+      dark: hexOf(token.variants.dark?.color),
+      fontStyle: Number(token.variants.light?.fontStyle ?? 0),
+    })),
+  );
+
 /**
  * Splits source code into lines of coloured tokens.
  * @param code - The code, without its final newline.
  * @param lang - A language that `isKnownLanguage` accepts.
- * @returns The lines, or null when the code is too large or the grammar gave up, in which case it
- * should be shown without colour.
+ * @returns The lines, or null when the code is too large, too slow to colour or the grammar failed, in
+ * which case it should be shown without colour.
  */
 export const highlight = (code: string, lang: string): HighlightToken[][] | null => {
   if (code.length > MAX_CODE_LENGTH) {
     return null;
   }
-  try {
-    return highlighter
-      .codeToTokensWithThemes(code, {
-        lang: lang.toLowerCase(),
-        themes: { light: "one-light", dark: "one-dark-pro" },
-        tokenizeMaxLineLength: MAX_LINE_LENGTH,
-        tokenizeTimeLimit: TIME_LIMIT_MS,
-      })
-      .map((line) =>
-        line.map((token) => ({
-          content: token.content,
-          light: hexOf(token.variants.light?.color),
-          dark: hexOf(token.variants.dark?.color),
-          fontStyle: Number(token.variants.light?.fontStyle ?? 0),
-        })),
-      );
-  } catch {
-    return null;
+  for (let tries = 0; tries < MAX_TRIES; tries += 1) {
+    try {
+      return colour(code, lang.toLowerCase());
+    } catch (error) {
+      if (!(error instanceof StoppedEarly)) {
+        return null;
+      }
+    }
   }
+  return null;
 };
 
 /**
