@@ -17,8 +17,10 @@ import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { ThemeProvider } from "@/components/shell/theme-provider";
 import { PanelWidthProvider } from "@/components/panel/panel-width";
 import { requireUser } from "@/lib/auth/viewer";
+import { PreviewChoiceProvider } from "@/features/entries/preview/preview-choice";
 import { appVersion } from "@/lib/changelog/load";
 import { PANEL_COOKIE, parsePanelWidth } from "@/lib/preferences/panel";
+import { PREVIEW_COOKIE, isPreviewOn } from "@/lib/preferences/preview";
 import { SIDEBAR_COOKIE, isCollapsed } from "@/lib/preferences/sidebar";
 import { THEME_COOKIE, forcedTheme } from "@/lib/preferences/theme";
 import {
@@ -66,7 +68,9 @@ const AppLayout = async ({ children }: LayoutProps<"/">) => {
         }
       >
         <PanelWidthProvider initial={parsePanelWidth(jar.get(PANEL_COOKIE)?.value)}>
-          {children}
+          <PreviewChoiceProvider initial={isPreviewOn(jar.get(PREVIEW_COOKIE)?.value)}>
+            {children}
+          </PreviewChoiceProvider>
         </PanelWidthProvider>
       </AppFrame>
       <CommandPalette />

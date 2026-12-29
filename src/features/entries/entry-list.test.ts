@@ -152,6 +152,24 @@ describe("EntryList", () => {
     expect(list({ project: "nowhere" })).toMatch(/<option value="nowhere" selected="">/);
   });
 
+  it("shows the preview of the chosen entry, marks its row and drops it from the tabs and filters", () => {
+    const chosen = entries[0]!.path;
+    const out = html(
+      createElement(EntryList, {
+        entries,
+        filters: parseFilters({ type: "plan" }),
+        chosen,
+        preview: "What it says",
+      }),
+    );
+
+    expect(out).toMatch(/<aside aria-label="Preview".*What it says/);
+    expect(out.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(out).toMatch(new RegExp(`<a [^>]*data-entry="${chosen}"[^>]*aria-current="true"`));
+    expect(out).not.toMatch(/[?;]entry=/);
+    expect(list()).not.toContain('aria-label="Preview"');
+  });
+
   it("says when nothing matches", () => {
     expect(list({ project: "nowhere" })).toContain("Nothing matches these filters.");
   });
