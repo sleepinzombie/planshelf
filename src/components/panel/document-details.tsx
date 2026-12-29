@@ -1,5 +1,5 @@
 /**
- * @file The rows at the top of a document's side panel that say what its front matter does: its
+ * @file The rows in the panel beside a document, or beside the list, that say what its front matter does: its
  * status, where it belongs, when it was started and updated, which repositories it touches and what
  * it replaces and relates to, and then where the file is. Everything that comes from the file is
  * shown as text, never as markup of its own.

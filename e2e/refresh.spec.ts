@@ -10,7 +10,7 @@ import { expect, signIn, test } from "./fixtures";
 
 test("shows a change made elsewhere without reloading the page", async ({ page }) => {
   await signIn(page, "/entries");
-  await page.getByRole("link", { name: "Add a cache" }).click();
+  await page.getByRole("link", { name: "Add a cache" }).press("Enter");
   await expect(page.locator("#page-title")).toHaveText("Add a cache");
   await page.evaluate(() => Object.assign(window, { notReloaded: true }));
   const project = page

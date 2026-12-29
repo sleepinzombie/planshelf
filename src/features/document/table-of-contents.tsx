@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 
 import type { Heading } from "@/lib/markdown/toc";
 
-import { PANEL_HEADING } from "./side-panel";
+import { PANEL_HEADING } from "@/components/ui/styles";
 import { TocList } from "./toc-list";
 
 /** The deepest heading level the table of contents lists. Deeper ones are rarely what you jump to. */

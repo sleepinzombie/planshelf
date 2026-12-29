@@ -7,6 +7,7 @@
 
 import { entryDate, type Entry, type EntryType } from "@/lib/catalog/entries";
 import { ALL_STATUSES, NEWEST_FIRST } from "@/lib/navigation/hrefs";
+import { parseViewPath } from "@/lib/navigation/paths";
 import { DOC_ORDER, PLAN_ORDER, SHOWN_BY_DEFAULT, hasKnownStatus } from "@/lib/catalog/statuses";
 
 const MAX_VALUE_LENGTH = 100;
@@ -82,6 +83,16 @@ export const parseFilters = (params: SearchParams): Filters => {
     sort: single(params.sort) === NEWEST_FIRST ? NEWEST_FIRST : "",
   };
 };
+
+/**
+ * Reads which entry the page's query parameters ask to see beside the list.
+ * @param params - The query parameters.
+ * @returns The path, or null when there is none or it cannot be an entry's.
+ * @example
+ * parseChosen({ entry: "plans/example/a.md" }); // "plans/example/a.md"
+ */
+export const parseChosen = (params: SearchParams): string | null =>
+  typeof params.entry === "string" ? parseViewPath(params.entry.split("/")) : null;
 
 /**
  * Narrows the entries to the ones that pass every filter.

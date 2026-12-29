@@ -12,15 +12,17 @@ import { Dashboard } from "@/features/dashboard/dashboard";
 import { EntryList } from "@/features/entries/entry-list";
 import { DocumentTabs, type DocumentPage } from "@/features/document/document-tabs";
 import { parseFilters } from "@/features/entries/filters";
+import { EntryPreview } from "@/features/entries/preview/entry-preview";
 import { DiffView } from "@/features/history/diff-view/diff-view";
 import { HistoryList } from "@/features/history/history-list";
+import { NO_REPO } from "@/lib/markdown/context";
 import { RefreshControl } from "@/components/shell/refresh-control";
 import { SettingsView } from "@/features/settings/settings-view";
 
 import { activity } from "../fixtures/dashboard";
-import { DOCUMENT } from "../fixtures/documents";
+import { DOCUMENT, loggedDocumentText } from "../fixtures/documents";
 import { commits, diffRows } from "../fixtures/history";
-import { catalog, entries } from "../fixtures/repository";
+import { catalog, entries, titles } from "../fixtures/repository";
 import { framed } from "./frame";
 
 /**
@@ -44,6 +46,34 @@ const tabbed = (page: ReactElement, current?: DocumentPage): ReactElement =>
   );
 
 /**
+ * Makes the list, with the preview of an entry beside it and without.
+ * @returns The HTML of each page, by its name.
+ */
+const listPages = (): Record<string, string> => ({
+  list: framed(
+    createElement(EntryList, {
+      entries,
+      filters: parseFilters({}),
+      chosen: DOCUMENT,
+      preview: createElement(EntryPreview, {
+        entry: entries.find((entry) => entry.path === DOCUMENT)!,
+        text: loggedDocumentText,
+        titles,
+        context: NO_REPO,
+      }),
+    }),
+    { path: "/entries", collapsed: true },
+  ),
+  "list-newest": framed(
+    createElement(EntryList, {
+      entries,
+      filters: parseFilters({ type: "plan", status: "all", sort: "newest" }),
+    }),
+    { path: "/entries", query: "type=plan&status=all&sort=newest" },
+  ),
+});
+
+/**
  * Makes the pages that are about the whole repository.
  * @returns The HTML of each page, by its name.
  */
@@ -64,20 +94,7 @@ export const browsePages = (): Record<string, string> => ({
     ),
     { path: `/compare/${DOCUMENT}` },
   ),
-  list: framed(
-    createElement(EntryList, {
-      entries,
-      filters: parseFilters({}),
-    }),
-    { path: "/entries", collapsed: true },
-  ),
-  "list-newest": framed(
-    createElement(EntryList, {
-      entries,
-      filters: parseFilters({ type: "plan", status: "all", sort: "newest" }),
-    }),
-    { path: "/entries", query: "type=plan&status=all&sort=newest" },
-  ),
+  ...listPages(),
   history: framed(
     tabbed(
       createElement(HistoryList, {

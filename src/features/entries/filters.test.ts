@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { everyStatusEntries as entries } from "@/test/entries";
 
-import { applyFilters, parseFilters, sortForList } from "./filters";
+import { applyFilters, parseChosen, parseFilters, sortForList } from "./filters";
 import { listHref } from "@/lib/navigation/hrefs";
 
 describe("parseFilters", () => {
@@ -36,6 +36,17 @@ describe("parseFilters", () => {
     expect(parseFilters({ project: "  alpha  " }).project).toBe("alpha");
     expect(parseFilters({ project: "x".repeat(5000) }).project).toHaveLength(100);
     expect(parseFilters({ project: [] }).project).toBe("");
+  });
+});
+
+describe("parseChosen", () => {
+  it("reads the path of an entry, and nothing that cannot be one", () => {
+    expect(parseChosen({ entry: "plans/alpha/2026-01-01-a.md" })).toBe(
+      "plans/alpha/2026-01-01-a.md",
+    );
+    for (const entry of [undefined, "", "README.md", "plans/../a.md", ["plans/alpha/a.md"]]) {
+      expect(parseChosen({ entry })).toBeNull();
+    }
   });
 });
 

@@ -52,7 +52,7 @@ The repository it reads is configured through environment variables, never in th
 | **Overview** | A dashboard with a row per project, a bar of how its entries are spread over their statuses, the recent activity, and a panel of what needs attention. Every number is a link to exactly those entries. |
 | **Reading** | A document reader that starts with the text, with the details, a digest, a contents list that follows you down the page and the latest log entry in a panel beside it that you can make wider or narrower, copyable code blocks and a back to top button. GitHub flavoured Markdown, alerts, task lists, tables and footnotes are rendered like GitHub does. |
 | **Code and diagrams** | Fenced code is coloured by [Shiki](https://shiki.style) in light and dark, and fenced `mermaid` blocks are drawn as diagrams in the browser. |
-| **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a list grouped by project, with a tab for each status and filters that apply as soon as they are chosen. |
+| **Finding** | A command palette (<kbd>⌘</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd>) that jumps to any page, plan or doc, a full search where every word must match in the title, the path or the text, and a list grouped by project, with a tab for each status filters that apply as soon as they are chosen, and a preview of the chosen entry beside it. |
 | **History** | A timeline of every version of a file, any earlier version read as it was, and comparisons of two versions as a unified or a side by side diff. |
 | **Editing** | Edit a plan or doc, or make a new one, with a live preview, a review of exactly what will change, and a field guide. Each save is one commit that holds the file and its row in the index, with front matter, dates and a commit subject in one consistent form. A save is refused when the branch moved, or when the text holds something that looks like a secret. |
 | **Housekeeping** | A drift page that lists where the index file and the files disagree, and files with a status nobody knows, with how to fix each. |
@@ -89,9 +89,9 @@ The repository it reads is configured through environment variables, never in th
     <td width="50%">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/list-dark.webp">
-        <img alt="The list page with the sidebar collapsed to a rail of icons, a tab for each status, and the plans and docs of each project in rows." src="docs/images/screenshots/list-light.webp">
+        <img alt="The list page with the sidebar collapsed to a rail of icons, a tab for each status, the plans and docs of each project in rows, and the chosen plan's summary, details and latest log entries beside them." src="docs/images/screenshots/list-light.webp">
       </picture>
-      <br><sub><b>The list</b>: a tab for each status, quick filters and a collapsed sidebar.</sub>
+      <br><sub><b>The list</b>: a tab for each status, quick filters and a preview of the chosen row.</sub>
     </td>
   </tr>
   <tr>
@@ -301,6 +301,7 @@ src/
   components/
     shell/        The frame around every page: sidebar, header, command palette, account menu
     markdown/     The Markdown renderer, code blocks, diagrams, the editor's preview and their styles
+    panel/        The panel beside a document or the list: its width, the details and the latest log entries
     diff/         The unified and side by side views of a comparison, shared by history and the editor
     ui/           Small building blocks: icon, tooltip, badge, chip, skeleton
   lib/
@@ -312,7 +313,7 @@ src/
     markdown/     The sanitising pipeline, code colouring, diagrams and link rewriting
     catalog/      Reading the repository into entries, statuses, summaries and search
     navigation/   Addresses, reading paths from requests, breadcrumbs
-    preferences/  The theme and sidebar cookies
+    preferences/  The cookies that remember a choice: the theme, the sidebar, the panel, the preview
     format/       Dates
     text/         Where a line ends, for data files and for Markdown
     security/     The Content Security Policy and the response headers

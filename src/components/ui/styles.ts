@@ -9,6 +9,9 @@ export const PAGE_TITLE = "text-2xl font-semibold tracking-tight";
 /** The heading of a part of a page. */
 export const SECTION_TITLE = "text-sm font-semibold";
 
+/** The heading of a part of the panel beside a document or the list. */
+export const PANEL_HEADING = "text-xs font-medium text-muted";
+
 /** The classes every card has. A card is a thin outline with no shadow, which is kept for what floats. */
 export const CARD = "rounded-xl border border-line bg-surface p-4";
 

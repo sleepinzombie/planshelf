@@ -1,10 +1,11 @@
 /**
- * @file The list of plans and docs, with the tabs and the filters that narrow it. What is chosen is in
- * the address, so every view can be linked and survives a reload.
+ * @file The list of plans and docs, with the tabs and the filters that narrow it, and a preview of the
+ * chosen entry beside it. What is chosen is in the address, so every view can be linked and survives a
+ * reload.
  */
 
 import Link from "next/link";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { projectColour } from "@/components/ui/project-colours";
@@ -16,6 +17,8 @@ import { EntryFilters } from "./entry-filters";
 import { EntryRow } from "./entry-row";
 import type { Filters } from "./filters";
 import { listView, type EntryGroup } from "./list-view";
+import { PreviewArea } from "./preview/preview-area";
+import { PreviewSwitch } from "./preview/preview-choice";
 import { StatusTabs } from "./status-tabs";
 
 /**
@@ -67,6 +70,8 @@ const Group = ({
  * @param props - The component's props.
  * @param props.entries - Every entry in the repository.
  * @param props.filters - The filters from the query string.
+ * @param props.chosen - The path of the entry to preview, or null for none.
+ * @param props.preview - The preview of that entry.
  * @returns The list.
  * @example
  * <EntryList entries={catalog.entries} filters={parseFilters(await searchParams)} />
@@ -74,9 +79,13 @@ const Group = ({
 export const EntryList = ({
   entries,
   filters,
+  chosen = null,
+  preview,
 }: {
   entries: readonly Entry[];
   filters: Filters;
+  chosen?: string | null;
+  preview?: ReactNode;
 }): ReactElement => {
   const { shown, groups, hidden, tabs, projects, kinds } = listView(entries, filters);
   /**
@@ -86,35 +95,40 @@ export const EntryList = ({
    */
   const colourOf = (project: string): string => projectColour(projects.indexOf(project));
   return (
-    <div className="group/list flex flex-col gap-5">
-      <PageHeader title="List">
-        <p role="status">
-          Showing {shown} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
-          {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
-        </p>
-      </PageHeader>
+    <PreviewArea filters={filters} chosen={chosen} preview={preview}>
+      <div className="group/list @container flex min-w-0 flex-col gap-5">
+        <div className="flex items-start justify-between gap-4">
+          <PageHeader title="List">
+            <p role="status">
+              Showing {shown} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
+              {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
+            </p>
+          </PageHeader>
+          <PreviewSwitch />
+        </div>
 
-      <div className="flex flex-col gap-3">
-        <StatusTabs tabs={tabs} />
-        <EntryFilters filters={filters} projects={projects} kinds={kinds} />
-      </div>
+        <div className="flex flex-col gap-3">
+          <StatusTabs tabs={tabs} />
+          <EntryFilters filters={filters} projects={projects} kinds={kinds} />
+        </div>
 
-      <div className="transition-opacity group-has-[[aria-busy=true]]/list:opacity-50">
-        {groups.length === 0 ? (
-          <p className={`${CARD} text-muted`}>Nothing matches these filters.</p>
-        ) : (
-          <div className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
-            {groups.map((group) => (
-              <Group
-                key={group.project ?? ""}
-                group={group}
-                filters={filters}
-                colourOf={colourOf}
-              />
-            ))}
-          </div>
-        )}
+        <div className="transition-opacity group-has-[[aria-busy=true]]/list:opacity-50">
+          {groups.length === 0 ? (
+            <p className={`${CARD} text-muted`}>Nothing matches these filters.</p>
+          ) : (
+            <div className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
+              {groups.map((group) => (
+                <Group
+                  key={group.project ?? ""}
+                  group={group}
+                  filters={filters}
+                  colourOf={colourOf}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </PreviewArea>
   );
 };

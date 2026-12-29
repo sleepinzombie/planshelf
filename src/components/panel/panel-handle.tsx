@@ -1,7 +1,7 @@
 /**
- * @file The line between a document's text and the panel beside it, which can be moved to give either
- * more room. It is dragged with a pointer or moved with the arrow keys, and a double click or Enter
- * goes back to the usual width. It needs a script, so without one it is not shown.
+ * @file The line between a document's text, or the list, and the panel beside it, which can be moved to
+ * give either more room. It is dragged with a pointer or moved with the arrow keys, and a double click
+ * or Enter goes back to the usual width. It needs a script, so without one it is not shown.
  */
 
 "use client";

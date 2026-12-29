@@ -26,8 +26,13 @@ export const ALL_STATUSES = "all";
 /** The `sort` value of the list that shows the newest entries first, not grouped by project. */
 export const NEWEST_FIRST = "newest";
 
-/** What an address of the list can set. An empty one means no restriction, or the usual order. */
-export type ListFilters = Partial<Record<"project" | "type" | "status" | "kind" | "sort", string>>;
+/**
+ * What an address of the list can set. An empty one means no restriction, or the usual order. The
+ * `entry` is the path of the one shown beside the list.
+ */
+export type ListFilters = Partial<
+  Record<"project" | "type" | "status" | "kind" | "sort" | "entry", string>
+>;
 
 /**
  * Builds the address of the list with some filters set.

@@ -1,5 +1,5 @@
 /**
- * @file The width of the panel beside a document, shared by everything that shows or changes it. The
+ * @file The width of the panel beside a document or the list, shared by everything that shows or changes it. The
  * app's layout holds it, because a layout stays while the reader moves between documents, so the
  * width stays too, also on a page the browser kept for Back.
  */

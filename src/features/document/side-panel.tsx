@@ -13,8 +13,8 @@
 
 import type { ReactElement, ReactNode } from "react";
 
-import { PanelHandle } from "./panel-handle";
-import { PanelSizer } from "./panel-width";
+import { PanelHandle } from "@/components/panel/panel-handle";
+import { PanelSizer } from "@/components/panel/panel-width";
 
 /**
  * Renders the frame, with a thin line between its parts.
@@ -41,6 +41,3 @@ export const SidePanel = ({ children }: { children: ReactNode }): ReactElement =
     </details>
   </aside>
 );
-
-/** The heading of a part of the panel. */
-export const PANEL_HEADING = "text-xs font-medium text-muted";

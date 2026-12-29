@@ -15,6 +15,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 - A Changelog page, and the app's version in the account menu and in Settings. [#243](https://github.com/sleepinzombie/planshelf/issues/243)
 - The dashboard counts the entries in each status across every project, and the sidebar shows how many things need attention. [#245](https://github.com/sleepinzombie/planshelf/issues/245)
 - Drag the line beside a document to make its details and contents wider or narrower, or move it with the arrow keys. A double click goes back to the usual width, and the choice is remembered. [#252](https://github.com/sleepinzombie/planshelf/issues/252)
+- On a wide screen, choosing a row of the list shows its summary, details and latest log entries beside it. A second click or Enter opens the document, the arrow keys move from row to row, and a button turns the preview off. [#248](https://github.com/sleepinzombie/planshelf/issues/248)
 
 ### Improved
 
