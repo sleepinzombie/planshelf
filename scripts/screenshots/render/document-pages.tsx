@@ -7,7 +7,7 @@ import { createElement, type ReactElement } from "react";
 
 import { DocumentView } from "@/features/document/document-view";
 import { LogView } from "@/features/document/log-view";
-import { PanelWidthProvider } from "@/features/document/panel-width";
+import { PanelWidthProvider } from "@/components/panel/panel-width";
 import { ReferencedLinks } from "@/features/document/referenced-links";
 import { NO_REPO } from "@/lib/markdown/context";
 

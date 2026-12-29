@@ -18,7 +18,7 @@ import type { ReferenceDetail } from "@/lib/github/reference-details";
 import type { ReferenceRow } from "@/lib/markdown/reference-rows";
 
 import { ReferenceList } from "./reference-list";
-import { PANEL_HEADING } from "./side-panel";
+import { PANEL_HEADING } from "@/components/ui/styles";
 
 /** The longest list that starts open. A longer one would push the rest of the panel out of view. */
 const SHOWN_AT_MOST = 5;

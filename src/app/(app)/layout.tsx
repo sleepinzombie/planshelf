@@ -15,7 +15,7 @@ import { WatchedRefresh } from "@/components/shell/watched-refresh";
 import { Sidebar } from "@/components/shell/sidebar/sidebar";
 import { SidebarToggle } from "@/components/shell/sidebar/sidebar-toggle";
 import { ThemeProvider } from "@/components/shell/theme-provider";
-import { PanelWidthProvider } from "@/features/document/panel-width";
+import { PanelWidthProvider } from "@/components/panel/panel-width";
 import { requireUser } from "@/lib/auth/viewer";
 import { appVersion } from "@/lib/changelog/load";
 import { PANEL_COOKIE, parsePanelWidth } from "@/lib/preferences/panel";

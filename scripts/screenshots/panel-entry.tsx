@@ -6,8 +6,8 @@
 
 import { createRoot } from "react-dom/client";
 
-import { PanelHandle } from "@/features/document/panel-handle";
-import { PanelWidthProvider } from "@/features/document/panel-width";
+import { PanelHandle } from "@/components/panel/panel-handle";
+import { PanelWidthProvider } from "@/components/panel/panel-width";
 
 const panel = document.querySelector("aside[aria-label='About this document']");
 if (panel) {

@@ -12,7 +12,7 @@ import type { RenderedDigest } from "@/components/markdown/markdown";
 import { Icon } from "@/components/ui/icon";
 import { ProgressBar } from "@/components/ui/progress-bar";
 
-import { PANEL_HEADING } from "./side-panel";
+import { PANEL_HEADING } from "@/components/ui/styles";
 
 /**
  * The share of tasks that are done, as a whole number of percent.

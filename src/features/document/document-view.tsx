@@ -6,8 +6,10 @@
 
 import type { ReactElement, ReactNode } from "react";
 
-import type { RepoContext } from "@/lib/markdown/context";
 import { renderMarkdown } from "@/components/markdown/markdown";
+import { DocumentDetails } from "@/components/panel/document-details";
+import { LatestEntries } from "@/components/panel/latest-entries";
+import type { RepoContext } from "@/lib/markdown/context";
 import type { Entry } from "@/lib/catalog/entries";
 import { datedLogOf } from "@/lib/markdown/dated-log";
 import type { ReferenceLookup } from "@/lib/github/reference-lookup";
@@ -16,11 +18,9 @@ import { logHref } from "@/lib/navigation/hrefs";
 
 import { BackToTop } from "./back-to-top";
 import { LatestLog } from "./latest-log";
-import { DocumentDetails } from "./document-details";
 import { DocumentDigest } from "./document-digest";
 import { DocumentHeader } from "./document-header";
 import { DocumentTabs } from "./document-tabs";
-import { NewestEntry } from "./newest-entry";
 import { ReferencedLinks } from "./referenced-links";
 import { SidePanel } from "./side-panel";
 import { SummarisePanel } from "./summarise/summarise-panel";
@@ -106,7 +106,7 @@ export const DocumentView = ({
           <DocumentDigest digest={digest} summary={entry?.summary} />
           <TableOfContents headings={headings} />
           <ReferencedLinks rows={rows} details={details} />
-          {log && <NewestEntry entries={log} href={logHref(path)} context={context} />}
+          {log && <LatestEntries entries={log} count={1} href={logHref(path)} context={context} />}
           <SummarisePanel />
         </SidePanel>
         <div className="min-w-0" data-document-body>

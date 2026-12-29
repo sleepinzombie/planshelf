@@ -4,7 +4,7 @@
  */
 
 import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
-import { PanelSizer } from "@/features/document/panel-width";
+import { PanelSizer } from "@/components/panel/panel-width";
 
 /**
  * Renders the waiting state.
