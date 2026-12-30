@@ -198,8 +198,10 @@ project owner's account.
   images in the `## Screenshots` section with `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or
   later). Never commit them. Never take them from a running app with a session, because that shows the real
   repository and `leak-check` cannot read images. A change with nothing visible writes "N/A" there. Only the
-  README's own images in `docs/images/screenshots/` are committed, and only by remaking them with
-  `bun run screenshots`.
+  README's own images in `docs/images/screenshots/` and the public home page's picture for shared links are
+  committed, and only by remaking them with `bun run screenshots`. For the picture, run
+  `bun run screenshots home-share --out <folder outside the repository>` and copy `home-share-light.png` to
+  `src/features/site/share.png`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with

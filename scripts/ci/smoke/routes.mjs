@@ -2,7 +2,7 @@
  * @file The routes the smoke test requests, each with what a stranger must get back. Every route is
  * requested without a session, so a correct deployment answers each one with a redirect, a refusal or
  * a page that shows nothing private, and never with page content. A deployment with the public home
- * page on answers two of them differently, which `routesFor` covers.
+ * page on answers some of them differently, which `routesFor` covers.
  */
 
 import { SESSION_COOKIE } from "./expected.mjs";
@@ -22,6 +22,8 @@ import { SESSION_COOKIE } from "./expected.mjs";
  * @property {string} [requestBody] - The body to send with it, for a method that has one.
  * @property {Record<string, string>} [headers] - Request headers to send.
  * @property {boolean} [clearsSession] - Whether the response must clear the session cookie.
+ * @property {boolean} [indexable] - Whether search engines may list the response. Only the public home
+ * page may be.
  */
 
 /** @type {readonly Route[]} */
@@ -230,7 +232,7 @@ export const ROUTES = [
     path: "/robots.txt",
     status: 200,
     body: "text",
-    bodyIncludes: "Disallow: /",
+    bodyIncludes: "User-agent: *\nDisallow: /",
     csp: false,
   },
   { name: "favicon", path: "/favicon.ico", status: 200, body: "any", csp: false },
@@ -256,6 +258,9 @@ const PUBLIC_PAGE_ROUTES = ["home page", "cookie that does not unseal"];
  */
 export const routesFor = (site) =>
   ROUTES.map((route) => {
+    if (site && route.name === "robots.txt") {
+      return { ...route, bodyIncludes: "Allow: /$" };
+    }
     if (!site || !PUBLIC_PAGE_ROUTES.includes(route.name)) {
       return route;
     }
@@ -265,5 +270,6 @@ export const routesFor = (site) =>
       location: undefined,
       body: "html",
       bodyIncludes: "Set up your own",
+      indexable: true,
     };
   });

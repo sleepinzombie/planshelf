@@ -18,6 +18,9 @@ export const EXACT_HEADERS = {
   "x-robots-tag": "noindex, nofollow",
 };
 
+/** What `x-robots-tag` is instead on the one response search engines may list. */
+export const INDEXABLE = "index, follow";
+
 /**
  * Directives the Cache-Control header must contain. Next.js may add stricter ones of its own
  * on a page, and Vercel serves that header instead of the configured one, so the check looks

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import { checkRoute, nonceOf } from "./check-route.mjs";
-import { ROUTES } from "./routes.mjs";
+import { ROUTES, routesFor } from "./routes.mjs";
 
 const POLICY =
   "default-src 'self'; script-src 'self' 'nonce-abc=' 'strict-dynamic'; object-src 'none'; " +
@@ -71,6 +71,21 @@ describe("checkRoute", () => {
     const response = new Response("<html></html>", { status: 401, headers: goodHeaders() });
 
     expect(checkRoute(api, response, "<html></html>")).toEqual(["body contains HTML"]);
+  });
+
+  it("lets search engines list the public home page and nothing else", () => {
+    const home = routesFor(true).find((route) => route.name === "home page");
+    const html = '<a>Set up your own</a><script nonce="abc="></script>';
+    const listed = goodHeaders();
+    listed.set("x-robots-tag", "index, follow");
+
+    expect(checkRoute(home, new Response(html, { headers: listed }), html)).toEqual([]);
+    expect(checkRoute(home, new Response(html, { headers: goodHeaders() }), html)).toEqual([
+      'x-robots-tag is "noindex, nofollow"',
+    ]);
+    expect(checkRoute(api, new Response("", { status: 401, headers: listed }), "")).toEqual([
+      'x-robots-tag is "index, follow"',
+    ]);
   });
 
   it("wants a page to carry the nonce its policy names", () => {

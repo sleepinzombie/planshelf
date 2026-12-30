@@ -101,12 +101,13 @@ describe("the editor's routes", () => {
 });
 
 describe("routesFor", () => {
-  it("expects the public page where the home page redirected, and nothing else to change", () => {
+  it("expects the public page where the home page redirected, and robots to allow it", () => {
     const changed = routesFor(true).filter((route, index) => route !== ROUTES[index]);
 
     expect(changed.map((route) => [route.name, route.status, route.location])).toEqual([
       ["home page", 200, undefined],
       ["cookie that does not unseal", 200, undefined],
+      ["robots.txt", 200, undefined],
     ]);
     expect(routesFor(false)).toEqual(ROUTES);
   });

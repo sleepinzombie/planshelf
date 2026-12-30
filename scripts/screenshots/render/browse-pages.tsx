@@ -27,6 +27,7 @@ import { DOCUMENT, loggedDocumentText } from "../fixtures/documents";
 import { commits, diffRows } from "../fixtures/history";
 import { catalog, entries, titles } from "../fixtures/repository";
 import { framed } from "./frame";
+import { ShareCard } from "./share-card";
 
 /**
  * Puts the sample document's tabs above one of its pages, as the app's page does.
@@ -97,6 +98,8 @@ export const browsePages = (): Record<string, string> => ({
     'popover="auto"',
     'style="position:fixed;inset:0;display:flex;z-index:60"',
   ),
+  // The picture for shared links. The committed copy is `src/features/site/share.png`.
+  "home-share": renderToStaticMarkup(createElement(ShareCard)),
   compare: framed(
     tabbed(
       createElement(DiffView, {
