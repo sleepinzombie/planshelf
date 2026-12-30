@@ -310,8 +310,7 @@ to begin their own plans repository. It is outside this repository's code and is
 - With `PUBLIC_SITE=on`, the gate answers a `GET` or `HEAD` of `/` without a session by rewriting it to `/welcome`, the
   public home page, after the same session check, so an unusable cookie is still cleared. Every other request without a
   session is answered as before. A request for `/welcome` is redirected to `/`, on or off. Signing out lands on `/` when
-  the page is on. The page is in `src/features/site/`, has a root layout of its own that always uses the light scheme: the page draws its own dark ground, and the app's components on its light panels stay light. A handle
-  in its opening window moves the split between raw Markdown and the rendered page, set from a script as a custom property, and ESLint
+  the page is on. The page is in `src/features/site/`, has a root layout of its own that always uses the light scheme: the page draws its own dark ground, and the app's components on its light panels stay light. ESLint
   stops it importing anything that reads GitHub, the session or the repository's files. It is the only page search engines
   may list: the gate answers it with `X-Robots-Tag: index, follow` in place of the usual `noindex, nofollow`, and it has
   its own title, description, canonical address (from `APP_ORIGIN`) and picture for shared links, which is a committed
