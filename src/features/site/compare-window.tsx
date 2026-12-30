@@ -6,8 +6,6 @@
 
 import type { ReactElement } from "react";
 
-import { SplitView } from "./split-view";
-
 type Line = { text: string; tone?: "key" | "dim" | "heading" };
 
 const TONES = { key: "text-[#f0a37a]", dim: "text-[#5f677a]", heading: "text-[#8b8fff]" } as const;
@@ -119,19 +117,23 @@ export const CompareWindow = (): ReactElement => (
         plans/billing-service/2026-02-03-webhook-retry-policy.md
       </span>
     </figcaption>
-    <SplitView
-      left={
-        // The same words as the rendered side, so screen readers hear them once.
-        <div
-          aria-hidden="true"
-          className="h-full overflow-hidden bg-[#0b0d12] px-3 py-6 font-mono text-xs leading-7 text-[#b9bfce] lg:text-[13.5px] lg:leading-[1.85]"
-        >
-          {SOURCE.map((line, index) => (
-            <SourceLine key={index} line={line} number={index + 1} />
-          ))}
-        </div>
-      }
-      right={<Rendered />}
-    />
+    <div className="relative grid grid-cols-1 lg:h-[31rem] lg:grid-cols-2">
+      {/* The same words as the rendered side, so screen readers hear them once. */}
+      <div
+        aria-hidden="true"
+        className="min-w-0 overflow-hidden bg-[#0b0d12] px-3 py-6 font-mono text-xs leading-7 text-[#b9bfce] lg:text-[13.5px] lg:leading-[1.85]"
+      >
+        {SOURCE.map((line, index) => (
+          <SourceLine key={index} line={line} number={index + 1} />
+        ))}
+      </div>
+      <div className="min-w-0 overflow-hidden border-white/10 max-lg:border-t">
+        <Rendered />
+      </div>
+      <div
+        aria-hidden="true"
+        className="site-seam absolute inset-y-0 left-1/2 -ml-px w-0.5 max-lg:hidden"
+      />
+    </div>
   </figure>
 );
