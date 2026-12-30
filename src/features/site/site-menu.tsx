@@ -9,11 +9,11 @@
 
 import { useRef, type ReactElement } from "react";
 
-import { Mark } from "@/components/ui/mark";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
 
 import { CHANGELOG_URL, REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
-import { BUTTON_FILLED_ON_DARK, BUTTON_OUTLINE_ON_DARK } from "./styles";
+import { SiteName } from "./site-name";
+import { BUTTON_FILLED, BUTTON_OUTLINE } from "./styles";
 
 const MENU_ID = "site-menu";
 
@@ -52,7 +52,7 @@ export const SiteMenu = (): ReactElement => {
         type="button"
         popoverTarget={MENU_ID}
         aria-label="Menu"
-        className="-mr-2 p-2 lg:hidden"
+        className="ml-auto p-2 text-white lg:hidden"
       >
         <MenuIcon path="M3 8h18M3 16h18" />
       </button>
@@ -61,13 +61,10 @@ export const SiteMenu = (): ReactElement => {
         id={MENU_ID}
         popover="auto"
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-screen max-w-none flex-col overflow-y-auto border-0 bg-[#0f1218] px-6 pb-8 text-white open:flex lg:hidden!"
+        className="m-0 h-dvh max-h-none w-screen max-w-none flex-col overflow-y-auto border-0 bg-[#08090c] px-6 pb-8 text-white open:flex lg:hidden!"
       >
         <div className="flex h-22 shrink-0 items-center justify-between">
-          <span className="flex items-center gap-2.5 font-(family-name:--font-red-hat-display) text-xl font-bold tracking-tight [--foreground:white]">
-            <Mark />
-            Planshelf
-          </span>
+          <SiteName />
           <button
             type="button"
             popoverTarget={MENU_ID}
@@ -84,11 +81,11 @@ export const SiteMenu = (): ReactElement => {
               key={link.label}
               href={link.href}
               onClick={() => menu.current?.hidePopover()}
-              className="flex items-center justify-between border-t border-white/12 py-5 font-(family-name:--font-red-hat-display) text-[1.75rem] font-bold tracking-tight"
+              className="flex items-center justify-between border-t border-white/10 py-5 text-[1.75rem] font-semibold tracking-tight"
             >
               {link.label}
               {!link.href.startsWith("#") && (
-                <span aria-hidden="true" className="text-xl font-normal text-[#5d6678]">
+                <span aria-hidden="true" className="text-xl font-normal text-[#5f677a]">
                   ↗
                 </span>
               )}
@@ -96,20 +93,14 @@ export const SiteMenu = (): ReactElement => {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-2 pt-6 text-center">
-          <a
-            href={SETUP_GUIDE_URL}
-            className={`${BUTTON_FILLED_ON_DARK} px-6 py-4 text-lg leading-tight`}
-          >
+          <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} h-13 text-lg`}>
             Set up your own
           </a>
           {/* A plain link rather than next/link, so nothing prefetches the sign-in route. */}
-          <a
-            href={SIGN_IN_PATH}
-            className={`${BUTTON_OUTLINE_ON_DARK} px-6 py-4 text-lg leading-tight`}
-          >
+          <a href={SIGN_IN_PATH} className={`${BUTTON_OUTLINE} h-13 text-lg`}>
             Sign in
           </a>
-          <p className="mt-2 text-xs text-[#9aa3b5]">
+          <p className="mt-2 text-xs text-[#9298a8]">
             Sign in is only for the accounts this copy has invited.
           </p>
         </div>

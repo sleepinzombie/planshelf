@@ -1,42 +1,45 @@
 /**
- * @file The opening section of the public home page: a plan as raw Markdown on one side, and what
- * Planshelf is on the other.
+ * @file The opening section of the public home page: what Planshelf is.
  */
 
 import type { ReactElement } from "react";
 
 import { REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
-import { RawText } from "./raw-text";
-import { BUTTON_FILLED, BUTTON_OUTLINE, DISPLAY } from "./styles";
+import { BUTTON_FILLED, BUTTON_OUTLINE, DISPLAY, QUIET } from "./styles";
 
 /**
  * Renders the opening section.
- * @returns The two sides, which stack on a narrow screen.
+ * @returns The section.
  */
 export const Hero = (): ReactElement => (
-  <section className="grid grid-cols-1 lg:min-h-[min(100svh,54.75rem)] lg:grid-cols-2">
-    <RawText />
-    <div className="bg-surface px-6 pt-12 pb-16 lg:pt-48 lg:pr-16 lg:pb-24 lg:pl-18">
-      <h1 className={`${DISPLAY} text-[clamp(3rem,6vw,5.5rem)] leading-[0.98] text-balance`}>
-        {/* The first half of the sentence is drawn on the raw side, which is not read out. */}
-        <span className="sr-only">Your plans are Markdown in a repo. </span>
-        They don&apos;t have to read like it.
-      </h1>
-      <p className="mt-8 max-w-[33rem] text-lg text-muted lg:text-xl">
-        Planshelf turns a GitHub repository of plans and docs into a place you can browse, search
-        and read. The files stay where they are.
-      </p>
-      <p className="mt-9 flex gap-2 text-center max-sm:flex-col">
-        <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} px-6 py-4 text-lg leading-tight`}>
-          Set up your own
-        </a>
-        <a href={REPOSITORY_URL} className={`${BUTTON_OUTLINE} px-6 py-4 text-lg leading-tight`}>
-          Read the code
-        </a>
-      </p>
-      <p className="mt-5 text-sm text-muted">
-        Sign in is only for the accounts this copy has invited.
-      </p>
-    </div>
+  <section className="mx-auto w-full max-w-[80rem] px-4 pt-32 text-center lg:pt-36">
+    <p
+      className={`${QUIET} mx-auto inline-flex items-center gap-2.5 rounded-full border border-white/8 bg-white/4 px-3.5 py-1.5 text-xs`}
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-[#3ecf80]" />
+      Open source under the MIT licence
+    </p>
+    <h1 className={`${DISPLAY} mt-8 text-[clamp(2.5rem,5.6vw,4.875rem)] leading-[1.04] text-white`}>
+      <span className="block">Your plans are Markdown.</span>
+      {/* Only as wide as its words, so the gradient ends where they do. */}
+      <span className="site-gradient-text mx-auto block w-fit pb-2">
+        They needn&apos;t read like it.
+      </span>
+    </h1>
+    <p className={`${QUIET} mx-auto mt-5 max-w-[40rem] text-lg lg:text-xl`}>
+      Planshelf turns a GitHub repository of plans and docs into a place you can browse, search and
+      read. The files stay where they are.
+    </p>
+    <p className="mt-8 flex justify-center gap-2.5 max-sm:flex-col">
+      <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} h-12 px-6`}>
+        Set up your own <span aria-hidden="true">→</span>
+      </a>
+      <a href={REPOSITORY_URL} className={`${BUTTON_OUTLINE} h-12 px-6`}>
+        Read the code
+      </a>
+    </p>
+    <p className={`${QUIET} mt-4 text-xs`}>
+      Sign in is only for the accounts this copy has invited.
+    </p>
   </section>
 );

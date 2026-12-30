@@ -15,21 +15,24 @@ import { SiteHeader } from "./site-header";
 
 /**
  * Renders the page.
- * @returns The header and the sections in order.
+ * @returns The header, the sections in order and the footer.
  * @example
  * <SitePage />
  */
 export const SitePage = (): ReactElement => (
-  <>
+  <div className="site relative flex flex-1 flex-col overflow-x-clip bg-[#08090c]">
+    <div aria-hidden="true" className="site-glow absolute inset-x-0 top-0 h-[64rem]" />
     <SiteHeader />
-    <main className="flex flex-1 flex-col">
+    <main className="relative flex flex-1 flex-col">
       <Hero />
-      <ActivePlans />
-      <SearchDemo />
-      <HistoryDemo />
-      <EditingDemo />
+      <div className="mx-auto mt-20 flex w-full max-w-[80rem] flex-col gap-2 px-4 lg:mt-28 lg:gap-3">
+        <ActivePlans />
+        <SearchDemo />
+        <HistoryDemo />
+        <EditingDemo />
+      </div>
       <SetUp />
     </main>
     <SiteFooter />
-  </>
+  </div>
 );

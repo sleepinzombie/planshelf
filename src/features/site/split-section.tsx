@@ -1,84 +1,79 @@
 /**
- * @file One step of the staircase the public home page is built on: a dark side of terminal output
- * and a light side with the same thing as Planshelf shows it. On a wide screen the dark side gets
- * narrower from one section to the next, and on a narrow one it is a band above the light side.
+ * @file One step of the staircase the public home page is built on: a dark panel of terminal output
+ * beside a light panel with the same thing as Planshelf shows it. On a wide screen the dark panel
+ * gets narrower from one section to the next, and on a narrow one it sits above the light one.
  */
 
 import type { ReactElement, ReactNode } from "react";
 
-import { RAW } from "./styles";
+import { DISPLAY } from "./styles";
 
-/** How much of the width the dark side takes, in percent. */
-export type Split = 42 | 34 | 24 | 12;
+/** How much of the width the terminal takes, in percent. */
+export type Split = 40 | 31 | 22 | 13;
 
 // Written out, because Tailwind only finds classes it can read whole.
 const COLUMNS: Readonly<Record<Split, string>> = {
-  42: "lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]",
-  34: "lg:grid-cols-[minmax(0,34fr)_minmax(0,66fr)]",
-  24: "lg:grid-cols-[minmax(0,24fr)_minmax(0,76fr)]",
-  12: "lg:grid-cols-[minmax(0,12fr)_minmax(0,88fr)]",
+  40: "lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]",
+  31: "lg:grid-cols-[minmax(0,31fr)_minmax(0,69fr)]",
+  22: "lg:grid-cols-[minmax(0,22fr)_minmax(0,78fr)]",
+  13: "lg:grid-cols-[minmax(0,13fr)_minmax(0,87fr)]",
 };
 
-/** One line of the dark side: its text, and how it is coloured. */
+/** One line of the terminal: its text, and how it is coloured. */
 export type RawLine = { text: string; tone?: "command" | "dim" | "key" };
 
-const TONES = { command: "text-white", dim: "text-[#5d6678]", key: "text-[#f0a37a]" } as const;
+const TONES = { command: "text-white", dim: "text-[#5f677a]", key: "text-[#f6a77c]" } as const;
 
 /**
- * Renders a section. The dark side is an illustration, so screen readers skip it.
+ * Renders a section. The terminal is an illustration, so screen readers skip it.
  * @param props - The component's props.
- * @param props.split - The dark side's share of the width.
- * @param props.lines - The lines of the dark side.
+ * @param props.split - The terminal's share of the width.
+ * @param props.lines - The terminal's lines.
  * @param props.id - The section's anchor, when the header links to it.
- * @param props.children - The light side.
+ * @param props.label - The small word over the heading.
+ * @param props.title - The heading.
+ * @param props.summary - The sentence under it.
+ * @param props.children - What Planshelf shows.
  * @returns The section.
  * @example
- * <SplitSection split={42} lines={[{ text: "$ ls", tone: "command" }]}>...</SplitSection>
+ * <SplitSection split={40} lines={[{ text: "$ ls" }]} label="Overview" title="..." summary="...">...</SplitSection>
  */
 export const SplitSection = ({
   split,
   lines,
   id,
+  label,
+  title,
+  summary,
   children,
 }: {
   split: Split;
   lines: readonly RawLine[];
   id?: string;
+  label: string;
+  title: string;
+  summary: ReactNode;
   children: ReactNode;
 }): ReactElement => (
-  <section id={id} className={`grid grid-cols-1 ${COLUMNS[split]}`}>
+  <section id={id} className={`grid scroll-mt-4 grid-cols-1 gap-2 lg:gap-3 ${COLUMNS[split]}`}>
     <div
       aria-hidden="true"
-      className={`${RAW} overflow-hidden px-6 py-6 text-[13px] leading-7 whitespace-pre lg:py-26 lg:pr-0 lg:pl-14 lg:text-base`}
+      className="site-terminal overflow-hidden rounded-3xl border border-white/8 px-6 py-6 font-mono text-[13px] leading-7 whitespace-pre text-[#aeb5c6] lg:py-14"
     >
-      {lines.map((line, index) => (
-        <div key={index} className={line.tone && TONES[line.tone]}>
-          {line.text || " "}
-        </div>
-      ))}
+      {/* Six whole lines where the panel sits above the other one, so it stays short. */}
+      <div className="overflow-hidden max-lg:max-h-42">
+        {lines.map((line, index) => (
+          <div key={index} className={line.tone && TONES[line.tone]}>
+            {line.text || " "}
+          </div>
+        ))}
+      </div>
     </div>
-    <div className="bg-surface px-6 py-12 lg:py-26 lg:pr-16 lg:pl-18">{children}</div>
+    <div className="site-panel overflow-hidden rounded-3xl px-5 py-10 text-foreground lg:px-16 lg:py-15">
+      <p className="mb-3 font-mono text-xs font-medium text-accent">{label}</p>
+      <h2 className={`${DISPLAY} text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.06]`}>{title}</h2>
+      <p className="mt-3 max-w-[36rem] text-muted lg:text-lg">{summary}</p>
+      <div className="mt-8">{children}</div>
+    </div>
   </section>
-);
-
-/**
- * A section's heading and the sentence under it.
- * @param props - The component's props.
- * @param props.title - The heading.
- * @param props.children - The sentence.
- * @returns Both.
- */
-export const SectionIntro = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}): ReactElement => (
-  <>
-    <h2 className="font-(family-name:--font-red-hat-display) text-[clamp(2rem,3.7vw,3.25rem)] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance">
-      {title}
-    </h2>
-    <p className="mt-4 max-w-[36rem] text-muted lg:text-xl">{children}</p>
-  </>
 );

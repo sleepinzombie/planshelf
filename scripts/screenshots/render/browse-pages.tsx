@@ -77,11 +77,10 @@ const listPages = (): Record<string, string> => ({
 });
 
 /**
- * Makes the public home page, with the positioned wrapper its layout puts around it.
+ * Makes the public home page.
  * @returns The HTML of the page.
  */
-const sitePage = (): string =>
-  `<div class="relative flex flex-1 flex-col">${renderToStaticMarkup(createElement(SitePage))}</div>`;
+const sitePage = (): string => renderToStaticMarkup(createElement(SitePage));
 
 /**
  * Makes the pages that are about the whole repository.

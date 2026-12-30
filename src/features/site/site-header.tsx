@@ -1,46 +1,42 @@
 /**
- * @file The bar across the top of the public home page. On a wide screen it lies over both sides
- * of the page, and on a narrow one over the dark band alone, so its colours follow what is under it.
+ * @file The floating bar across the top of the public home page: the name, and its links or, on a
+ * narrow screen, the button that opens them.
  */
 
 import type { ReactElement } from "react";
 
-import { Mark } from "@/components/ui/mark";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
 
 import { REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
 import { SiteMenu } from "./site-menu";
+import { SiteName } from "./site-name";
 import { BUTTON_FILLED } from "./styles";
 
 /**
- * Renders the header: the name, and the links or the button that opens them.
+ * Renders the header.
  * @returns The header.
  */
 export const SiteHeader = (): ReactElement => (
-  <header className="absolute inset-x-0 top-0 z-10 flex h-22 items-center gap-4 px-6 text-sm font-medium text-white lg:px-14 lg:text-base">
-    {/* The mark's shelf is drawn in the text colour, which has to be white on the dark side. */}
-    <span className="mr-auto flex items-center gap-2.5 font-(family-name:--font-red-hat-display) text-xl font-bold tracking-tight [--foreground:white]">
-      <Mark />
-      Planshelf
-    </span>
+  <header className="absolute inset-x-0 top-4 z-10 mx-auto flex h-14 w-[calc(100%-2rem)] max-w-[48rem] items-center gap-4 rounded-full border border-white/8 bg-white/4 pr-2 pl-5">
+    <SiteName />
     <nav
       aria-label="Planshelf"
-      className="flex items-center gap-5 text-sm text-foreground max-lg:hidden xl:gap-8 xl:text-base"
+      className="ml-auto flex items-center gap-6 text-sm text-[#9298a8] max-lg:hidden"
     >
-      <a href="#features" className="hover:underline">
+      <a href="#features" className="hover:text-white">
         Features
       </a>
-      <a href="#set-up" className="hover:underline">
+      <a href="#set-up" className="hover:text-white">
         Set up
       </a>
-      <a href={REPOSITORY_URL} className="hover:underline">
+      <a href={REPOSITORY_URL} className="hover:text-white">
         GitHub
       </a>
       {/* A plain link rather than next/link, so nothing prefetches the sign-in route. */}
-      <a href={SIGN_IN_PATH} className="hover:underline">
+      <a href={SIGN_IN_PATH} className="hover:text-white">
         Sign in
       </a>
-      <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} px-4 py-2`}>
+      <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} h-10 px-4`}>
         Set up your own
       </a>
     </nav>
