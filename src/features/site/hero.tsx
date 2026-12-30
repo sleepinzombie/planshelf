@@ -1,9 +1,10 @@
 /**
- * @file The opening section of the public home page: what Planshelf is.
+ * @file The opening section of the public home page: what Planshelf is, and a plan before and after.
  */
 
 import type { ReactElement } from "react";
 
+import { CompareWindow } from "./compare-window";
 import { REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
 import { BUTTON_FILLED, BUTTON_OUTLINE, DISPLAY, QUIET } from "./styles";
 
@@ -41,5 +42,8 @@ export const Hero = (): ReactElement => (
     <p className={`${QUIET} mt-4 text-xs`}>
       Sign in is only for the accounts this copy has invited.
     </p>
+    <div className="mt-14">
+      <CompareWindow />
+    </div>
   </section>
 );

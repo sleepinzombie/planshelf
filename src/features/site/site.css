@@ -33,3 +33,7 @@ body:has(.site) {
   background-clip: text;
   color: transparent;
 }
+
+.site-seam {
+  background: linear-gradient(#6a6ef6, #2bb894, #f08a52);
+}
