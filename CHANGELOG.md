@@ -8,6 +8,8 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 ## Unreleased
 
+## 1.10.0 - 2026-12-30
+
 ### Added
 
 - A deployment can show a public home page to people who are not signed in, which search engines may list and whose shared links have a picture. It is off unless `PUBLIC_SITE` is `on`. [#266](https://github.com/sleepinzombie/planshelf/issues/266)
