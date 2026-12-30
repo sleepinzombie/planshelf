@@ -5,8 +5,11 @@
 
 import type { ReactElement } from "react";
 
-import { CHANGELOG_URL, REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
+import { CHANGELOG_URL, FORMAT_URL, REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
 import { BUTTON_FILLED, CARD_DARK, DISPLAY, QUIET } from "./styles";
+
+/** A folder's path within a sentence. */
+const PATH = "font-mono text-[13px] whitespace-nowrap text-white";
 
 const STEPS = [
   {
@@ -41,6 +44,15 @@ export const SetUp = (): ReactElement => (
         </li>
       ))}
     </ol>
+    <p className={`${QUIET} mx-auto mt-8 max-w-[44rem] text-[15px]`}>
+      Have Markdown already? Plans go in <code className={PATH}>plans/&lt;project&gt;/</code>, docs
+      in <code className={PATH}>docs/&lt;project&gt;/</code>, and each file starts with its status.
+      See the{" "}
+      <a href={FORMAT_URL} className="text-white underline underline-offset-4">
+        repository format
+      </a>
+      .
+    </p>
     <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} mt-9 h-12 px-6 max-sm:w-full`}>
       Set up your own <span aria-hidden="true">→</span>
     </a>

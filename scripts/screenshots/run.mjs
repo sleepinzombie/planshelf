@@ -86,8 +86,8 @@ const SHOTS = [
   { name: "refresh-tooltip", width: 1440, height: 400, wait: 4000 },
   { name: "changelog", width: 1440, height: 1200 },
   { name: "not-found", width: 1440, height: 640 },
-  { name: "home", width: 1440, height: 4254 },
-  { name: "home-phone", file: "home", width: 390, height: 6265, narrow: true },
+  { name: "home", width: 1440, height: 4332 },
+  { name: "home-phone", file: "home", width: 390, height: 6387, narrow: true },
   { name: "home-menu", file: "home-menu", width: 390, height: 844, narrow: true },
   // Link previews expect this size in real pixels, and the file is committed, so it is not doubled.
   { name: "home-share", width: 1200, height: 630, scale: 1 },
