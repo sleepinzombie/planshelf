@@ -9,10 +9,11 @@ import { Mark } from "@/components/ui/mark";
 import { SIGN_IN_PATH } from "@/lib/auth/return-to";
 
 import { REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
+import { SiteMenu } from "./site-menu";
 import { BUTTON_FILLED } from "./styles";
 
 /**
- * Renders the header: the name, the source, sign-in and the main action.
+ * Renders the header: the name, and the links or the button that opens them.
  * @returns The header.
  */
 export const SiteHeader = (): ReactElement => (
@@ -22,20 +23,27 @@ export const SiteHeader = (): ReactElement => (
       <Mark />
       Planshelf
     </span>
-    <nav aria-label="Planshelf" className="flex items-center gap-4 lg:gap-8 lg:text-foreground">
-      <a href={REPOSITORY_URL} className="hover:underline max-sm:hidden">
+    <nav
+      aria-label="Planshelf"
+      className="flex items-center gap-5 text-sm text-foreground max-lg:hidden xl:gap-8 xl:text-base"
+    >
+      <a href="#features" className="hover:underline">
+        Features
+      </a>
+      <a href="#set-up" className="hover:underline">
+        Set up
+      </a>
+      <a href={REPOSITORY_URL} className="hover:underline">
         GitHub
       </a>
       {/* A plain link rather than next/link, so nothing prefetches the sign-in route. */}
       <a href={SIGN_IN_PATH} className="hover:underline">
         Sign in
       </a>
-      <a
-        href={SETUP_GUIDE_URL}
-        className={`${BUTTON_FILLED} px-4 py-2 max-lg:bg-white max-lg:text-black max-sm:hidden`}
-      >
+      <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} px-4 py-2`}>
         Set up your own
       </a>
     </nav>
+    <SiteMenu />
   </header>
 );

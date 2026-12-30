@@ -14,7 +14,7 @@ import { BUTTON_FILLED, BUTTON_OUTLINE, DISPLAY } from "./styles";
  * @returns The two sides, which stack on a narrow screen.
  */
 export const Hero = (): ReactElement => (
-  <section className="grid flex-1 lg:min-h-svh lg:grid-cols-2">
+  <section className="grid grid-cols-1 lg:min-h-[min(100svh,54.75rem)] lg:grid-cols-2">
     <RawText />
     <div className="bg-surface px-6 pt-12 pb-16 lg:pt-48 lg:pr-16 lg:pb-24 lg:pl-18">
       <h1 className={`${DISPLAY} text-[clamp(3rem,6vw,5.5rem)] leading-[0.98] text-balance`}>
@@ -26,7 +26,7 @@ export const Hero = (): ReactElement => (
         Planshelf turns a GitHub repository of plans and docs into a place you can browse, search
         and read. The files stay where they are.
       </p>
-      <p className="mt-9 flex flex-wrap gap-2">
+      <p className="mt-9 flex gap-2 text-center max-sm:flex-col">
         <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} px-6 py-4 text-lg leading-tight`}>
           Set up your own
         </a>
