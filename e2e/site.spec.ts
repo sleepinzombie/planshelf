@@ -31,14 +31,54 @@ test("stays light on a dark system, and leaves other addresses to sign-in", asyn
   expect(deepLink.headers().location).toContain("/auth/login?returnTo=%2Fentries");
 });
 
-test("stacks its two sides on a phone without scrolling sideways", async ({ page }) => {
+test("links to its sections from the header", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Set up", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Your files stay on GitHub." })).toBeInViewport();
+});
+
+for (const width of [1024, 390]) {
+  test(`does not scroll sideways at ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test("keeps its links in a menu on a phone, which closes on Escape and after a section link", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeInViewport();
+  const open = page.getByRole("button", { name: "Menu", exact: true });
+  const signInLink = page.getByRole("link", { name: "Sign in", exact: true });
+  await expect(signInLink).toBeHidden();
 
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  await open.click();
+  await expect(signInLink).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(signInLink).toBeHidden();
+
+  await open.click();
+  await page.getByRole("link", { name: "Set up", exact: true }).click();
+  await expect(signInLink).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Your files stay on GitHub." })).toBeInViewport();
+});
+
+test.describe("without a script", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+
+  test("shows the whole page, and the menu still opens", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "History you can follow." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your files stay on GitHub." })).toBeVisible();
+
+    await page.getByRole("button", { name: "Menu", exact: true }).click();
+    await expect(page.getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+  });
 });

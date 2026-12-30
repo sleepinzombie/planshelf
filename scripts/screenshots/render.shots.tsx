@@ -92,7 +92,7 @@ describe("README screenshots", () => {
           pageDocument(
             name === "diagrams" ? await withDiagrams(body, theme === "dark") : body,
             // The public home page is always light, so its dark picture is the light one.
-            name === "home" ? "light" : theme,
+            name.startsWith("home") ? "light" : theme,
             assets,
           ),
         );

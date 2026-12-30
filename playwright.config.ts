@@ -46,6 +46,8 @@ const server = (port: number, env: Record<string, string> = {}) => ({
     PLANS_COMMIT_EMAIL: "committer@example.test",
     PLANS_TIMEZONE: "UTC",
     APP_ORIGIN: `http://localhost:${port}`,
+    // Set even when off, so a developer's own `.env.local` cannot turn the page on in the tests.
+    PUBLIC_SITE: "",
     ...env,
   },
 });

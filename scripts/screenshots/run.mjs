@@ -37,6 +37,12 @@ const THEMES = ["light", "dark"];
 /** Headless Chrome will not make a window narrower than this, in CSS pixels. */
 const MIN_WINDOW = 500;
 
+/**
+ * Headless Chrome paints a little less than the window's height, which leaves the bottom of a framed
+ * page blank. A narrow view gets a window this much taller, and the crop takes it off again.
+ */
+const UNPAINTED = 120;
+
 /** The picture is taken at this scale, so it stays sharp on a high density screen. */
 const SCALE = 2;
 
@@ -79,8 +85,9 @@ const SHOTS = [
   { name: "refresh-tooltip", width: 1440, height: 400, wait: 4000 },
   { name: "changelog", width: 1440, height: 1200 },
   { name: "not-found", width: 1440, height: 640 },
-  { name: "home", width: 1440, height: 900 },
-  { name: "home-phone", file: "home", width: 390, height: 844, narrow: true, wait: 4000 },
+  { name: "home", width: 1440, height: 4024 },
+  { name: "home-phone", file: "home", width: 390, height: 5387, narrow: true },
+  { name: "home-menu", file: "home-menu", width: 390, height: 844, narrow: true },
   { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
@@ -237,7 +244,7 @@ for (const shot of shots) {
       "--disable-gpu",
       "--hide-scrollbars",
       `--force-device-scale-factor=${SCALE}`,
-      `--window-size=${width},${shot.height}`,
+      `--window-size=${width},${shot.height + (shot.narrow ? UNPAINTED : 0)}`,
       `--virtual-time-budget=${shot.wait ?? 1500}`,
       `--screenshot=${path.resolve(png)}`,
       `file://${page}`,

@@ -77,6 +77,13 @@ const listPages = (): Record<string, string> => ({
 });
 
 /**
+ * Makes the public home page, with the positioned wrapper its layout puts around it.
+ * @returns The HTML of the page.
+ */
+const sitePage = (): string =>
+  `<div class="relative flex flex-1 flex-col">${renderToStaticMarkup(createElement(SitePage))}</div>`;
+
+/**
  * Makes the pages that are about the whole repository.
  * @returns The HTML of each page, by its name.
  */
@@ -85,7 +92,12 @@ export const browsePages = (): Record<string, string> => ({
   // An unknown address has no sidebar or header around it.
   "not-found": renderToStaticMarkup(createElement(NotFound)),
   // The public home page, with the positioned wrapper its layout puts around it.
-  home: `<div class="relative flex flex-1 flex-col">${renderToStaticMarkup(createElement(SitePage))}</div>`,
+  home: sitePage(),
+  // The menu is a popover that nothing opens in a picture, so it is shown where it would be.
+  "home-menu": sitePage().replace(
+    'popover="auto"',
+    'style="position:fixed;inset:0;display:flex;z-index:60"',
+  ),
   compare: framed(
     tabbed(
       createElement(DiffView, {
