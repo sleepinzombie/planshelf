@@ -59,6 +59,20 @@ jobs:
           bun run start &
           bun run smoke http://localhost:3000 --wait 60
 
+      # The same with the public home page on, which changes what `/` answers a stranger.
+      - name: Smoke test with the public home page
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          GITHUB_APP_CLIENT_ID: ci-client-id
+          GITHUB_APP_CLIENT_SECRET: ci-client-secret
+          SESSION_SECRET: ci-session-secret-with-at-least-32-characters
+          ALLOWED_GITHUB_USER_IDS: "1"
+          APP_ORIGIN: http://localhost:3001
+          PUBLIC_SITE: "on"
+        run: |
+          bun run start -p 3001 &
+          bun run smoke http://localhost:3001 --wait 60 --site
+
   # Drives a production build in a real browser, with a fake GitHub loaded into the server, so it
   # needs no account or secret. It is its own job, not a step of `checks`, and no ruleset requires it.
   e2e:

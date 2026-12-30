@@ -31,7 +31,7 @@ bun run lint         # ESLint, including the documentation and function-style ru
 bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, in Node, and in happy-dom for the files that ask for it
 bun run build
-bun run smoke <origin>  # anonymous checks of every route on a running server, such as http://localhost:3000
+bun run smoke <origin>  # anonymous checks of every route on a running server; add --site when PUBLIC_SITE is on
 bun run e2e          # browser tests of the built app against a fake GitHub; build first
 bun run bump         # set the version for the next release; see docs/releasing.md
 ```
@@ -50,9 +50,11 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 
 ```text
 src/
-├─ app/                 routes only: a page loads data and puts components together
+├─ app/                 routes only: a page loads data and puts components together. Each part has its own
+│                       root layout around `root-document.tsx`, and `(plain)` answers unknown addresses
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  ├─ changelog/  dashboard/  entries/  document/  history/  search/  drift/  editor/  settings/
+│  └─ site/             the public home page, which may not read anything private
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every page: sidebar/, command-palette/, header, account menu
 │  ├─ markdown/         the Markdown renderer, code blocks, diagrams, the editor's preview and their styles
@@ -68,6 +70,7 @@ src/
 │  ├─ navigation/       addresses, parsing paths from requests, breadcrumbs
 │  ├─ preferences/      the cookies that remember a choice: theme, sidebar, panel, preview
 │  ├─ format/           dates
+│  ├─ site/             whether the public home page is on
 │  └─ text/             where a line ends, for data and for Markdown
 ├─ test/                helpers and made-up fixtures that tests share
 └─ proxy.ts             the request gate
@@ -128,7 +131,7 @@ the smoke test), `scripts/release/` (choosing and checking a version), `scripts/
 - The app needs a script to show a page in a browser, because pages stream their content behind a loading state, and
   that is accepted. Still write links and forms as ordinary HTML that works without one (a link, a `GET` form, or a form
   posting to a server action), because it is simpler and it is how the forms are tested.
-- Every route renders on request: the root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
+- Every route renders on request: each root layout sets `dynamic = "force-dynamic"`, and Cache Components, partial
   prefetching, ISR and static generation stay off for anything that shows content. Pages and API responses send
   `Cache-Control: private, no-store`.
 - Content is fetched only with the signed-in user's token, never with an app installation token, so GitHub itself
@@ -195,8 +198,10 @@ project owner's account.
   images in the `## Screenshots` section with `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or
   later). Never commit them. Never take them from a running app with a session, because that shows the real
   repository and `leak-check` cannot read images. A change with nothing visible writes "N/A" there. Only the
-  README's own images in `docs/images/screenshots/` are committed, and only by remaking them with
-  `bun run screenshots`.
+  README's own images in `docs/images/screenshots/` and the public home page's picture for shared links are
+  committed, and only by remaking them with `bun run screenshots`. For the picture, run
+  `bun run screenshots home-share --out <folder outside the repository>` and copy `home-share-light.png` to
+  `src/features/site/share.png`.
 - Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
   push only.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with

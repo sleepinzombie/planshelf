@@ -8,6 +8,7 @@ import {
   CSP_DIRECTIVES,
   DISABLED_FEATURES,
   EXACT_HEADERS,
+  INDEXABLE,
   SESSION_COOKIE,
 } from "./expected.mjs";
 
@@ -47,7 +48,8 @@ export const checkRoute = (route, response, body) => {
     problems.push(`body does not contain "${route.bodyIncludes}"`);
   }
 
-  for (const [name, expected] of Object.entries(EXACT_HEADERS)) {
+  const headers = route.indexable ? { ...EXACT_HEADERS, "x-robots-tag": INDEXABLE } : EXACT_HEADERS;
+  for (const [name, expected] of Object.entries(headers)) {
     const actual = response.headers.get(name);
     if (actual !== expected) {
       problems.push(`${name} is ${actual === null ? "missing" : `"${actual}"`}`);

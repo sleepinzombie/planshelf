@@ -91,7 +91,8 @@ describe("README screenshots", () => {
           path.join(CHUNKS, `shot-${name}-${theme}.html`),
           pageDocument(
             name === "diagrams" ? await withDiagrams(body, theme === "dark") : body,
-            theme,
+            // The public home page is always light, so its dark picture is the light one.
+            name.startsWith("home") ? "light" : theme,
             assets,
           ),
         );

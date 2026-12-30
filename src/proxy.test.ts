@@ -124,11 +124,13 @@ const seal = (data: Partial<SessionData>) =>
  * Sends a request through the gate.
  * @param path - Path and query string.
  * @param sealed - The sealed session cookie, if the browser has one.
+ * @param method - The request's method.
  * @returns The gate's response.
  */
-const gate = (path: string, sealed?: string) =>
+const gate = (path: string, sealed?: string, method = "GET") =>
   proxy(
     new NextRequest(`${ORIGIN}${path}`, {
+      method,
       headers: sealed === undefined ? {} : { cookie: `${SESSION_COOKIE}=${sealed}` },
     }),
   );
@@ -296,6 +298,81 @@ describe("the Content Security Policy", () => {
     expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(
       response.headers.get("content-security-policy"),
     );
+  });
+});
+
+describe("the public home page", () => {
+  /**
+   * Where a response was rewritten to.
+   * @param response - A response from the gate.
+   * @returns The path, or null when it was not rewritten.
+   */
+  const rewrittenTo = (response: Response) => {
+    const target = response.headers.get("x-middleware-rewrite");
+    return target === null ? null : new URL(target).pathname;
+  };
+
+  beforeEach(() => {
+    vi.stubEnv("PUBLIC_SITE", "on");
+  });
+
+  it.each(["GET", "HEAD"])(
+    "answers a stranger's %s of / with it, at the same address",
+    async (method) => {
+      const response = await gate("/", undefined, method);
+
+      expect(response.status).toBe(200);
+      expect(rewrittenTo(response)).toBe("/welcome");
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-robots-tag")).toBe("index, follow");
+      expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(
+        response.headers.get("content-security-policy"),
+      );
+    },
+  );
+
+  it("still clears a cookie that does not unseal", async () => {
+    const response = await gate("/", "not-a-real-seal");
+
+    expect(rewrittenTo(response)).toBe("/welcome");
+    expect(clearsSession(response)).toBe(true);
+  });
+
+  it("leaves a signed-in user on the dashboard, and refuses someone outside the allowlist", async () => {
+    const signedIn = await gate("/", await seal(session()));
+    const outsider = await gate("/", await seal(session({ userId: OTHER_ID })));
+
+    expect(rewrittenTo(signedIn)).toBeNull();
+    expect(signedIn.headers.get("x-middleware-next")).toBe("1");
+    expect(outsider.status).toBe(403);
+    expect(rewrittenTo(outsider)).toBeNull();
+  });
+
+  it.each([
+    ["/entries", "GET", 303],
+    ["/api/head", "GET", 401],
+    ["/", "POST", 303],
+  ])("opens nothing else: %s by %s still answers %i", async (path, method, status) => {
+    const response = await gate(path, undefined, method);
+
+    expect(response.status).toBe(status);
+    expect(rewrittenTo(response)).toBeNull();
+  });
+
+  it.each(["", "off", "true", "ON"])("is off when PUBLIC_SITE is %j", async (value) => {
+    vi.stubEnv("PUBLIC_SITE", value);
+
+    expect((await gate("/")).status).toBe(303);
+  });
+
+  it.each(["on", "off"])("has one address, so /welcome goes to / with it %s", async (value) => {
+    vi.stubEnv("PUBLIC_SITE", value);
+    const responses = [await gate("/welcome"), await gate("/welcome", await seal(session()))];
+
+    for (const response of responses) {
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(`${ORIGIN}/`);
+    }
   });
 });
 

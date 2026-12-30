@@ -8,7 +8,7 @@
  * request gets its screenshots: the images are attached to the description and never committed.
  *
  * It needs a built app, because it links the build's stylesheet and fonts, Chrome (set `CHROME_PATH`
- * when it is not in the usual place on macOS) and, for WebP, `cwebp`:
+ * when it is not in the usual place on macOS) and, for WebP and for narrow views, `cwebp` and `dwebp`:
  *
  * ```sh
  * bun run build
@@ -37,6 +37,12 @@ const THEMES = ["light", "dark"];
 /** Headless Chrome will not make a window narrower than this, in CSS pixels. */
 const MIN_WINDOW = 500;
 
+/**
+ * Headless Chrome paints a little less than the window's height, which leaves the bottom of a framed
+ * page blank. A narrow view gets a window this much taller, and the crop takes it off again.
+ */
+const UNPAINTED = 120;
+
 /** The picture is taken at this scale, so it stays sharp on a high density screen. */
 const SCALE = 2;
 
@@ -50,6 +56,7 @@ const SCALE = 2;
  * @property {number} width - The window's width in CSS pixels.
  * @property {number} height - The window's height in CSS pixels.
  * @property {number} [wait] - How long to let scripts run before the picture, in milliseconds.
+ * @property {number} [scale] - The pixels per CSS pixel, when not the usual `SCALE`.
  */
 
 /** @type {Shot[]} */
@@ -78,6 +85,12 @@ const SHOTS = [
   { name: "new-changes", width: 1440, height: 1440 },
   { name: "refresh-tooltip", width: 1440, height: 400, wait: 4000 },
   { name: "changelog", width: 1440, height: 1200 },
+  { name: "not-found", width: 1440, height: 640 },
+  { name: "home", width: 1440, height: 4332 },
+  { name: "home-phone", file: "home", width: 390, height: 6387, narrow: true },
+  { name: "home-menu", file: "home-menu", width: 390, height: 844, narrow: true },
+  // Link previews expect this size in real pixels, and the file is committed, so it is not doubled.
+  { name: "home-share", width: 1200, height: 630, scale: 1 },
   { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
@@ -233,8 +246,8 @@ for (const shot of shots) {
       "--headless=new",
       "--disable-gpu",
       "--hide-scrollbars",
-      `--force-device-scale-factor=${SCALE}`,
-      `--window-size=${width},${shot.height}`,
+      `--force-device-scale-factor=${shot.scale ?? SCALE}`,
+      `--window-size=${width},${shot.height + (shot.narrow ? UNPAINTED : 0)}`,
       `--virtual-time-budget=${shot.wait ?? 1500}`,
       `--screenshot=${path.resolve(png)}`,
       `file://${page}`,
@@ -245,18 +258,15 @@ for (const shot of shots) {
       : [];
     if (asPng) {
       // Chrome will not make a window as narrow as a phone, so the picture is wider than the view and
-      // is cropped to it. cwebp does that for WebP, and macOS's sips does it for PNG.
-      copyFileSync(png, path.join(OUT, `${shot.name}-${theme}.png`));
+      // is cropped to it. cwebp does that for WebP. A PNG goes through it and back without loss,
+      // because macOS's sips reads a crop offset of zero as "keep the middle".
+      const file = path.join(OUT, `${shot.name}-${theme}.png`);
       if (shot.narrow) {
-        run("sips", [
-          "--cropToHeightWidth",
-          String(shot.height * SCALE),
-          String(shot.width * SCALE),
-          "--cropOffset",
-          "0",
-          "0",
-          path.join(OUT, `${shot.name}-${theme}.png`),
-        ]);
+        const cropped = path.join(scratch, `${shot.name}-${theme}.webp`);
+        run("cwebp", ["-quiet", "-lossless", ...crop, png, "-o", cropped]);
+        run("dwebp", ["-quiet", cropped, "-o", file]);
+      } else {
+        copyFileSync(png, file);
       }
     } else {
       run("cwebp", [

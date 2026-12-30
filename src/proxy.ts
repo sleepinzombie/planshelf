@@ -7,7 +7,10 @@
  * with a usable session goes on, after the access token is refreshed if it is about
  * to expire. Without one, a page request is redirected to sign-in with a `returnTo` pointing
  * back at it, and a request under `/api` gets a 401. A user outside the allowlist gets a 403
- * and loses the session. None of these responses carry any page content. Pages and route
+ * and loses the session. None of these responses carry any page content.
+ *
+ * The one exception is the public home page. When the deployment turns it on, a request for `/`
+ * without a session is answered with that page, which holds nothing private. Pages and route
  * handlers check again with `requireUser()`, so this is not the only line of defence.
  */
 
@@ -20,6 +23,16 @@ import { NO_STORE } from "@/lib/auth/http";
 import { SIGN_IN_PATH, safeReturnTo } from "@/lib/auth/return-to";
 import { FILES_PREFIX } from "@/lib/navigation/hrefs";
 import { MEDIA_POLICY, contentSecurityPolicy, createNonce } from "@/lib/security/csp";
+import { isPublicSiteOn } from "@/lib/site/public-site";
+
+/** The route that holds the public home page. It is only ever shown at `/`. */
+const PUBLIC_PAGE_PATH = "/welcome";
+
+/**
+ * What search engines may do with the public home page. Every other response keeps the
+ * `noindex, nofollow` that `next.config.ts` puts on all of them, which this one replaces.
+ */
+const PUBLIC_PAGE_ROBOTS = "index, follow";
 
 /** A cookie the gate wants the response to set or clear, as iron-session hands it over. */
 type CookieWrite = Parameters<CookieJar["write"]>;
@@ -159,6 +172,38 @@ const passThrough = (request: NextRequest, policy: string, writes: CookieWrite[]
 };
 
 /**
+ * Whether a request without a session is answered with the public home page: a request to see
+ * `/`, on a deployment that has the page on. Anything that would change something, such as a
+ * server action, still goes to sign-in.
+ * @param request - The incoming request.
+ * @returns Whether to show the page.
+ */
+const wantsPublicPage = (request: NextRequest): boolean =>
+  request.nextUrl.pathname === "/" &&
+  (request.method === "GET" || request.method === "HEAD") &&
+  isPublicSiteOn();
+
+/**
+ * Answers `/` with the public home page, without changing the address.
+ * @param request - The incoming request.
+ * @param policy - The Content Security Policy for this request.
+ * @param writes - The cookies the gate wrote, such as a cleared session.
+ * @returns The rewrite to the page's route.
+ */
+const showPublicPage = (
+  request: NextRequest,
+  policy: string,
+  writes: CookieWrite[],
+): NextResponse => {
+  const headers = new Headers(request.headers);
+  headers.set("Content-Security-Policy", policy);
+  const url = new URL(PUBLIC_PAGE_PATH, request.url);
+  const response = NextResponse.rewrite(url, { request: { headers } });
+  response.headers.set("X-Robots-Tag", PUBLIC_PAGE_ROBOTS);
+  return withCookies(response, writes);
+};
+
+/**
  * Applies the session rules to one request.
  * @param request - The incoming request.
  * @param policy - The Content Security Policy for this request.
@@ -169,6 +214,14 @@ const gate = async (request: NextRequest, policy: string): Promise<NextResponse>
   // configuration is missing, so they are let through without the session check.
   if (isAuthPath(request.nextUrl.pathname)) {
     return passThrough(request, policy, []);
+  }
+
+  // The public page has one address, `/`, so asking for its route by name goes there.
+  if (request.nextUrl.pathname === PUBLIC_PAGE_PATH) {
+    return new NextResponse(null, {
+      status: 307,
+      headers: { Location: new URL("/", request.url).toString(), "Cache-Control": NO_STORE },
+    });
   }
 
   const authConfig = readConfig();
@@ -187,6 +240,9 @@ const gate = async (request: NextRequest, policy: string): Promise<NextResponse>
   }
   if (isApiPath(request.nextUrl.pathname)) {
     return refuse(401, "Sign in to use Planshelf.", writes);
+  }
+  if (wantsPublicPage(request)) {
+    return showPublicPage(request, policy, writes);
   }
   return redirectToSignIn(request, authConfig.appOrigin, writes);
 };

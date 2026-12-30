@@ -27,7 +27,7 @@ actions pinned to full commit SHAs.
 
 | Job | What it does |
 | --- | --- |
-| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
+| `checks` | `bun install --frozen-lockfile`, then format check, lint, typecheck, test and build, and finally a smoke test, twice, with the public home page off and on: it starts the built app with made-up settings and runs `scripts/ci/smoke/smoke.mjs` against it |
 | `e2e` | `bun run build`, then Playwright (`bun run e2e`) drives the built app in Chromium against a fake GitHub loaded into the server: sign-in, reading, the command palette, editing, creating, the preview and the synced scrolling. It uses no secrets, uploads its report only when it fails, and is not required by any ruleset |
 | `leak-check` | `scripts/ci/check-leaks.mjs`: fails if tracked files, the commit messages being added, or the pull request title or body mention the repository Planshelf reads. Fails closed when its secrets are missing |
 | `linked-issue` | `scripts/ci/check-linked-issue.mjs`: fails if the pull request description has no closing reference such as `Closes #12`. Skipped for Dependabot, for release pull requests into `release`, and for the version bump pull requests from branches that start with `chore/release-v` |
@@ -97,6 +97,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `PLANS_COMMIT_EMAIL` | Email address on every commit made from the app. The app never uses the signed-in account's own identity, so GitHub cannot fill in a `noreply` address. Saving is refused when it is unset |
 | `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
+| `PUBLIC_SITE` | Optional. `on` shows the public home page at `/` to people who are not signed in. Not set in any environment, so no deployment shows it |
 
 ## The starter repository
 
@@ -112,8 +113,12 @@ to begin their own plans repository. It is outside this repository's code and is
 
 ## Rendering and caching
 
-- The root layout exports `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
-  every route `ƒ (Dynamic)`.
+- There is no single root layout. The app's pages (`(app)`), the sign-in pages (`auth`) and unknown addresses
+  (`(plain)`) each have a root layout of their own around the shared document in `src/app/root-document.tsx`, so a part
+  of the app can decide its own colour scheme. Moving between them is a full page load. Each exports
+  `dynamic = "force-dynamic"`, so every route renders on request. The build output marks
+  every route `ƒ (Dynamic)`, apart from Next.js's own `/_not-found`. That one is built ahead of time, so its scripts
+  would have no nonce, and a catch-all route (`src/app/(plain)/[...missing]`) answers every unknown address instead.
 - The app needs a script to show a page in a browser. Each page streams its main content behind a loading state (the
   `loading.tsx` files under `src/app/(app)/`) so a click shows a skeleton at once while the server reads the repository,
   and a small script moves the content into place when it arrives. With scripts off a browser shows the sidebar and no
@@ -128,10 +133,11 @@ to begin their own plans repository. It is outside this repository's code and is
   the pages the browser keeps for Back and Forward, with no reload. The Edit and New pages have no button, and their
   forms keep the commit they were loaded at, so a save is still refused when the repository has moved since. An image
   replaced under the same name needs a reload, because its address does not change.
-- `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
+- `/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`. With `PUBLIC_SITE=on` it also
+  allows `/` itself and `/_next/static/`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
-  (`light` or `dark`, one year, no secret), and the root layout turns it into `data-theme` on the `html` element. With
+  (`light` or `dark`, one year, no secret), and the root layouts turn it into `data-theme` on the `html` element. With
   a script the account menu changes the scheme in the browser, at once and with no reload: it sets `data-theme` and the
   same cookie, and diagrams redraw when `data-theme` changes. Without a script the menu's forms post to a server action,
   which sets the cookie and the page is rendered again with it. The action checks the session again, and Next.js compares the
@@ -301,6 +307,15 @@ to begin their own plans repository. It is outside this repository's code and is
   `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` set to `same-origin`, and
   `X-Robots-Tag: noindex, nofollow`. `Cache-Control: private, no-store` goes on everything except
   `/_next/static` and `/_next/image`, which stay cacheable.
+- With `PUBLIC_SITE=on`, the gate answers a `GET` or `HEAD` of `/` without a session by rewriting it to `/welcome`, the
+  public home page, after the same session check, so an unusable cookie is still cleared. Every other request without a
+  session is answered as before. A request for `/welcome` is redirected to `/`, on or off. Signing out lands on `/` when
+  the page is on. The page is in `src/features/site/`, has a root layout of its own that always uses the light scheme: the page draws its own dark ground, and the app's components on its light panels stay light. ESLint
+  stops it importing anything that reads GitHub, the session or the repository's files. It is the only page search engines
+  may list: the gate answers it with `X-Robots-Tag: index, follow` in place of the usual `noindex, nofollow`, and it has
+  its own title, description, canonical address (from `APP_ORIGIN`) and picture for shared links, which is a committed
+  file served with the build's static files. Below 1024
+  pixels wide its header links are in a menu, the browser's own popover, so it works without a script.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also
   allows `unsafe-eval` and inline styles, which its overlay needs, and production never does. Images may load

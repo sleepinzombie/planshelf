@@ -1,7 +1,8 @@
 /**
  * @file The routes the smoke test requests, each with what a stranger must get back. Every route is
  * requested without a session, so a correct deployment answers each one with a redirect, a refusal or
- * a page that shows nothing private, and never with page content.
+ * a page that shows nothing private, and never with page content. A deployment with the public home
+ * page on answers some of them differently, which `routesFor` covers.
  */
 
 import { SESSION_COOKIE } from "./expected.mjs";
@@ -21,6 +22,8 @@ import { SESSION_COOKIE } from "./expected.mjs";
  * @property {string} [requestBody] - The body to send with it, for a method that has one.
  * @property {Record<string, string>} [headers] - Request headers to send.
  * @property {boolean} [clearsSession] - Whether the response must clear the session cookie.
+ * @property {boolean} [indexable] - Whether search engines may list the response. Only the public home
+ * page may be.
  */
 
 /** @type {readonly Route[]} */
@@ -229,8 +232,44 @@ export const ROUTES = [
     path: "/robots.txt",
     status: 200,
     body: "text",
-    bodyIncludes: "Disallow: /",
+    bodyIncludes: "User-agent: *\nDisallow: /",
     csp: false,
   },
   { name: "favicon", path: "/favicon.ico", status: 200, body: "any", csp: false },
+  {
+    name: "public page by its route",
+    path: "/welcome",
+    status: 307,
+    location: /^(?:https?:\/\/[^/]+)?\/$/,
+    body: "none",
+    csp: true,
+  },
 ];
+
+/** The routes that answer with the public home page when a deployment has it on. */
+const PUBLIC_PAGE_ROUTES = ["home page", "cookie that does not unseal"];
+
+/**
+ * The routes to check against a deployment.
+ * @param {boolean} site - Whether it shows the public home page, as `PUBLIC_SITE=on` does.
+ * @returns {readonly Route[]} Every route with what a stranger must get back from it.
+ * @example
+ * routesFor(true).find((route) => route.name === "home page")?.status; // 200
+ */
+export const routesFor = (site) =>
+  ROUTES.map((route) => {
+    if (site && route.name === "robots.txt") {
+      return { ...route, bodyIncludes: "Allow: /$" };
+    }
+    if (!site || !PUBLIC_PAGE_ROUTES.includes(route.name)) {
+      return route;
+    }
+    return {
+      ...route,
+      status: 200,
+      location: undefined,
+      body: "html",
+      bodyIncludes: "Set up your own",
+      indexable: true,
+    };
+  });
