@@ -133,7 +133,8 @@ to begin their own plans repository. It is outside this repository's code and is
   the pages the browser keeps for Back and Forward, with no reload. The Edit and New pages have no button, and their
   forms keep the commit they were loaded at, so a save is still refused when the repository has moved since. An image
   replaced under the same name needs a reload, because its address does not change.
-- `public/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`.
+- `/robots.txt` disallows everything, and the root metadata sets `noindex, nofollow`. With `PUBLIC_SITE=on` it also
+  allows `/` itself and `/_next/static/`.
 - `poweredByHeader` is off.
 - The colour scheme follows the system unless the viewer chooses. The choice is a plain `planshelf-theme` cookie
   (`light` or `dark`, one year, no secret), and the root layouts turn it into `data-theme` on the `html` element. With
@@ -311,7 +312,10 @@ to begin their own plans repository. It is outside this repository's code and is
   session is answered as before. A request for `/welcome` is redirected to `/`, on or off. Signing out lands on `/` when
   the page is on. The page is in `src/features/site/`, has a root layout of its own that always uses the light scheme: the page draws its own dark ground, and the app's components on its light panels stay light. A handle
   in its opening window moves the split between raw Markdown and the rendered page, set from a script as a custom property, and ESLint
-  stops it importing anything that reads GitHub, the session or the repository's files. It is `noindex` like every page. Below 1024
+  stops it importing anything that reads GitHub, the session or the repository's files. It is the only page search engines
+  may list: the gate answers it with `X-Robots-Tag: index, follow` in place of the usual `noindex, nofollow`, and it has
+  its own title, description, canonical address (from `APP_ORIGIN`) and picture for shared links, which is a committed
+  file served with the build's static files. Below 1024
   pixels wide its header links are in a menu, the browser's own popover, so it works without a script.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a
   nonce-based Content Security Policy with `strict-dynamic` on each response it handles. The dev server also

@@ -49,6 +49,23 @@ test("moves the line in the window by dragging and with the keyboard", async ({ 
   await expect(handle).toHaveAttribute("aria-valuenow", "50");
 });
 
+test("can be found and shared, unlike every other page", async ({ page, request }) => {
+  const response = await page.goto("/");
+  expect(response?.headers()["x-robots-tag"]).toBe("index, follow");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /localhost:\d+\/?$/);
+
+  // A link preview asks for the picture without a session.
+  const picture = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const image = await request.get(picture!, { maxRedirects: 0 });
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/png");
+
+  const signedOut = await page.goto("/auth/signed-out");
+  expect(signedOut?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
+
 test("links to its sections from the header", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Set up", exact: true }).click();

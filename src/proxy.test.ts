@@ -324,6 +324,7 @@ describe("the public home page", () => {
       expect(response.status).toBe(200);
       expect(rewrittenTo(response)).toBe("/welcome");
       expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("x-robots-tag")).toBe("index, follow");
       expect(response.headers.get("x-middleware-request-content-security-policy")).toBe(
         response.headers.get("content-security-policy"),
       );

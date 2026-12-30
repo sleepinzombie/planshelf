@@ -233,7 +233,7 @@ Fill in `.env.local`. It is ignored by git, and no real value is ever committed.
 | `PLANS_TIMEZONE` | An IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date |
 | `APP_ORIGIN` | The origin the app is served from, such as `http://localhost:3000`. It must be one of the callback URLs of your GitHub App, with `/auth/callback` added |
 
-One more is optional. With `PUBLIC_SITE` set to `on`, someone who is not signed in sees a public home page about Planshelf at `/` instead of being sent to GitHub. Leave it unset to keep your address for you alone, and pass `--site` to the smoke test when it is on.
+One more is optional. With `PUBLIC_SITE` set to `on`, someone who is not signed in sees a public home page about Planshelf at `/` instead of being sent to GitHub, and search engines may list that page. Leave it unset to keep your address for you alone, and pass `--site` to the smoke test when it is on.
 
 ### 3. Run it
 
@@ -260,7 +260,7 @@ Notes:
 
 ### The free tier's limits
 
-Vercel's free Hobby plan is for personal, non-commercial use, and it has monthly limits. At the time of writing they are 4 hours of active CPU, 1,000,000 function invocations and 360 GB-hours of memory, and going over one can **pause the whole account**, and a paused account does not resume on its own. Check Vercel's current limits, because they change. One person reading and editing uses a tiny part of them: the editor's live preview sends a request after each pause in typing, about 30 to 50 in an editing session. A search engine or a crawler is not a risk, because every page asks for sign-in first and `robots.txt` disallows everything. Do not give the address to many people, and do not point load tests at it.
+Vercel's free Hobby plan is for personal, non-commercial use, and it has monthly limits. At the time of writing they are 4 hours of active CPU, 1,000,000 function invocations and 360 GB-hours of memory, and going over one can **pause the whole account**, and a paused account does not resume on its own. Check Vercel's current limits, because they change. One person reading and editing uses a tiny part of them: the editor's live preview sends a request after each pause in typing, about 30 to 50 in an editing session. A search engine or a crawler is not a risk, because every page asks for sign-in first and `robots.txt` disallows everything. With `PUBLIC_SITE=on` it allows the public home page, so visits to that one page count towards the limits too. Do not give the address to many people, and do not point load tests at it.
 
 ## Forking
 

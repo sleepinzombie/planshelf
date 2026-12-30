@@ -28,6 +28,12 @@ import { isPublicSiteOn } from "@/lib/site/public-site";
 /** The route that holds the public home page. It is only ever shown at `/`. */
 const PUBLIC_PAGE_PATH = "/welcome";
 
+/**
+ * What search engines may do with the public home page. Every other response keeps the
+ * `noindex, nofollow` that `next.config.ts` puts on all of them, which this one replaces.
+ */
+const PUBLIC_PAGE_ROBOTS = "index, follow";
+
 /** A cookie the gate wants the response to set or clear, as iron-session hands it over. */
 type CookieWrite = Parameters<CookieJar["write"]>;
 
@@ -192,7 +198,9 @@ const showPublicPage = (
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
   const url = new URL(PUBLIC_PAGE_PATH, request.url);
-  return withCookies(NextResponse.rewrite(url, { request: { headers } }), writes);
+  const response = NextResponse.rewrite(url, { request: { headers } });
+  response.headers.set("X-Robots-Tag", PUBLIC_PAGE_ROBOTS);
+  return withCookies(response, writes);
 };
 
 /**
