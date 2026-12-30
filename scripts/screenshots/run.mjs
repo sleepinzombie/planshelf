@@ -56,6 +56,7 @@ const SCALE = 2;
  * @property {number} width - The window's width in CSS pixels.
  * @property {number} height - The window's height in CSS pixels.
  * @property {number} [wait] - How long to let scripts run before the picture, in milliseconds.
+ * @property {number} [scale] - The pixels per CSS pixel, when not the usual `SCALE`.
  */
 
 /** @type {Shot[]} */
@@ -88,6 +89,8 @@ const SHOTS = [
   { name: "home", width: 1440, height: 4254 },
   { name: "home-phone", file: "home", width: 390, height: 6265, narrow: true },
   { name: "home-menu", file: "home-menu", width: 390, height: 844, narrow: true },
+  // Link previews expect this size in real pixels, and the file is committed, so it is not doubled.
+  { name: "home-share", width: 1200, height: 630, scale: 1 },
   { name: "account-menu", width: 1440, height: 900 },
   { name: "phone", file: "reader", width: 390, height: 844, narrow: true },
 ];
@@ -243,7 +246,7 @@ for (const shot of shots) {
       "--headless=new",
       "--disable-gpu",
       "--hide-scrollbars",
-      `--force-device-scale-factor=${SCALE}`,
+      `--force-device-scale-factor=${shot.scale ?? SCALE}`,
       `--window-size=${width},${shot.height + (shot.narrow ? UNPAINTED : 0)}`,
       `--virtual-time-budget=${shot.wait ?? 1500}`,
       `--screenshot=${path.resolve(png)}`,
