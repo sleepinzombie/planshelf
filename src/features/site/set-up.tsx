@@ -6,7 +6,7 @@
 import type { ReactElement } from "react";
 
 import { CHANGELOG_URL, REPOSITORY_URL, SETUP_GUIDE_URL } from "./links";
-import { BUTTON_FILLED_ON_DARK, DISPLAY } from "./styles";
+import { BUTTON_FILLED, CARD_DARK, DISPLAY, QUIET } from "./styles";
 
 const STEPS = [
   {
@@ -18,45 +18,32 @@ const STEPS = [
 ] as const;
 
 /**
- * Renders the dark band about running your own copy.
+ * Renders the steps to running your own copy.
  * @returns The section, which the header's "Set up" link leads to.
  */
 export const SetUp = (): ReactElement => (
-  <section
-    id="set-up"
-    className="grid grid-cols-1 gap-10 bg-foreground px-6 py-16 text-surface lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-20 lg:px-14 lg:py-28"
-  >
-    <div>
-      <h2 className={`${DISPLAY} text-[clamp(2.5rem,4.8vw,4.25rem)] leading-none text-balance`}>
-        Your files stay on GitHub.
-      </h2>
-      <p className="mt-5 max-w-[34rem] opacity-75 lg:text-xl">
-        Planshelf reads with your own token and saves no copy. If you can&apos;t open a file on
-        GitHub, you can&apos;t open it here.
-      </p>
-      <a
-        href={SETUP_GUIDE_URL}
-        className={`${BUTTON_FILLED_ON_DARK} mt-8 px-6 py-4 text-lg leading-tight max-lg:hidden`}
-      >
-        Set up your own
-      </a>
-    </div>
-    <div>
-      <ol>
-        {STEPS.map((step) => (
-          <li key={step.title} className="border-t border-surface/20 py-5">
-            <p className="text-lg font-semibold">{step.title}</p>
-            <p className="opacity-75">{step.text}</p>
-          </li>
-        ))}
-      </ol>
-      <a
-        href={SETUP_GUIDE_URL}
-        className={`${BUTTON_FILLED_ON_DARK} mt-3 w-full px-6 py-4 text-center text-lg leading-tight lg:hidden`}
-      >
-        Set up your own
-      </a>
-    </div>
+  <section id="set-up" className="mx-auto w-full max-w-[80rem] px-4 py-20 text-center lg:py-30">
+    <h2 className={`${DISPLAY} text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] text-white`}>
+      Your files stay on GitHub.
+    </h2>
+    <p className={`${QUIET} mx-auto mt-5 max-w-[36rem] text-lg lg:text-xl`}>
+      Planshelf reads with your own token and saves no copy. If you can&apos;t open a file on
+      GitHub, you can&apos;t open it here.
+    </p>
+    <ol className="mt-11 grid grid-cols-1 gap-3 text-left lg:grid-cols-3 lg:gap-4">
+      {STEPS.map((step, index) => (
+        <li key={step.title} className={`${CARD_DARK} p-6`}>
+          <span aria-hidden="true" className="font-mono text-xs text-[#8b8fff]">
+            0{index + 1}
+          </span>
+          <p className="mt-3 text-lg font-semibold text-white">{step.title}</p>
+          <p className={`${QUIET} mt-1 text-[15px]`}>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+    <a href={SETUP_GUIDE_URL} className={`${BUTTON_FILLED} mt-9 h-12 px-6 max-sm:w-full`}>
+      Set up your own <span aria-hidden="true">→</span>
+    </a>
   </section>
 );
 
@@ -65,8 +52,10 @@ export const SetUp = (): ReactElement => (
  * @returns The links out and the licence.
  */
 export const SiteFooter = (): ReactElement => (
-  <footer className="flex flex-col gap-3 bg-surface px-6 py-8 text-sm text-muted lg:flex-row lg:items-center lg:justify-between lg:px-14">
-    <p className="flex gap-6 font-medium text-foreground">
+  <footer
+    className={`${QUIET} mx-auto flex w-full max-w-[80rem] flex-col gap-3 border-t border-white/8 px-4 py-8 text-sm lg:flex-row lg:items-center lg:justify-between`}
+  >
+    <p className="flex gap-6 text-white">
       <a href={REPOSITORY_URL} className="hover:underline">
         GitHub
       </a>

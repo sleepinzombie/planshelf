@@ -11,7 +11,8 @@ import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "@/components/ui/status-co
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/catalog/summary";
 
 import { PROJECTS } from "./samples";
-import { SectionIntro, SplitSection, type RawLine } from "./split-section";
+import { SplitSection, type RawLine } from "./split-section";
+import { CARD_LIGHT } from "./styles";
 
 const FILES: readonly RawLine[] = [
   { text: "$ ls plans/*", tone: "command" },
@@ -22,8 +23,13 @@ const FILES: readonly RawLine[] = [
   { text: "2026-02-10-invoice-csv.md" },
   { text: "2026-02-18-usage-metering.md" },
   { text: "" },
+  { text: "plans/design-system:" },
+  { text: "2026-02-02-token-naming.md" },
+  { text: "2026-02-12-motion.md" },
+  { text: "" },
   { text: "plans/mobile-app:" },
   { text: "2026-02-05-offline-sync.md" },
+  { text: "2026-02-14-home-widget.md" },
   { text: "...", tone: "dim" },
 ];
 
@@ -45,7 +51,7 @@ const Project = ({ project, index }: { project: ProjectSummary; index: number })
     { name: "other", count: project.other, dot: UNKNOWN_STATUS_COLOUR.dot },
   ].filter(({ count }) => count > 0);
   return (
-    <li className="flex flex-col gap-2.5 border-t border-line py-4">
+    <li className="flex flex-col gap-2.5 border-t border-line py-4 first:border-t-0">
       <p className="flex items-center gap-2.5 text-sm font-medium">
         <span aria-hidden="true" className={`size-2.5 rounded-sm ${projectColour(index)}`} />
         {project.project}
@@ -69,11 +75,15 @@ const Project = ({ project, index }: { project: ProjectSummary; index: number })
  * @returns The section, which the header's "Features" link leads to.
  */
 export const ActivePlans = (): ReactElement => (
-  <SplitSection id="features" split={42} lines={FILES}>
-    <SectionIntro title="File names can't tell you what's still active.">
-      Planshelf reads the status in each file and adds it up by project.
-    </SectionIntro>
-    <ul className="mt-7 max-w-[44rem]">
+  <SplitSection
+    id="features"
+    split={40}
+    lines={FILES}
+    label="Overview"
+    title="File names can't tell you what's still active."
+    summary="Planshelf reads the status in each file and adds it up by project."
+  >
+    <ul className={`${CARD_LIGHT} px-5 py-1 lg:px-6`}>
       {PROJECTS.map((project, index) => (
         <Project key={project.project} project={project} index={index} />
       ))}

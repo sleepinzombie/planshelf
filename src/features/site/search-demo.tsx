@@ -8,7 +8,8 @@ import type { ReactElement } from "react";
 import { PaletteRow } from "@/components/shell/command-palette/palette-row";
 
 import { SEARCH_QUERY, SEARCH_RESULTS } from "./samples";
-import { SectionIntro, SplitSection, type RawLine } from "./split-section";
+import { SplitSection, type RawLine } from "./split-section";
+import { CARD_LIGHT } from "./styles";
 
 const MATCHES: readonly RawLine[] = [
   { text: "$ grep -ri retry .", tone: "command" },
@@ -16,8 +17,12 @@ const MATCHES: readonly RawLine[] = [
   { text: "./docs/billing-service/webhook-delivery.md" },
   { text: "./docs/billing-service/webhook-delivery.md" },
   { text: "./INDEX.md:| active | [Retry policy for" },
+  { text: "./INDEX.md:| current | [Webhook delivery" },
   { text: "./plans/billing-service/2026-02-03-webho" },
   { text: "./plans/billing-service/2026-02-03-webho" },
+  { text: "./plans/billing-service/2026-02-03-webho" },
+  { text: "./plans/mobile-app/2026-02-05-offline-sy" },
+  { text: "./plans/mobile-app/2026-02-05-offline-sy" },
   { text: "... 31 more", tone: "dim" },
 ];
 
@@ -26,19 +31,26 @@ const MATCHES: readonly RawLine[] = [
  * @returns The section.
  */
 export const SearchDemo = (): ReactElement => (
-  <SplitSection split={34} lines={MATCHES}>
-    <SectionIntro title="Search that knows a plan from a stray line.">
-      <span className="max-lg:hidden">Press ⌘K, type</span>
-      <span className="lg:hidden">Type</span> a word and get each document once, with its status and
-      the sentence that matched.
-    </SectionIntro>
-    <div className="mt-7 max-w-[47rem] overflow-hidden rounded-2xl border border-line shadow-float">
-      <p className="border-b-2 border-accent px-5 py-4 text-lg">{SEARCH_QUERY}</p>
+  <SplitSection
+    split={31}
+    lines={MATCHES}
+    label="Search"
+    title="Search that knows a plan from a stray line."
+    summary={
+      <>
+        <span className="max-lg:hidden">Press ⌘K, type</span>
+        <span className="lg:hidden">Type</span> a word and get each document once, with its status
+        and the sentence that matched.
+      </>
+    }
+  >
+    <div className={`${CARD_LIGHT} max-w-[47rem] overflow-hidden`}>
+      <p className="border-b border-line px-5 py-4">{SEARCH_QUERY}</p>
       <ul className="p-2">
         {SEARCH_RESULTS.map((row, index) => (
           <li
             key={row.entry.title}
-            className={`rounded-lg px-3 py-2.5 ${index === 0 ? "bg-accent-soft" : ""}`}
+            className={`rounded-xl px-3 py-2.5 ${index === 0 ? "bg-accent-soft" : ""}`}
           >
             <PaletteRow content={row} />
           </li>

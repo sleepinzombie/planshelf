@@ -29,8 +29,7 @@ export type BuiltAssets = { css: string[]; fonts: string };
 /**
  * Finds the built stylesheets and the two classes that set the font variables. The build splits the
  * styles over several files, and the page needs all of them.
- * The public home page has two fonts of its own, whose classes are added when the build has them.
- * @returns The stylesheets' file names, and the class names that set the fonts.
+ * @returns The stylesheets' file names, and the class names for the sans and the mono font.
  */
 export const builtAssets = (): BuiltAssets => {
   const css = readdirSync(CHUNKS).filter((name) => name.endsWith(".css"));
@@ -40,10 +39,7 @@ export const builtAssets = (): BuiltAssets => {
   if (!sans || !mono || css.length === 0 || !text.includes(".markdown-body")) {
     throw new Error("Build the app first: the stylesheets or their font classes were not found.");
   }
-  const site = ["display", "mono"].map(
-    (face) => new RegExp(`\\.([\\w-]+)\\{--font-red-hat-${face}:`).exec(text)?.[1],
-  );
-  return { css, fonts: [sans, mono, ...site].filter(Boolean).join(" ") };
+  return { css, fonts: `${sans} ${mono}` };
 };
 
 /**

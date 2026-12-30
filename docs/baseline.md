@@ -309,7 +309,8 @@ to begin their own plans repository. It is outside this repository's code and is
 - With `PUBLIC_SITE=on`, the gate answers a `GET` or `HEAD` of `/` without a session by rewriting it to `/welcome`, the
   public home page, after the same session check, so an unusable cookie is still cleared. Every other request without a
   session is answered as before. A request for `/welcome` is redirected to `/`, on or off. Signing out lands on `/` when
-  the page is on. The page is in `src/features/site/`, has a root layout of its own that is always light, and ESLint
+  the page is on. The page is in `src/features/site/`, has a root layout of its own that always uses the light scheme: the page draws its own dark ground, and the app's components on its light panels stay light. A handle
+  in its opening window moves the split between raw Markdown and the rendered page, set from a script as a custom property, and ESLint
   stops it importing anything that reads GitHub, the session or the repository's files. It is `noindex` like every page. Below 1024
   pixels wide its header links are in a menu, the browser's own popover, so it works without a script.
 - `src/proxy.ts` runs on every request except those two, `favicon.ico` and `robots.txt`, and sets a

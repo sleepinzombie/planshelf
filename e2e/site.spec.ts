@@ -31,6 +31,24 @@ test("stays light on a dark system, and leaves other addresses to sign-in", asyn
   expect(deepLink.headers().location).toContain("/auth/login?returnTo=%2Fentries");
 });
 
+test("moves the line in the window by dragging and with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  const handle = page.getByRole("separator", { name: "Compare the Markdown with the page" });
+  await handle.scrollIntoViewIfNeeded();
+  const before = await handle.boundingBox();
+
+  await page.mouse.move(before!.x + 20, before!.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before!.x - 200, before!.y + 20, { steps: 5 });
+  await page.mouse.up();
+  expect((await handle.boundingBox())!.x).toBeLessThan(before!.x - 150);
+
+  await handle.press("End");
+  await expect(handle).toHaveAttribute("aria-valuenow", "75");
+  await handle.press("Enter");
+  await expect(handle).toHaveAttribute("aria-valuenow", "50");
+});
+
 test("links to its sections from the header", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Set up", exact: true }).click();

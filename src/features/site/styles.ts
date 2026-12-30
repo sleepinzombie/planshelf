@@ -1,29 +1,25 @@
 /**
  * @file The classes the public home page's parts share. They are its own, so that nothing about
- * the page has to change how the app's buttons look.
+ * the page has to change how the app's buttons look. The page is dark, apart from its panels.
  */
 
 const PILL =
-  "inline-block rounded-full font-semibold whitespace-nowrap transition-opacity hover:opacity-85";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-opacity hover:opacity-85";
 
-/** The main action: setting up your own copy. */
-export const BUTTON_FILLED = `${PILL} bg-foreground text-surface`;
+/** The main action. */
+export const BUTTON_FILLED = `${PILL} bg-[#f4f5f8] text-[#090a0d]`;
 
 /** A second action beside the main one. */
-export const BUTTON_OUTLINE = `${PILL} text-foreground ring-1 ring-muted/40 ring-inset`;
+export const BUTTON_OUTLINE = `${PILL} border border-white/10 bg-white/5 text-white`;
 
-// The same two on a dark ground. They are separate, because a second colour class added to the ones
-// above would not reliably win over theirs.
+/** A large heading. */
+export const DISPLAY = "font-semibold tracking-[-0.045em] text-balance";
 
-/** The main action on a dark ground. */
-export const BUTTON_FILLED_ON_DARK = `${PILL} bg-surface text-foreground`;
+/** Quiet text on the dark ground. */
+export const QUIET = "text-[#9298a8]";
 
-/** A second action on a dark ground. */
-export const BUTTON_OUTLINE_ON_DARK = `${PILL} text-white ring-1 ring-white/25 ring-inset`;
+/** A card on the dark ground. */
+export const CARD_DARK = "rounded-3xl border border-white/8 bg-white/4";
 
-/** Headings in the page's display face. */
-export const DISPLAY =
-  "font-(family-name:--font-red-hat-display) font-extrabold tracking-[-0.04em]";
-
-/** The raw side: a dark ground with the file's text in a mono face. */
-export const RAW = "bg-[#0f1218] font-(family-name:--font-red-hat-mono) text-[#9aa3b5]";
+/** A white card on a light panel. */
+export const CARD_LIGHT = "rounded-2xl border border-white bg-surface/90 shadow-float";
