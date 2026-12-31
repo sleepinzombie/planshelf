@@ -97,7 +97,7 @@ repository Planshelf reads is renamed or moved, update all four values.
 | `PLANS_COMMIT_EMAIL` | Email address on every commit made from the app. The app never uses the signed-in account's own identity, so GitHub cannot fill in a `noreply` address. Saving is refused when it is unset |
 | `PLANS_TIMEZONE` | IANA time zone, such as `Europe/Paris`, that decides which day it is when a save stamps a date. Saving is refused when it is unset or not a known zone |
 | `APP_ORIGIN` | Origin the app is served from: `https://planshelf.vercel.app` in Production, `https://planshelf-preview.vercel.app` in Preview and `http://localhost:3000` locally |
-| `PUBLIC_SITE` | Optional. `on` shows the public home page at `/` to people who are not signed in. Not set in any environment, so no deployment shows it |
+| `PUBLIC_SITE` | Optional. `on` shows the public home page at `/` to people who are not signed in. `on` in Production and Preview, so both show it |
 
 ## The starter repository
 
@@ -324,7 +324,7 @@ to begin their own plans repository. It is outside this repository's code and is
 - `scripts/ci/smoke/smoke.mjs` requests every route without a session and checks status, body and headers, including the two
   editor pages and a signed-out post to each save action, which must answer a redirect to sign-in with
   `Cache-Control: private, no-store`. It runs in CI and, after a release, against production:
-  `bun run smoke https://planshelf.vercel.app`.
+  `bun run smoke https://planshelf.vercel.app --site`, with `--site` because the public home page is on there.
 - Saving (`src/lib/github/write/`) makes one commit on the repository's default branch with the signed-in user's
   token, holding every file of the save at once. It reads the branch head, refuses when the head is not the one the
   editor started from, builds the tree and the commit with the author and committer set to `PLANS_COMMIT_NAME` and
