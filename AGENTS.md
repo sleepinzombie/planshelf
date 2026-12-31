@@ -243,7 +243,8 @@ gh pr create --base release --head main --title "chore: release v<version>" --bo
 - Never push to `release` or merge any other branch into it. A fix for production lands on `main` first and goes
   out in the next release.
 - Opening and merging a bump or release pull request needs the owner's go-ahead, like any other. After a release,
-  check that the workflow succeeded and the release is listed, then run `bun run smoke https://planshelf.vercel.app`.
+  check that the workflow succeeded and the release is listed, then run
+  `bun run smoke https://planshelf.vercel.app --site`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

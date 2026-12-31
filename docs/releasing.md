@@ -99,8 +99,10 @@ look at what it suggests and override it when it is wrong.
 6. **Check production.** Run the smoke test against it and fix anything that fails on `main` first:
 
    ```sh
-   bun run smoke https://planshelf.vercel.app
+   bun run smoke https://planshelf.vercel.app --site
    ```
+
+   `--site` expects the public home page, which is on in production. Leave it out if the page is turned off.
 
 Opening and merging the bump pull request and the release pull request each need the owner's go-ahead.
 
