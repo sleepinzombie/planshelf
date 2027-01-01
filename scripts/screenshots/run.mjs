@@ -74,6 +74,7 @@ const SHOTS = [
   { name: "list-newest", width: 1440, height: 960 },
   { name: "list-phone", file: "list", width: 390, height: 844, narrow: true },
   { name: "history", width: 1440, height: 760 },
+  { name: "changes", width: 1440, height: 960 },
   { name: "reference-details", width: 1440, height: 640 },
   { name: "new", width: 1440, height: 1700 },
   { name: "new-review", width: 1440, height: 2700 },
