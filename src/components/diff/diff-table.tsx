@@ -65,7 +65,7 @@ export const DiffTable = ({
   rows: readonly DiffRow[];
   layout: DiffLayout;
 }): ReactElement => (
-  <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+  <div className="overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
     <table className="w-full border-collapse font-mono text-xs">
       <caption className="sr-only">Lines that differ between the two versions</caption>
       <tbody>

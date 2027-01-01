@@ -37,7 +37,7 @@ export const VersionBanner = ({
   return (
     <aside
       role="note"
-      className="flex flex-col gap-1 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm"
+      className="flex flex-col gap-1 rounded-2xl border border-warn/40 bg-warn/10 px-5 py-3 text-sm"
     >
       <p className="font-medium">
         {isCurrent ? "This is the current version." : "This is an earlier version."}
