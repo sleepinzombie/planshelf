@@ -64,7 +64,7 @@ export const Dashboard = ({
         <>
           <section
             aria-label="Totals"
-            className="grid grid-cols-2 gap-px border-y border-line bg-line lg:grid-cols-4"
+            className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card lg:grid-cols-4"
           >
             <StatCard
               href={listHref({ type: "plan", status: "active" })}

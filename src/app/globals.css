@@ -3,8 +3,10 @@
  * scheme comes from `data-theme` on the root element, which the server sets from the stored choice.
  * Without it, the system's `prefers-color-scheme` decides.
  *
- * There are three levels: `background` is what the sidebar and the page's panel sit on, `surface` is the
- * panel, and `raised` is a quiet fill on top of the panel. The shadow is only for what floats over a page.
+ * `background` is the ground every page sits on, with a soft glow of colour at its top. `card` is what
+ * rests on the ground, `surface` is the solid fill for reading and for what floats over a page, and
+ * `raised` is a quiet fill that is see-through, so it shows on the ground and on a card alike. The
+ * card's shadow is faint, and the stronger one is only for what floats.
  */
 
 @import "tailwindcss";
@@ -24,27 +26,34 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(0.962 0.004 270);
+  --background: oklch(0.965 0.004 270);
   --surface: oklch(1 0 0);
-  --raised: oklch(0.968 0.004 270);
-  --line: oklch(0.92 0.005 270);
+  --card: oklch(1 0 0);
+  --raised: oklch(0.35 0.03 270 / 0.06);
+  --line: oklch(0.915 0.006 270);
   --foreground: oklch(0.22 0.02 270);
-  --muted: oklch(0.5 0.02 270);
-  --accent: oklch(0.55 0.22 275);
-  --accent-soft: oklch(0.55 0.22 275 / 0.1);
-  --ok: oklch(0.52 0.15 155);
-  --warn: oklch(0.55 0.14 70);
-  --bad: oklch(0.55 0.2 25);
-  --info: oklch(0.55 0.15 240);
-  --teal: oklch(0.56 0.1 195);
+  /* The text colours are dark enough to keep 4.5:1 on the glow, not only on white. */
+  --muted: oklch(0.48 0.02 270);
+  --accent: oklch(0.51 0.22 275);
+  --accent-soft: oklch(0.51 0.22 275 / 0.1);
+  --ok: oklch(0.48 0.15 155);
+  --warn: oklch(0.51 0.14 70);
+  --bad: oklch(0.51 0.2 25);
+  --info: oklch(0.5 0.15 240);
+  --teal: oklch(0.5 0.1 195);
   --shadow: 0 1px 2px oklch(0 0 0 / 0.06), 0 12px 32px oklch(0 0 0 / 0.1);
+  --shadow-resting: 0 1px 2px oklch(0 0 0 / 0.04), 0 14px 40px oklch(0.25 0.06 270 / 0.06);
+  --glow-1: oklch(0.57 0.21 277 / 0.11);
+  --glow-2: oklch(0.66 0.15 45 / 0.11);
+  --glow-3: oklch(0.65 0.12 170 / 0.08);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(0.135 0.008 270);
-  --surface: oklch(0.178 0.01 270);
-  --raised: oklch(0.22 0.012 270);
+  --background: oklch(0.14 0.008 270);
+  --surface: oklch(0.187 0.012 270);
+  --card: oklch(1 0 0 / 0.04);
+  --raised: oklch(1 0 0 / 0.055);
   --line: oklch(0.28 0.012 270);
   --foreground: oklch(0.96 0.005 270);
   --muted: oklch(0.72 0.02 270);
@@ -56,14 +65,19 @@
   --info: oklch(0.75 0.13 240);
   --teal: oklch(0.77 0.1 195);
   --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
+  --shadow-resting: 0 0 #0000;
+  --glow-1: oklch(0.57 0.21 277 / 0.28);
+  --glow-2: oklch(0.66 0.15 45 / 0.16);
+  --glow-3: oklch(0.65 0.12 170 / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: oklch(0.135 0.008 270);
-    --surface: oklch(0.178 0.01 270);
-    --raised: oklch(0.22 0.012 270);
+    --background: oklch(0.14 0.008 270);
+    --surface: oklch(0.187 0.012 270);
+    --card: oklch(1 0 0 / 0.04);
+    --raised: oklch(1 0 0 / 0.055);
     --line: oklch(0.28 0.012 270);
     --foreground: oklch(0.96 0.005 270);
     --muted: oklch(0.72 0.02 270);
@@ -75,6 +89,10 @@
     --info: oklch(0.75 0.13 240);
     --teal: oklch(0.77 0.1 195);
     --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px oklch(0 0 0 / 0.45);
+    --shadow-resting: 0 0 #0000;
+    --glow-1: oklch(0.57 0.21 277 / 0.28);
+    --glow-2: oklch(0.66 0.15 45 / 0.16);
+    --glow-3: oklch(0.65 0.12 170 / 0.15);
   }
 }
 
@@ -94,6 +112,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-card: var(--card);
   --color-raised: var(--raised);
   --color-line: var(--line);
   --color-foreground: var(--foreground);
@@ -114,6 +133,7 @@
   --color-project-7: var(--project-7);
   --color-project-8: var(--project-8);
   --shadow-float: var(--shadow);
+  --shadow-card: var(--shadow-resting);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -136,6 +156,18 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/*
+ * The colour behind the top of the app's pages. It is a class and not an inline style, which the
+ * Content Security Policy would block.
+ */
+.app-glow {
+  background-image:
+    radial-gradient(34rem 24rem at 26% 5rem, var(--glow-1), transparent 70%),
+    radial-gradient(30rem 22rem at 90% 4rem, var(--glow-2), transparent 70%),
+    radial-gradient(34rem 24rem at 60% 22rem, var(--glow-3), transparent 70%);
+  background-repeat: no-repeat;
 }
 
 /* Tailwind 4 leaves buttons and drop-downs with the default cursor, so say which things can be pressed. */
