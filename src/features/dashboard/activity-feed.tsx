@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 import { CollapsibleEntry } from "@/components/markdown/collapsible-entry";
 import { LogTagBadges } from "@/components/markdown/log-tag-badges";
 import { renderMarkdown } from "@/components/markdown/markdown";
-import { SECTION_TITLE } from "@/components/ui/styles";
+import { CARD } from "@/components/ui/styles";
 import { formatDate } from "@/lib/format/date";
 import { viewHref } from "@/lib/navigation/hrefs";
 
@@ -30,8 +30,8 @@ export const ActivityFeed = ({
   activity: readonly ActivityEntry[];
 }): ReactElement | null =>
   activity.length === 0 ? null : (
-    <section aria-labelledby="activity" className="flex flex-col">
-      <h2 id="activity" className={SECTION_TITLE}>
+    <section aria-labelledby="activity" className={`${CARD} flex flex-col gap-2 p-5`}>
+      <h2 id="activity" className="text-lg font-semibold tracking-tight">
         Recent activity
       </h2>
       <div className="flex flex-col divide-y divide-line text-sm">

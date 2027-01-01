@@ -62,6 +62,7 @@ const SCALE = 2;
 /** @type {Shot[]} */
 const SHOTS = [
   { name: "dashboard", width: 1440, height: 1500 },
+  { name: "dashboard-phone", file: "dashboard", width: 390, height: 1900, narrow: true },
   { name: "reader", width: 1440, height: 900 },
   { name: "reader-log", width: 1440, height: 1500 },
   { name: "wide-panel", width: 1440, height: 1000, wait: 4000 },

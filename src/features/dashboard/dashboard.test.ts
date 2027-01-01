@@ -59,11 +59,9 @@ describe("Dashboard", () => {
     expect(hasLink(out, "/entries?project=beta", "beta")).toBe(true);
   });
 
-  it("shows headline numbers that link to the entries they count", () => {
-    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=active"[^>]*><span[^>]*>1<\/span>/);
-    expect(out).toMatch(/href="\/entries\?type=plan&amp;status=draft"[^>]*><span[^>]*>1<\/span>/);
-    expect(out).toMatch(/href="\/entries\?type=doc&amp;status=current"[^>]*><span[^>]*>1<\/span>/);
-    expect(out).toMatch(/href="\/drift"[^>]*><span[^>]*text-warn[^>]*>2<\/span>/);
+  it("words the headline from the active plans and what needs attention", () => {
+    expect(out).toMatch(/<h1[^>]*><span[^>]*>1 plan in flight\. <\/span>/);
+    expect(out).toContain(">2 things need you.</span></h1>");
   });
 
   it("draws each project's spread over the statuses as a bar, and links a status only when it has entries", () => {

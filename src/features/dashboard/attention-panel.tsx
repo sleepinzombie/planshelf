@@ -6,7 +6,7 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
-import { SECTION_TITLE } from "@/components/ui/styles";
+import { CARD } from "@/components/ui/styles";
 
 /** How many of the things that need attention the panel lists. The drift page lists them all. */
 const ATTENTION_SHOWN = 6;
@@ -20,16 +20,21 @@ const ATTENTION_SHOWN = 6;
  * <AttentionPanel items={attentionItems(catalog)} />
  */
 export const AttentionPanel = ({ items }: { items: readonly string[] }): ReactElement => (
-  <section aria-labelledby="attention" className="flex flex-col gap-3">
-    <h2 id="attention" className={SECTION_TITLE}>
+  <section
+    aria-labelledby="attention"
+    className={`${CARD} flex flex-col gap-3 p-5 text-sm ${
+      items.length > 0 ? "bg-linear-160 from-warn/12 to-transparent to-60%" : ""
+    }`}
+  >
+    <h2 id="attention" className="text-lg font-semibold tracking-tight">
       Needs attention
     </h2>
     {items.length === 0 ? (
-      <p className="text-sm text-muted">
+      <p className="text-muted">
         Every entry has a known status, and INDEX.md agrees with the files.
       </p>
     ) : (
-      <div className="flex flex-col gap-3 rounded-xl bg-warn/8 p-4 text-sm">
+      <>
         <ul className="flex flex-col gap-3">
           {items.slice(0, ATTENTION_SHOWN).map((message) => (
             <li key={message} className="min-w-0 break-words">
@@ -43,7 +48,7 @@ export const AttentionPanel = ({ items }: { items: readonly string[] }): ReactEl
         <Link prefetch={false} href="/drift" className="font-medium text-accent hover:underline">
           See them grouped, with how to fix each
         </Link>
-      </div>
+      </>
     )}
   </section>
 );
