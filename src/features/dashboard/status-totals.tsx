@@ -7,16 +7,15 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { STATUS_COLOURS, UNKNOWN_STATUS_COLOUR } from "@/components/ui/status-colours";
-import { SECTION_TITLE } from "@/components/ui/styles";
 import { STATUS_COLUMNS, type ProjectSummary } from "@/lib/catalog/summary";
 import { listHref } from "@/lib/navigation/hrefs";
 
 /**
- * Renders a row for each status that has entries. Entries with a status nobody knows are counted
+ * Renders a pill for each status that has entries. Entries with a status nobody knows are counted
  * last, and lead to the page that lists them.
  * @param props - The component's props.
  * @param props.projects - Every project's counts.
- * @returns The panel.
+ * @returns The pills.
  * @example
  * <StatusTotals projects={summarise(catalog.entries)} />
  */
@@ -40,25 +39,20 @@ export const StatusTotals = ({
     },
   ].filter((row) => row.count > 0);
   return (
-    <section aria-labelledby="statuses" className="flex flex-col gap-1">
-      <h2 id="statuses" className={SECTION_TITLE}>
-        Statuses
-      </h2>
-      <ul className="text-sm">
-        {rows.map(({ label, href, dot, count }) => (
-          <li key={label}>
-            <Link
-              prefetch={false}
-              href={href}
-              className="-mx-2 flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-raised"
-            >
-              <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
-              <span className="capitalize">{label}</span>
-              <span className="ml-auto text-muted tabular-nums">{count}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul id="statuses" aria-label="Statuses" className="flex flex-wrap justify-center gap-2 text-sm">
+      {rows.map(({ label, href, dot, count }) => (
+        <li key={label}>
+          <Link
+            prefetch={false}
+            href={href}
+            className="flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 shadow-card transition-colors hover:bg-raised sm:py-1.5"
+          >
+            <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+            <span className="capitalize">{label}</span>
+            <span className="text-xs text-muted tabular-nums">{count}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 };

@@ -12,24 +12,22 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Reading the repository...">
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-8 w-64 max-w-full" />
-      <Skeleton className="h-4 w-80 max-w-full" />
-    </div>
-    <div className="grid grid-cols-2 gap-6 border-y border-line py-4 lg:grid-cols-4">
-      {[0, 1, 2, 3].map((number) => (
-        <Skeleton key={number} className="h-13 w-28" />
-      ))}
-    </div>
-    <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
-      <div className="flex flex-col divide-y divide-line">
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="py-5">
-            <Skeleton className="h-8" />
-          </div>
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col items-center gap-4 py-6">
+        <Skeleton className="h-7 w-48 rounded-full" />
+        <Skeleton className="h-12 w-96 max-w-full" />
+        <Skeleton className="h-12 w-80 max-w-full" />
+        <Skeleton className="h-9 w-[32rem] max-w-full rounded-full" />
+      </div>
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+        {[0, 1, 2].map((card) => (
+          <Skeleton key={card} variant="card" className="h-40" />
         ))}
       </div>
-      <Skeleton className="h-48 rounded-xl" />
+      <div className="grid gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Skeleton variant="card" className="h-64" />
+        <Skeleton variant="card" className="h-48" />
+      </div>
     </div>
   </SkeletonStatus>
 );

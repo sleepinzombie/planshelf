@@ -158,6 +158,13 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* The second line of the dashboard's headline. Its colours follow the scheme, as text must stay readable. */
+.app-gradient-text {
+  background: linear-gradient(95deg, var(--accent), var(--teal) 55%, var(--warn));
+  background-clip: text;
+  color: transparent;
+}
+
 /*
  * The colour behind the top of the app's pages. It is a class and not an inline style, which the
  * Content Security Policy would block.
