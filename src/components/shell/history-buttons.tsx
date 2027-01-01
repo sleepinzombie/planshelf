@@ -34,7 +34,7 @@ const BACK = 1;
 const FORWARD = 2;
 
 const BUTTON =
-  "flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-40";
+  "flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-raised hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-40";
 
 /**
  * Reads the browser's Navigation API, if it has one.
@@ -114,7 +114,7 @@ export const HistoryButtons = (): ReactElement => {
   };
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-1">
       <Tooltip label={backLabel} side="bottom">
         {parent || hasBack ? (
           <Link

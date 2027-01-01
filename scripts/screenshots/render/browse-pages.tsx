@@ -142,10 +142,10 @@ export const browsePages = (): Record<string, string> => ({
     { path: "/changelog" },
   ),
   // The menu is a popover that a script places, so for its picture it is shown where it would be.
-  "account-menu": framed(createElement(Dashboard, { catalog, activity }), { path: "/" }).replace(
-    'popover="auto"',
-    'style="position:fixed;left:0.75rem;bottom:4rem;z-index:60"',
-  ),
+  // The sidebar's own shift would hold a fixed menu inside it, where it is cut off, so that goes too.
+  "account-menu": framed(createElement(Dashboard, { catalog, activity }), { path: "/" })
+    .replace("lg:translate-x-0", "")
+    .replace('popover="auto"', 'style="position:fixed;left:0.75rem;bottom:4rem;z-index:60"'),
   "settings-lookup-on": framed(
     createElement(SettingsView, { theme: undefined, lookupOn: true, watchMode: "off" }),
     { path: "/settings" },

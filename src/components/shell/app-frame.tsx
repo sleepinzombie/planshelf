@@ -1,12 +1,11 @@
 /**
  * @file The frame around every page of the app: the sidebar, and beside it a sticky header with the
- * breadcrumbs above the page. On a wide screen the page is a panel with the sidebar's background
- * around it. The window scrolls, not the panel, so going back, links to a heading and the button
- * back to the top work as in any page, and the header carries the background above the panel's
- * rounded corners so the page never shows through them. From the `lg` width up the sidebar sits beside the page. Below it
- * the sidebar is a drawer that a button in the header opens. It closes on Escape, on a click
- * outside it and when the page changes, it takes focus when it opens and gives it back when it
- * closes, and the page behind it is inert while it is open.
+ * breadcrumbs above the page. The page sits straight on the ground, which has a soft glow of colour
+ * at its top. The sidebar and the header float over it as rounded cards. The window scrolls, so going
+ * back, links to a heading and the button back to the top work as in any page. From the `lg` width up
+ * the sidebar sits beside the page. Below it the sidebar is a drawer that a button in the header
+ * opens. It closes on Escape, on a click outside it and when the page changes, it takes focus when it
+ * opens and gives it back when it closes, and the page behind it is inert while it is open.
  */
 
 "use client";
@@ -54,7 +53,7 @@ export const AppFrame = ({
     <SidebarContext value={state}>
       <div
         data-collapsed={collapsed ? "true" : "false"}
-        className="group/side lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 lg:data-[collapsed=true]:grid-cols-[4rem_minmax(0,1fr)]"
+        className="group/side app-glow lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200 lg:data-[collapsed=true]:grid-cols-[4rem_minmax(0,1fr)]"
       >
         {open && (
           <div
@@ -68,25 +67,22 @@ export const AppFrame = ({
           ref={panel}
           tabIndex={-1}
           aria-label="Sidebar"
-          className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto border-r border-line bg-background p-3 shadow-float transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-auto lg:max-w-none lg:translate-x-0 lg:border-r-0 lg:shadow-none ${
-            open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full"
+          className={`fixed inset-y-2 left-2 z-50 w-72 max-w-[85vw] overflow-y-auto rounded-3xl border border-line bg-surface p-3 shadow-float transition-[transform,visibility] duration-200 outline-none lg:sticky lg:top-2 lg:z-auto lg:my-2 lg:ml-2 lg:h-[calc(100vh-1rem)] lg:w-auto lg:max-w-none lg:translate-x-0 lg:bg-card lg:shadow-card lg:group-data-[collapsed=true]/side:p-2 ${
+            open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-[calc(100%+0.5rem)]"
           }`}
         >
           {sidebar}
         </aside>
-        <div
-          inert={open}
-          className="flex min-h-screen min-w-0 flex-col bg-surface lg:bg-transparent lg:pr-2 lg:pb-2"
-        >
-          <header className="sticky top-0 z-30 lg:bg-background lg:pt-2">
-            <div className="flex h-12 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:rounded-t-xl lg:border-x lg:border-t lg:bg-surface lg:px-5">
+        <div inert={open} className="flex min-h-screen min-w-0 flex-col lg:px-2">
+          <header className="sticky top-0 z-30 px-2 pt-2 lg:px-0">
+            <div className="flex h-12 items-center gap-2 rounded-full border border-line bg-surface/85 px-2 shadow-card backdrop-blur-lg">
               <button
                 ref={button}
                 type="button"
                 aria-expanded={open}
                 aria-controls="sidebar"
                 onClick={show}
-                className="-ml-2 flex size-10 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-foreground lg:hidden"
+                className="flex size-9 items-center justify-center rounded-full text-muted hover:bg-raised hover:text-foreground lg:hidden"
               >
                 <span className="sr-only">Menu</span>
                 <Icon icon={Menu} className="size-5" />
@@ -96,9 +92,7 @@ export const AppFrame = ({
               {refresh}
             </div>
           </header>
-          <main className="w-full flex-1 border-line px-4 py-6 sm:px-6 sm:py-8 lg:rounded-b-xl lg:border-x lg:border-b lg:bg-surface lg:px-10">
-            {children}
-          </main>
+          <main className="w-full flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</main>
         </div>
       </div>
     </SidebarContext>

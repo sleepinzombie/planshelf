@@ -54,7 +54,7 @@ export const RefreshControl = ({
               onRefresh();
             }
           }}
-          className="relative flex size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-foreground aria-disabled:opacity-60"
+          className="relative flex size-8 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-raised hover:text-foreground aria-disabled:opacity-60"
         >
           <Icon
             icon={RefreshCw}
