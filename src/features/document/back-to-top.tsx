@@ -11,11 +11,9 @@ import { useIntersectionObserver } from "@altalyst/hookify";
 import { ArrowUp } from "lucide-react";
 import type { ReactElement } from "react";
 
+import { TITLE_ID } from "@/components/document/document-header";
 import { Icon } from "@/components/ui/icon";
 import { Tooltip } from "@/components/ui/tooltip/tooltip";
-
-/** The id of the title that focus moves to. */
-export const TITLE_ID = "page-title";
 
 /**
  * Renders the marker, and the button once the marker has been scrolled out of view upwards.

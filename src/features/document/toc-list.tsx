@@ -10,8 +10,11 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import type { Heading } from "@/lib/markdown/toc";
 
+/** The share of the window, from its top, in which a heading can be noticed. */
+const TRIGGER_SHARE = 0.3;
+
 /** How far down the window a heading counts as scrolled past, so the mark changes a little before it reaches the top. */
-const TRIGGER = "-80px 0px -70% 0px";
+const TRIGGER = `-80px 0px -${(1 - TRIGGER_SHARE) * 100}% 0px`;
 
 /** The indent of a heading by how many levels it is below the highest one shown. */
 const INDENT = ["pl-3", "pl-6", "pl-9"];
@@ -70,6 +73,10 @@ export const TocList = ({ shown }: { shown: readonly Heading[] }): ReactElement 
         const entered = entries.filter((entry) => entry.isIntersecting).at(-1);
         if (entered) {
           setActive(entered.target.id);
+        } else if (targets[0]!.getBoundingClientRect().top > window.innerHeight * TRIGGER_SHARE) {
+          // Nothing has been scrolled past yet, because a tall title leaves the first heading below
+          // the trigger area, at the start of the document and on the way back to it.
+          setActive(targets[0]!.id);
         }
       },
       { rootMargin: TRIGGER },
