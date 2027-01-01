@@ -57,8 +57,8 @@ describe("ChangesView", () => {
   it("names the file, shows the two versions, and says how many sections changed and how", () => {
     const out = page();
 
-    expect(out).toContain("What changed");
-    expect(hasLink(out, `/view/${PATH}`, "Plan A")).toBe(true);
+    expect(out).toMatch(/<h1[^>]*>Plan A<\/h1>/);
+    expect(hasLink(out, `/view/${PATH}`, PATH)).toBe(true);
     expect(out).toContain("Since");
     expect(out).toContain("Now");
     expect(out).toContain("3 sections changed: 1 added, 1 edited, 1 removed.");

@@ -7,12 +7,13 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import type { Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";
 import { formatWhen } from "@/lib/format/date";
 import { compareAction, compareHref, versionHref } from "@/lib/navigation/hrefs";
 
+import { DocumentHeader } from "@/components/document/document-header";
 import { BUTTON_PRIMARY, CARD } from "@/components/ui/styles";
-import { PageHeader } from "@/components/ui/page-header";
 import { SelectField } from "@/components/ui/select-field";
 import { TextLink } from "@/components/ui/text-link";
 
@@ -134,6 +135,7 @@ const CommitItem = ({
  * Renders a file's history.
  * @param props - The component's props.
  * @param props.title - What to call the file.
+ * @param props.entry - The file's entry, for the header. Null or missing for the README.
  * @param props.path - The file's path from the repository root.
  * @param props.commits - The commits that changed it, newest first.
  * @param props.currentHref - Where the file's current version is.
@@ -143,41 +145,46 @@ const CommitItem = ({
  */
 export const HistoryList = ({
   title,
+  entry = null,
   path,
   commits,
   currentHref,
 }: {
   title: string;
+  entry?: Entry | null;
   path: string;
   commits: readonly HistoryCommit[];
   currentHref: string;
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
-    <PageHeader title="History">
-      <Link prefetch={false} href={currentHref} className="font-medium text-accent hover:underline">
-        {title}
+  <div className="flex flex-col gap-4">
+    <DocumentHeader title={title} entry={entry}>
+      <Link
+        prefetch={false}
+        href={currentHref}
+        className="font-mono text-xs break-all text-muted hover:text-foreground hover:underline"
+      >
+        {path}
       </Link>
-      <span className="mt-0.5 block text-xs break-all">{path}</span>
-    </PageHeader>
+    </DocumentHeader>
 
     {commits.length === 0 ? (
       <p>No commits were found for this file.</p>
     ) : (
       <>
-        <p className="text-sm text-muted" role="status">
-          {commits.length} {commits.length === 1 ? "version" : "versions"}
-          {commits.length >= LISTED_AT_MOST &&
-            `, the latest ${LISTED_AT_MOST} (older ones are not listed)`}
-          .
-        </p>
-
         {commits.length > 1 && <CompareForm path={path} commits={commits} />}
 
-        <ol className="flex flex-col">
-          {commits.map((commit, index) => (
-            <CommitItem key={commit.sha} commits={commits} index={index} path={path} />
-          ))}
-        </ol>
+        <div className={`${CARD} flex flex-col gap-4 p-5`}>
+          <p className="text-lg font-semibold tracking-tight" role="status">
+            {commits.length} {commits.length === 1 ? "version" : "versions"}
+            {commits.length >= LISTED_AT_MOST &&
+              `, the latest ${LISTED_AT_MOST} (older ones are not listed)`}
+          </p>
+          <ol className="flex flex-col">
+            {commits.map((commit, index) => (
+              <CommitItem key={commit.sha} commits={commits} index={index} path={path} />
+            ))}
+          </ol>
+        </div>
       </>
     )}
   </div>

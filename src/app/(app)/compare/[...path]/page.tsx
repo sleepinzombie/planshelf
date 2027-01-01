@@ -43,6 +43,7 @@ const Compare = async ({ params, searchParams }: PageProps<"/compare/[...path]">
       {tabs && <DocumentTabs {...tabs} />}
       <DiffView
         title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
+        entry={result.entry}
         path={path}
         from={result.from}
         to={result.to}

@@ -7,10 +7,11 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import type { Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";
 import { compareHref, historyHref, viewHref } from "@/lib/navigation/hrefs";
 
-import { PageHeader } from "@/components/ui/page-header";
+import { DocumentHeader } from "@/components/document/document-header";
 import { Side } from "@/features/history/diff-view/side";
 import type { SectionComparison } from "@/features/history/section-changes";
 
@@ -34,6 +35,7 @@ const describe = (changes: SectionComparison["changes"]): string => {
  * Renders the page.
  * @param props - The component's props.
  * @param props.title - What to call the file.
+ * @param props.entry - The file's entry, for the header. Null or missing for the README.
  * @param props.path - The file's path from the repository root.
  * @param props.commits - The commits that changed the file, newest first.
  * @param props.latest - The latest version.
@@ -47,6 +49,7 @@ const describe = (changes: SectionComparison["changes"]): string => {
  */
 export const ChangesView = ({
   title,
+  entry = null,
   path,
   commits,
   latest,
@@ -56,6 +59,7 @@ export const ChangesView = ({
   comparison,
 }: {
   title: string;
+  entry?: Entry | null;
   path: string;
   commits: readonly HistoryCommit[];
   latest: HistoryCommit;
@@ -64,17 +68,16 @@ export const ChangesView = ({
   date: string | null;
   comparison: SectionComparison | null;
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
-    <PageHeader title="What changed">
+  <div className="flex flex-col gap-4">
+    <DocumentHeader title={title} entry={entry}>
       <Link
         prefetch={false}
         href={viewHref(path)}
-        className="font-medium text-accent hover:underline"
+        className="font-mono text-xs break-all text-muted hover:text-foreground hover:underline"
       >
-        {title}
+        {path}
       </Link>
-      <span className="mt-0.5 block text-xs break-all">{path}</span>
-    </PageHeader>
+    </DocumentHeader>
 
     <SinceForms path={path} commits={commits} since={since} date={date} />
 

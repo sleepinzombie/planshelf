@@ -41,6 +41,7 @@ const History = async ({ params }: PageProps<"/history/[...path]">) => {
       {tabs && <DocumentTabs {...tabs} current="history" />}
       <HistoryList
         title={isReadme ? "Conventions" : (result.entry?.title ?? path)}
+        entry={result.entry}
         path={path}
         commits={result.commits}
         currentHref={isReadme ? CONVENTIONS_HREF : viewHref(path)}

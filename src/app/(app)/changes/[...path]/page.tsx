@@ -45,6 +45,7 @@ const Changes = async ({ params, searchParams }: PageProps<"/changes/[...path]">
       {tabs && <DocumentTabs {...tabs} current="changes" />}
       <ChangesView
         title={path === README_PATH ? "Conventions" : (result.entry?.title ?? path)}
+        entry={result.entry}
         path={path}
         commits={result.commits}
         latest={result.latest}
