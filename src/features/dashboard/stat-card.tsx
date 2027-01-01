@@ -28,11 +28,7 @@ export const StatCard = ({
   label: string;
   tone?: "warn";
 }): ReactElement => (
-  <Link
-    prefetch={false}
-    href={href}
-    className="group bg-surface px-5 py-4 max-lg:odd:pl-0 lg:first:pl-0"
-  >
+  <Link prefetch={false} href={href} className="group bg-surface px-5 py-4">
     <span
       className={`block text-2xl font-semibold tracking-tight tabular-nums ${
         tone === "warn" ? "text-warn" : ""

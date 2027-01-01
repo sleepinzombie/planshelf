@@ -11,7 +11,7 @@ type Variant = "bar" | "card";
 
 const VARIANTS: Record<Variant, string> = {
   bar: "rounded-md bg-raised",
-  card: "rounded-xl border border-line bg-surface",
+  card: "rounded-2xl border border-line bg-card shadow-card",
 };
 
 /**

@@ -8,6 +8,10 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 ## Unreleased
 
+### Improved
+
+- The app has a new frame: a soft glow of colour behind each page, a sidebar and header that float as rounded cards, and rounder buttons and fields. [#282](https://github.com/sleepinzombie/planshelf/issues/282)
+
 ## 1.10.0 - 2026-12-30
 
 ### Added

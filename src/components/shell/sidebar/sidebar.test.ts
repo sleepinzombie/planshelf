@@ -42,8 +42,8 @@ describe("ProblemCount", () => {
   };
 
   it("counts what needs attention, and says to a screen reader what the number is", async () => {
-    expect(await countOf(twoProjectEntries)).toBe(
-      '<span class="sr-only">, needing attention: </span>1',
+    expect(await countOf(twoProjectEntries)).toMatch(
+      /^<span class="[^"]*"><span class="sr-only">, needing attention: <\/span>1<\/span>$/,
     );
   });
 

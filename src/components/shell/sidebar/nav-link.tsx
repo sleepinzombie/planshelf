@@ -33,6 +33,7 @@ type Match =
  * @param props.label - The link's name as text, shown as a tooltip when the sidebar is a rail of icons, where the visible label is gone.
  * @param props.children - The link's label.
  * @param props.count - What is counted at the end, such as how many entries a project has.
+ * @param props.keepCount - Whether the count stays on the icon when the sidebar is a rail, for a count that warns.
  * @returns The link.
  * @example
  * <NavLink href="/drift" match={{ kind: "path", path: "/drift" }}>Drift</NavLink>
@@ -44,6 +45,7 @@ export const NavLink = ({
   label,
   children,
   count,
+  keepCount = false,
 }: {
   href: string;
   match: Match;
@@ -51,6 +53,7 @@ export const NavLink = ({
   label: string;
   children: ReactNode;
   count?: ReactNode;
+  keepCount?: boolean;
 }): ReactElement => {
   const { collapsed } = useSidebar();
   const pathname = usePathname() ?? "";
@@ -62,20 +65,31 @@ export const NavLink = ({
       : match.kind === "list"
         ? pathname === "/entries" && project === null
         : project === match.project;
+  // A page is marked with a solid pill. A project is marked more quietly, so its colour still shows.
+  const marked =
+    match.kind === "project"
+      ? "aria-[current=page]:bg-foreground/8 aria-[current=page]:text-foreground"
+      : "aria-[current=page]:bg-foreground aria-[current=page]:text-surface";
   return (
     <Tooltip label={label} disabled={!collapsed}>
       <Link
         prefetch={false}
         href={href}
         aria-current={current ? "page" : undefined}
-        className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-muted max-lg:py-2 transition-colors lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:px-0 hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-foreground/8 aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+        className={`relative flex items-center gap-2.5 rounded-full px-3 py-1.5 text-muted transition-colors not-aria-[current=page]:hover:bg-foreground/5 not-aria-[current=page]:hover:text-foreground aria-[current=page]:font-medium max-lg:py-2 lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:px-0 ${marked}`}
       >
         {icon}
         <span className="min-w-0 truncate lg:group-data-[collapsed=true]/side:sr-only">
           {children}
         </span>
         {count !== undefined && (
-          <span className="ml-auto text-xs tabular-nums lg:group-data-[collapsed=true]/side:hidden">
+          <span
+            className={`ml-auto text-xs tabular-nums ${
+              keepCount
+                ? "lg:group-data-[collapsed=true]/side:absolute lg:group-data-[collapsed=true]/side:-top-1 lg:group-data-[collapsed=true]/side:-right-0.5"
+                : "lg:group-data-[collapsed=true]/side:hidden"
+            }`}
+          >
             {count}
           </span>
         )}

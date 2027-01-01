@@ -23,6 +23,6 @@ describe("Skeleton", () => {
     expect(out).toContain('role="status"');
     expect(out).toContain('<span class="sr-only">Reading the document...</span>');
     expect(out.match(/aria-hidden="true"/g)).toHaveLength(2);
-    expect(out).toContain("rounded-xl border border-line bg-surface h-24");
+    expect(out).toContain("rounded-2xl border border-line bg-card shadow-card h-24");
   });
 });

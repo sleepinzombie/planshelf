@@ -26,9 +26,9 @@ import {
 } from "@/lib/navigation/hrefs";
 
 const TAB =
-  "rounded-md px-2.5 py-2 text-sm whitespace-nowrap transition-colors lg:py-1 lg:text-[13px]";
+  "rounded-full px-3 py-2 text-sm whitespace-nowrap transition-colors lg:px-2.5 lg:py-1 lg:text-[13px]";
 const TAB_IDLE = `${TAB} text-muted hover:text-foreground`;
-const TAB_CURRENT = `${TAB} bg-surface font-medium text-foreground shadow-sm dark:bg-foreground/10`;
+const TAB_CURRENT = `${TAB} bg-foreground font-medium text-surface`;
 
 /** The pages of a document that can be the one being shown. */
 export type DocumentPage = "read" | "log" | "changes" | "history";
@@ -70,9 +70,9 @@ export const DocumentTabs = ({
     <nav
       data-document-tabs
       aria-label="This document"
-      className="mb-6 flex items-center gap-1 lg:sticky lg:top-2 lg:z-30 lg:-mt-20 lg:mr-6 lg:mb-8 lg:ml-auto lg:h-12 lg:w-fit"
+      className="mb-6 flex items-center gap-1 lg:sticky lg:top-2 lg:z-30 lg:-mt-20 lg:mr-3 lg:mb-8 lg:ml-auto lg:h-12 lg:w-fit"
     >
-      <div className="flex min-w-0 overflow-x-auto rounded-lg bg-raised p-0.5">
+      <div className="flex min-w-0 overflow-x-auto rounded-full bg-raised p-0.5 lg:bg-transparent">
         {tabs.map(({ page, label, href }) =>
           page === current ? (
             <span key={page} aria-current="page" className={TAB_CURRENT}>
@@ -91,7 +91,7 @@ export const DocumentTabs = ({
           target="_blank"
           rel="noopener noreferrer nofollow"
           aria-label="View on GitHub"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-foreground lg:size-8"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-raised hover:text-foreground lg:size-8"
         >
           <Icon icon={ArrowUpRight} />
         </a>
