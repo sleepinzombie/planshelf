@@ -45,7 +45,7 @@ export const AccountButton = ({
         ref={buttonRef}
         type="button"
         popoverTarget={popoverId}
-        className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left text-sm transition-colors hover:bg-foreground/5 lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:p-0"
+        className="flex w-full items-center gap-2.5 rounded-full p-1.5 text-left text-sm transition-colors hover:bg-foreground/5 lg:group-data-[collapsed=true]/side:justify-center lg:group-data-[collapsed=true]/side:p-0"
       >
         <span
           aria-hidden="true"

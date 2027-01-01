@@ -46,11 +46,11 @@ export const ProjectLinks = ({
             <>
               <span
                 aria-hidden="true"
-                className={`size-2.5 shrink-0 rounded-sm ${projectColour(index)} lg:group-data-[collapsed=true]/side:hidden`}
+                className={`size-2.5 shrink-0 rounded-full ${projectColour(index)} lg:group-data-[collapsed=true]/side:hidden`}
               />
               <span
                 aria-hidden="true"
-                className="relative hidden size-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface text-xs font-semibold text-foreground uppercase lg:group-data-[collapsed=true]/side:flex"
+                className="relative hidden size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface text-xs font-semibold text-foreground uppercase lg:group-data-[collapsed=true]/side:flex"
               >
                 {[...project][0]}
                 <span className={`absolute inset-x-0 bottom-0 h-0.75 ${projectColour(index)}`} />
@@ -98,10 +98,10 @@ export const ProblemCount = async (): Promise<ReactElement | null> => {
   const result = await loadRepository();
   const count = result.status === "ok" ? attentionItems(result.catalog).length : 0;
   return count === 0 ? null : (
-    <>
+    <span className="block min-w-4.5 rounded-full bg-warn px-1.5 text-center text-[11px] leading-4.5 font-bold text-surface">
       <span className="sr-only">, needing attention: </span>
       {count}
-    </>
+    </span>
   );
 };
 
@@ -158,6 +158,7 @@ export const Sidebar = ({
               match={href === "/entries" ? { kind: "list" } : { kind: "path", path: href }}
               icon={<Icon icon={icon} />}
               label={label}
+              keepCount={href === "/drift"}
               count={
                 href === "/drift" ? (
                   <Suspense>
@@ -172,8 +173,11 @@ export const Sidebar = ({
         ))}
       </ul>
     </nav>
-    <nav aria-label="Projects">
-      <h2 className="px-2.5 pb-1.5 text-xs font-medium text-muted lg:group-data-[collapsed=true]/side:sr-only">
+    <nav
+      aria-label="Projects"
+      className="lg:group-data-[collapsed=true]/side:border-t lg:group-data-[collapsed=true]/side:border-line lg:group-data-[collapsed=true]/side:pt-4"
+    >
+      <h2 className="px-3 pb-1.5 font-mono text-[11px] tracking-wide text-muted uppercase lg:group-data-[collapsed=true]/side:sr-only">
         Projects
       </h2>
       <Suspense fallback={<ProjectsPlaceholder />}>

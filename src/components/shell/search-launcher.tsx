@@ -32,7 +32,7 @@ export const SearchLauncher = (): ReactElement => {
             type="button"
             aria-label="Search"
             onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE))}
-            className="hidden size-10 items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:text-foreground lg:group-data-[collapsed=true]/side:flex"
+            className="hidden size-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-foreground lg:flex-none lg:group-data-[collapsed=true]/side:flex"
           >
             <Icon icon={Search} className="size-4" />
           </button>
@@ -59,12 +59,12 @@ export const SearchLauncher = (): ReactElement => {
             event.currentTarget.blur();
             window.dispatchEvent(new Event(OPEN_PALETTE));
           }}
-          className="w-full rounded-lg border border-line bg-surface py-2 pr-3 pl-9 text-base sm:text-sm"
+          className="w-full rounded-full border border-line bg-surface py-2 pr-3 pl-9 text-base sm:text-sm"
         />
         {scripted && (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-line bg-raised px-1.5 py-0.5 text-[11px] text-muted sm:block"
+            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded-full border border-line bg-raised px-2 py-0.5 text-[11px] text-muted sm:block"
           >
             ⌘K
           </kbd>

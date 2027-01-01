@@ -35,7 +35,7 @@ export const SidebarToggle = (): ReactElement | null => {
         aria-controls="sidebar"
         aria-label={label}
         onClick={toggle}
-        className="ml-auto hidden size-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-foreground/5 hover:text-foreground lg:flex lg:group-data-[collapsed=true]/side:ml-0"
+        className="ml-auto hidden size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-foreground/5 hover:text-foreground lg:flex lg:group-data-[collapsed=true]/side:ml-0"
       >
         <Icon icon={collapsed ? PanelLeftOpen : PanelLeftClose} className="size-5" />
       </button>
