@@ -8,12 +8,34 @@ import { describe, expect, it, vi } from "vitest";
 import { html } from "@/test/render";
 
 import { CommandPalette } from "./command-palette";
+import type { PaletteEntry } from "./palette";
+import { PaletteRow } from "./palette-row";
 
 vi.mock("next/navigation", async (importOriginal) =>
   (await import("@/test/next-navigation")).navigationMock(
     await importOriginal<typeof import("next/navigation")>(),
   ),
 );
+
+describe("PaletteRow", () => {
+  it("marks the searched words in the text around them, as elements and not as markup", () => {
+    const entry: PaletteEntry = {
+      title: "Cache plan",
+      project: "alpha",
+      type: "plan",
+      status: "active",
+      known: true,
+      href: "/view/plans/alpha/a.md",
+      snippet: "the Cache <b>holds</b> lookups",
+    };
+    const out = html(
+      createElement(PaletteRow, { content: { kind: "entry", entry }, terms: ["cache"] }),
+    );
+
+    expect(out).toMatch(/<mark [^>]*>Cache<\/mark>/);
+    expect(out).toContain("&lt;b&gt;holds&lt;/b&gt;");
+  });
+});
 
 describe("CommandPalette", () => {
   const out = html(createElement(CommandPalette));

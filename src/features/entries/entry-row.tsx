@@ -28,7 +28,7 @@ export const EntryRow = ({ entry, colour }: { entry: Entry; colour?: string }): 
   <li>
     <RowLink
       path={entry.path}
-      className="grid items-center gap-x-4 gap-y-1.5 px-4 py-2.5 -outline-offset-2! transition-colors scroll-my-16 hover:bg-raised @min-[38rem]:grid-cols-[minmax(0,1fr)_7rem_5.5rem_8rem] @4xl:grid-cols-[minmax(0,1fr)_11rem_6rem_8rem] xl:aria-[current=true]:bg-raised xl:aria-[current=true]:shadow-[inset_3px_0_0_var(--color-accent)]"
+      className="grid items-center gap-x-4 gap-y-1.5 rounded-xl px-3 py-2.5 -outline-offset-2! transition-colors scroll-my-16 hover:bg-raised @min-[38rem]:grid-cols-[minmax(0,1fr)_7rem_5.5rem_8rem] @4xl:grid-cols-[minmax(0,1fr)_11rem_6rem_8rem] xl:aria-[current=true]:bg-accent-soft"
     >
       <span className="flex min-w-0 flex-col">
         <span className="font-medium break-words">{entry.title}</span>

@@ -106,6 +106,17 @@ const segmentsOf = (text: string, pattern: RegExp): Segment[] => {
 };
 
 /**
+ * Splits text at the words that were searched for, for showing them marked.
+ * @param text - The text.
+ * @param terms - The words, from {@link parseQuery}.
+ * @returns The pieces in order. The whole text, unmarked, when there are no words.
+ * @example
+ * markWords("Retry policy", ["retry"]); // [{ text: "Retry", hit: true }, { text: " policy", hit: false }]
+ */
+export const markWords = (text: string, terms: readonly string[]): Segment[] =>
+  terms.length === 0 ? [{ text, hit: false }] : segmentsOf(text, anyOf(terms));
+
+/**
  * Cuts a short piece out of a text around its first match.
  * @param body - The text of a file, without its front matter.
  * @param pattern - The expression from {@link anyOf}.

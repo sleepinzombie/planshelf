@@ -10,6 +10,7 @@ A pull request that changes something a person can notice adds a line under "Unr
 
 ### Improved
 
+- The list shows each project's entries in a rounded card with its preview beside it, filters are pills, and the search page and command palette are rounder, with matched words marked in the palette. Search results name their project, and page titles are larger. [#285](https://github.com/sleepinzombie/planshelf/issues/285)
 - A document opens with its status above a larger title, and its text sits on a rounded sheet beside a details card. Its log, changes, history and comparisons have the same heading and rounded cards. [#284](https://github.com/sleepinzombie/planshelf/issues/284)
 - The dashboard opens with how many plans are in flight and how many things need you, with a pill for each status, and shows each project as a card. [#283](https://github.com/sleepinzombie/planshelf/issues/283)
 - The app has a new frame: a soft glow of colour behind each page, a sidebar and header that float as rounded cards, and rounder buttons and fields. [#282](https://github.com/sleepinzombie/planshelf/issues/282)
