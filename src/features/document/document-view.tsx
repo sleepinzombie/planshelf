@@ -27,8 +27,8 @@ import { SummarisePanel } from "./summarise/summarise-panel";
 import { TableOfContents } from "./table-of-contents";
 
 /**
- * The page's two columns on a wide screen: the title over the sheet with the text, and the panel beside
- * them, level with the sheet. The page is at least as tall as the window so the line that resizes the
+ * The page's two columns on a wide screen: the title across both, and under it the sheet with the text
+ * and the panel beside it. The page is at least as tall as the window so the line that resizes the
  * panel does not stop early beside a short document.
  */
 const READER =
@@ -104,7 +104,7 @@ export const DocumentView = ({
       />
       <BackToTop />
       <article className={READER}>
-        <div className="flex min-w-0 flex-col gap-6 xl:col-start-1">
+        <div className="flex min-w-0 flex-col gap-6 xl:relative xl:z-20 xl:col-span-2 xl:col-start-1 xl:row-start-1">
           {banner}
           <DocumentHeader title={title} entry={entry} />
         </div>

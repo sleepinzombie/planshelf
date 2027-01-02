@@ -13,7 +13,7 @@ import { PanelSizer } from "@/components/panel/panel-width";
 const Loading = () => (
   <SkeletonStatus label="Reading the document...">
     <div className="xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:gap-x-5">
-      <div className="mb-6 flex flex-col items-start gap-3 xl:col-start-1">
+      <div className="mb-6 flex flex-col items-start gap-3 xl:col-span-2">
         <Skeleton className="h-7 w-52 rounded-full" />
         <Skeleton className="h-11 w-96 max-w-full" />
       </div>

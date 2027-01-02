@@ -53,7 +53,7 @@ export const DocumentHeader = ({
     <h1
       id={TITLE_ID}
       tabIndex={-1}
-      className="text-3xl leading-[1.12] font-semibold tracking-[-0.04em] text-balance break-words outline-none sm:text-[2.75rem]"
+      className="text-3xl leading-[1.12] font-semibold tracking-[-0.04em] text-pretty break-words outline-none sm:text-[2.75rem]"
     >
       {title}
     </h1>
