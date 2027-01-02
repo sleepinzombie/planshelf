@@ -43,7 +43,7 @@ export const ActionBar = ({
   disabled: boolean;
   onReview: () => void;
 }): ReactElement => (
-  <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-surface/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+  <div className="sticky bottom-3 z-20 flex flex-wrap items-center gap-3 rounded-3xl border border-line bg-surface/90 px-3 py-2.5 shadow-float backdrop-blur">
     <button
       type="submit"
       name="intent"

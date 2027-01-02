@@ -123,7 +123,7 @@ describe("NewView", () => {
   it("has a Cancel link to the list and the bar that sticks to the bottom", () => {
     const out = view();
     expect(out).toMatch(/<a [^>]*href="\/entries"[^>]*>Cancel<\/a>/);
-    expect(out).toMatch(/class="sticky bottom-0[^"]*"/);
+    expect(out).toMatch(/class="sticky bottom-3[^"]*"/);
     expect(out).toContain("No changes yet.");
   });
 });

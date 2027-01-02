@@ -106,7 +106,7 @@ describe("EditorView", () => {
 
   it("keeps the buttons and a note on its state in a bar that sticks to the bottom", () => {
     const out = view();
-    expect(out).toMatch(/class="sticky bottom-0[^"]*"/);
+    expect(out).toMatch(/class="sticky bottom-3[^"]*"/);
     expect(out).toContain("No changes yet.");
   });
 
