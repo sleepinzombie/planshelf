@@ -9,7 +9,7 @@
 import type { ReactElement } from "react";
 
 import { SelectField } from "@/components/ui/select-field";
-import { FIELD } from "@/components/ui/styles";
+import { CARD, FIELD } from "@/components/ui/styles";
 import { DOC_KINDS, type EntryType } from "@/lib/catalog/entries";
 import { STATUSES } from "@/lib/authoring/fields";
 
@@ -125,7 +125,7 @@ export const FrontMatterFields = ({
   values: Readonly<Record<string, string>>;
   onChange: (key: string, value: string) => void;
 }): ReactElement => (
-  <fieldset className="grid gap-4 sm:grid-cols-2">
+  <fieldset className={`${CARD} grid gap-4 p-5 sm:grid-cols-2`}>
     <legend className="sr-only">Front matter</legend>
     {keys.map((key) => (
       <div key={key} className={key === "title" ? "sm:col-span-2" : ""}>

@@ -11,15 +11,15 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Opening the editor...">
-    <Skeleton className="h-9 w-96 max-w-full" />
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Skeleton className="h-9 sm:col-span-2" />
-      <Skeleton className="h-9" />
-      <Skeleton className="h-9" />
+    <div className="flex flex-col items-start gap-3">
+      <Skeleton className="h-7 w-52 rounded-full" />
+      <Skeleton className="h-11 w-96 max-w-full" />
+      <Skeleton className="h-4 w-80 max-w-full" />
     </div>
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Skeleton className="h-[32rem]" />
-      <Skeleton className="h-[32rem]" />
+    <Skeleton variant="card" className="h-64" />
+    <div className="grid gap-3.5 lg:grid-cols-2">
+      <Skeleton variant="card" className="h-[32rem]" />
+      <Skeleton variant="card" className="h-[32rem]" />
     </div>
   </SkeletonStatus>
 );
