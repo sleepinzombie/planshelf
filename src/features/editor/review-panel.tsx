@@ -54,12 +54,12 @@ export const ReviewPanel = ({
   message: string;
   onMessage: (message: string) => void;
 }): ReactElement => (
-  <section aria-labelledby="review" className={`${CARD} flex flex-col gap-4`}>
-    <h2 id="review" className="text-base font-semibold">
+  <section aria-labelledby="review" className={`${CARD} flex flex-col gap-4 p-5`}>
+    <h2 id="review" className="text-lg font-semibold tracking-tight">
       Review the changes
     </h2>
     {state.warnings.length > 0 && (
-      <div className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-col gap-1 rounded-xl bg-warn/10 px-4 py-3 text-sm">
         <p className="font-medium">Worth a look, but they do not stop the save:</p>
         <ul className="list-disc pl-5 text-muted">
           {state.warnings.map((warning) => (

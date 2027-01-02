@@ -62,7 +62,7 @@ export const EditorForm = ({
   );
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
       <input type="hidden" name="path" value={path} />
       <input type="hidden" name="base" value={loadedAt} />
       <FrontMatterFields
@@ -72,7 +72,7 @@ export const EditorForm = ({
         onChange={(key, value) => setValues((before) => ({ ...before, [key]: value }))}
       />
       <BodyEditor value={text} onChange={setText} />
-      <div ref={results} className="flex scroll-mt-16 flex-col gap-6">
+      <div ref={results} className="flex scroll-mt-16 flex-col gap-3.5">
         {state.status === "failed" && (
           <FailureNotice
             state={state}

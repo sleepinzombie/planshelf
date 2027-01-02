@@ -35,7 +35,7 @@ export const NewView = ({
   today: string;
   canSave: boolean;
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-3.5">
     <PageHeader title="New plan or doc">
       Start from the sections below and fill in what you need. Saving makes one commit on the
       repository&apos;s main branch that holds the new file, its row in the index and, if it

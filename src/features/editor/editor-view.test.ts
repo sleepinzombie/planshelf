@@ -96,7 +96,7 @@ describe("EditorView", () => {
     const out = view();
     expect(out).not.toContain("<b>plan</b>");
     expect(out).toContain("Third &lt;b&gt;plan&lt;/b&gt;");
-    expect(out).toContain("Edit: Third &lt;b&gt;plan&lt;/b&gt;");
+    expect(out).toMatch(/<h1[^>]*>Third &lt;b&gt;plan&lt;\/b&gt;<\/h1>/);
   });
 
   it("keeps a status the type does not have as a choice, so opening the editor changes nothing", () => {
@@ -106,7 +106,7 @@ describe("EditorView", () => {
 
   it("keeps the buttons and a note on its state in a bar that sticks to the bottom", () => {
     const out = view();
-    expect(out).toMatch(/class="sticky bottom-0[^"]*"/);
+    expect(out).toMatch(/class="sticky bottom-3[^"]*"/);
     expect(out).toContain("No changes yet.");
   });
 

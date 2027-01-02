@@ -5,9 +5,9 @@
 
 import type { ReactElement } from "react";
 
-import { PageHeader } from "@/components/ui/page-header";
+import { DocumentHeader } from "@/components/document/document-header";
 import { CARD } from "@/components/ui/styles";
-import { entryLabel, type Entry } from "@/lib/catalog/entries";
+import type { Entry } from "@/lib/catalog/entries";
 import { EDITABLE_KEYS } from "@/lib/authoring/fields";
 
 import { EditorForm } from "./editor-form";
@@ -38,12 +38,14 @@ export const EditorView = ({
   sha: string;
   canSave: boolean;
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
-    <PageHeader title={`Edit: ${entry.title}`}>
-      {entryLabel(entry)} in {entry.project}, <code>{entry.path}</code>. The path, the project and
-      the created date stay as they are, and the updated date is set when you save. Saving makes one
-      commit on the repository&apos;s main branch.
-    </PageHeader>
+  <div className="flex flex-col gap-3.5">
+    <DocumentHeader title={entry.title} entry={entry}>
+      <code className="text-xs break-all text-muted">{entry.path}</code>
+      <p className="max-w-prose text-sm text-muted">
+        The path, the project and the created date stay as they are, and the updated date is set
+        when you save. Saving makes one commit on the repository&apos;s main branch.
+      </p>
+    </DocumentHeader>
     {!canSave && (
       <p role="status" className={`${CARD} text-sm`}>
         Saving is switched off on this deployment, because the commit author or the time zone is not

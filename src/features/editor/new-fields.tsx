@@ -10,7 +10,7 @@
 import type { ReactElement } from "react";
 
 import { SelectField } from "@/components/ui/select-field";
-import { FIELD } from "@/components/ui/styles";
+import { CARD, FIELD } from "@/components/ui/styles";
 
 import type { ReplaceChoice } from "./load-new";
 import { Labelled } from "./labelled";
@@ -145,7 +145,7 @@ export const NewFields = ({
   today: string;
   onChange: (change: Partial<NewDraft>) => void;
 }): ReactElement => (
-  <fieldset className="grid gap-4 sm:grid-cols-2">
+  <fieldset className={`${CARD} grid gap-4 p-5 sm:grid-cols-2`}>
     <legend className="sr-only">The new entry</legend>
     <Labelled
       id="type"
@@ -182,7 +182,7 @@ export const NewFields = ({
     </Labelled>
     <div className="flex flex-col gap-1">
       <p className="text-sm font-medium">The file will be</p>
-      <code className="rounded-lg border border-line bg-raised px-3 py-2 text-sm break-all">
+      <code className="rounded-xl border border-line bg-raised px-3 py-2 text-sm break-all">
         {pathPreview(draft, today)}
       </code>
     </div>

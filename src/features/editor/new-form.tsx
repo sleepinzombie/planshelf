@@ -54,7 +54,7 @@ export const NewForm = ({
   );
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form onSubmit={onSubmit} className="flex flex-col gap-3.5">
       <input type="hidden" name="base" value={loadedAt} />
       <NewFields
         draft={draft}
@@ -67,7 +67,7 @@ export const NewForm = ({
         value={draft.body}
         onChange={(body) => setDraft((before) => ({ ...before, body }))}
       />
-      <div ref={results} className="flex scroll-mt-16 flex-col gap-6">
+      <div ref={results} className="flex scroll-mt-16 flex-col gap-3.5">
         {state.status === "failed" && (
           <FailureNotice
             state={state}

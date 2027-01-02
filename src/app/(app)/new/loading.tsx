@@ -11,17 +11,11 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Opening the form...">
-    <Skeleton className="h-9 w-72 max-w-full" />
-    <div className="grid gap-4 sm:grid-cols-2">
-      <Skeleton className="h-9" />
-      <Skeleton className="h-9" />
-      <Skeleton className="h-9 sm:col-span-2" />
-      <Skeleton className="h-9" />
-      <Skeleton className="h-9" />
-    </div>
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Skeleton className="h-[24rem]" />
-      <Skeleton className="h-[24rem]" />
+    <Skeleton className="h-11 w-72 max-w-full" />
+    <Skeleton variant="card" className="h-96" />
+    <div className="grid gap-3.5 lg:grid-cols-2">
+      <Skeleton variant="card" className="h-[24rem]" />
+      <Skeleton variant="card" className="h-[24rem]" />
     </div>
   </SkeletonStatus>
 );

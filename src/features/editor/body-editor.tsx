@@ -44,7 +44,7 @@ export const BodyEditor = ({
     lineCount: value.split("\n").length,
   });
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid gap-3.5 lg:grid-cols-2">
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           <label htmlFor="body" className="text-sm font-medium">
@@ -66,7 +66,7 @@ export const BodyEditor = ({
           name="body"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className={`${FIELD} h-[70vh] min-h-[24rem] resize-y font-mono leading-relaxed`}
+          className={`${FIELD} h-[70vh] min-h-[24rem] resize-y rounded-2xl! px-4! py-3! font-mono leading-relaxed`}
           spellCheck
           wrap="soft"
         />
@@ -76,7 +76,7 @@ export const BodyEditor = ({
         <div
           ref={previewRef}
           onScroll={onPreviewScroll}
-          className="h-[70vh] min-h-[24rem] overflow-auto rounded-lg border border-line bg-surface px-4 py-3"
+          className="h-[70vh] min-h-[24rem] overflow-auto rounded-2xl border border-line bg-surface px-4 py-3"
           aria-live="off"
         >
           {content ?? <p className="text-sm text-muted">The preview appears here.</p>}
