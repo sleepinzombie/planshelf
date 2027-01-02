@@ -4,40 +4,48 @@
  * as HTML.
  */
 
+import { Search } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { hasKnownStatus } from "@/lib/catalog/statuses";
 import { viewHref } from "@/lib/navigation/hrefs";
-import {
-  MAX_QUERY_LENGTH,
-  MAX_RESULTS,
-  type SearchResult,
-  type Segment,
-} from "@/lib/catalog/search";
+import { MAX_QUERY_LENGTH, MAX_RESULTS, type SearchResult } from "@/lib/catalog/search";
 
-import { BUTTON_PRIMARY, CARD, FIELD } from "@/components/ui/styles";
+import { BUTTON_PRIMARY, CARD } from "@/components/ui/styles";
+import { Icon } from "@/components/ui/icon";
+import { Marked } from "@/components/ui/marked";
 import { PageHeader } from "@/components/ui/page-header";
+import { projectColour } from "@/components/ui/project-colours";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 /**
- * Renders text with the words that matched marked.
+ * The form, which is one rounded bar with the field and its button. The bar shows the focus of the field.
  * @param props - The component's props.
- * @param props.segments - The text, split at the matches.
- * @returns The text, with each match in a `mark` element.
+ * @param props.query - The query as typed, which fills the field.
+ * @returns The form.
  */
-const Marked = ({ segments }: { segments: readonly Segment[] }): ReactElement => (
-  <>
-    {segments.map((segment, index) =>
-      segment.hit ? (
-        <mark key={index} className="rounded-sm bg-warn/25 text-inherit">
-          {segment.text}
-        </mark>
-      ) : (
-        <span key={index}>{segment.text}</span>
-      ),
-    )}
-  </>
+const SearchForm = ({ query }: { query: string }): ReactElement => (
+  <form
+    method="get"
+    action="/search"
+    role="search"
+    className="flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pr-1.5 pl-5 shadow-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+  >
+    <Icon icon={Search} className="size-4 shrink-0 text-muted" />
+    <input
+      type="search"
+      name="q"
+      defaultValue={query}
+      maxLength={MAX_QUERY_LENGTH}
+      aria-label="Search titles and content"
+      placeholder="Search titles and content"
+      className="min-w-0 flex-1 bg-transparent py-1.5 text-base outline-none!"
+    />
+    <button type="submit" className={BUTTON_PRIMARY}>
+      Search
+    </button>
+  </form>
 );
 
 /**
@@ -45,6 +53,7 @@ const Marked = ({ segments }: { segments: readonly Segment[] }): ReactElement =>
  * @param props - The component's props.
  * @param props.query - The query as typed, which fills the field.
  * @param props.results - The files that matched, or null when nothing was searched for.
+ * @param props.projects - Every project in alphabetical order, which gives each its colour.
  * @returns The page content.
  * @example
  * <SearchResults query="deploy" results={await searchEntries(snapshot, entries, parseQuery("deploy"))} />
@@ -52,27 +61,16 @@ const Marked = ({ segments }: { segments: readonly Segment[] }): ReactElement =>
 export const SearchResults = ({
   query,
   results,
+  projects = [],
 }: {
   query: string;
   results: readonly SearchResult[] | null;
+  projects?: readonly string[];
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-4">
     <PageHeader title="Search" />
 
-    <form method="get" action="/search" role="search" className="flex gap-2">
-      <input
-        type="search"
-        name="q"
-        defaultValue={query}
-        maxLength={MAX_QUERY_LENGTH}
-        aria-label="Search titles and content"
-        placeholder="Search titles and content"
-        className={`${FIELD} w-full max-w-xl`}
-      />
-      <button type="submit" className={BUTTON_PRIMARY}>
-        Search
-      </button>
-    </form>
+    <SearchForm query={query} />
 
     {results === null ? (
       <p className="text-muted">
@@ -88,8 +86,8 @@ export const SearchResults = ({
         </p>
         <ul className="flex flex-col gap-3">
           {results.map(({ entry, title, snippet }) => (
-            <li key={entry.path} className={`${CARD} flex flex-col gap-1.5`}>
-              <div className="flex flex-wrap items-center gap-2">
+            <li key={entry.path} className={`${CARD} flex flex-col gap-1.5 px-5`}>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Link
                   prefetch={false}
                   href={viewHref(entry.path)}
@@ -98,8 +96,15 @@ export const SearchResults = ({
                   <Marked segments={title} />
                 </Link>
                 <StatusBadge status={entry.status} known={hasKnownStatus(entry)} />
+                <span className="flex items-center gap-1.5 text-xs text-muted sm:ml-auto">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 shrink-0 rounded-full ${projectColour(projects.indexOf(entry.project))}`}
+                  />
+                  {entry.project}
+                </span>
               </div>
-              <div className="text-xs break-all text-muted">{entry.path}</div>
+              <div className="font-mono text-xs break-all text-muted">{entry.path}</div>
               {snippet && (
                 <p className="text-sm break-words text-foreground/80">
                   <Marked segments={snippet} />

@@ -7,6 +7,7 @@ import { RepositoryError } from "@/components/ui/repository-error";
 import { SearchResults } from "@/features/search/search-results";
 import { loadRepository } from "@/lib/catalog/load";
 import { MAX_QUERY_LENGTH, parseQuery, searchEntries } from "@/lib/catalog/search";
+import { summarise } from "@/lib/catalog/summary";
 
 /**
  * Renders the results, or says why the repository could not be read.
@@ -26,6 +27,7 @@ const Search = async ({ searchParams }: PageProps<"/search">) => {
     <SearchResults
       query={query}
       results={await searchEntries(result.snapshot, result.catalog.entries, terms)}
+      projects={summarise(result.catalog.entries).map(({ project }) => project)}
     />
   ) : (
     <RepositoryError kind={result.kind} />
