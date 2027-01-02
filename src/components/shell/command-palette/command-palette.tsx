@@ -8,8 +8,10 @@
 
 "use client";
 
+import { Search } from "lucide-react";
 import { useId, useState, type ReactElement } from "react";
 
+import { Icon } from "@/components/ui/icon";
 import { MAX_QUERY_LENGTH, parseQuery } from "@/lib/catalog/search";
 
 import { paletteRows } from "./palette";
@@ -67,32 +69,42 @@ export const CommandPalette = (): ReactElement => {
           close();
         }
       }}
-      className="m-0 mx-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-line bg-surface p-0 text-foreground shadow-float backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      className="m-0 mx-auto mt-[12vh] w-[min(41rem,92vw)] overflow-hidden rounded-3xl border border-line bg-surface p-0 text-foreground shadow-float backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div onKeyDown={onKeyDown}>
-        <input
-          ref={field}
-          type="search"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={list}
-          aria-activedescendant={rows[current] ? `${list}-${current}` : undefined}
-          aria-label="Search plans and docs"
-          placeholder="Search plans and docs, or jump to a page"
-          maxLength={MAX_QUERY_LENGTH}
-          autoComplete="off"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setChosen(0);
-            if (parseQuery(event.target.value).length === 0) {
-              clear();
-            }
-          }}
-          className="w-full rounded-t-2xl border-b border-line bg-transparent px-4 py-4 text-base outline-none"
+        <div className="flex items-center gap-3 border-b border-line pl-5">
+          <Icon icon={Search} className="size-4.5 shrink-0 text-muted" />
+          <input
+            ref={field}
+            type="search"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={list}
+            aria-activedescendant={rows[current] ? `${list}-${current}` : undefined}
+            aria-label="Search plans and docs"
+            placeholder="Search plans and docs, or jump to a page"
+            maxLength={MAX_QUERY_LENGTH}
+            autoComplete="off"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setChosen(0);
+              if (parseQuery(event.target.value).length === 0) {
+                clear();
+              }
+            }}
+            className="min-w-0 flex-1 bg-transparent py-4 pr-5 text-base outline-none!"
+          />
+        </div>
+        <PaletteList
+          id={list}
+          rows={rows}
+          terms={parseQuery(query)}
+          current={current}
+          onChoose={setChosen}
+          onGo={go}
         />
-        <PaletteList id={list} rows={rows} current={current} onChoose={setChosen} onGo={go} />
-        <p role="status" className="border-t border-line px-4 py-2.5 text-xs text-muted">
+        <p role="status" className="border-t border-line px-5 py-2.5 text-xs text-muted">
           {statusLine(found, entries.length)}
         </p>
       </div>
