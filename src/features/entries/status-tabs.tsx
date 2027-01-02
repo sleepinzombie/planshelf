@@ -26,7 +26,7 @@ const NAMES: Readonly<Record<string, string>> = { "": "Worth reading", [ALL_STAT
  */
 export const StatusTabs = ({ tabs }: { tabs: readonly StatusTab[] }): ReactElement => (
   <nav aria-label="Status">
-    <ul className="flex flex-wrap gap-1">
+    <ul className="flex flex-wrap gap-1.5">
       {tabs.map(({ status, count, current, href }) => (
         <li key={status}>
           <Link
@@ -34,7 +34,7 @@ export const StatusTabs = ({ tabs }: { tabs: readonly StatusTab[] }): ReactEleme
             href={href}
             scroll={false}
             aria-current={current ? "page" : undefined}
-            className="flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-1.5 text-sm text-muted transition-colors hover:text-foreground aria-[current=page]:border-line aria-[current=page]:bg-raised aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+            className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm shadow-card transition-colors not-aria-[current=page]:hover:bg-raised aria-[current=page]:border-transparent aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-surface"
           >
             {NAMES[status] ?? (
               <>
@@ -45,7 +45,7 @@ export const StatusTabs = ({ tabs }: { tabs: readonly StatusTab[] }): ReactEleme
                 <span className="max-w-48 truncate capitalize">{status}</span>
               </>
             )}{" "}
-            <span className="text-xs font-normal text-muted tabular-nums">{count}</span>
+            <span className="text-xs font-normal tabular-nums opacity-70">{count}</span>
             <PendingMark />
           </Link>
         </li>

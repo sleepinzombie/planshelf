@@ -81,7 +81,7 @@ export const PreviewSwitch = (): ReactElement | null => {
       aria-pressed={on}
       title={on ? "Open a row's document straight away" : "Show a row beside the list first"}
       onClick={toggle}
-      className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:text-foreground aria-pressed:bg-raised aria-pressed:text-foreground xl:flex"
+      className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm text-muted shadow-card transition-colors hover:text-foreground aria-pressed:bg-raised aria-pressed:text-foreground xl:flex"
     >
       <Icon icon={PanelRight} />
       Preview

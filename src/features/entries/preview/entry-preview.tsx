@@ -43,7 +43,7 @@ export const EntryPreview = ({
 }): ReactElement => {
   const log = datedLogOf(text);
   return (
-    <div className="flex flex-col divide-y divide-line px-6 [&>*]:py-5">
+    <div className="flex flex-col divide-y divide-line px-5 [&>*]:py-5 [&>*:first-child]:pt-6">
       <div className="flex flex-col items-start gap-3">
         <h2 className="max-w-full pr-8 text-base font-semibold break-words">{entry.title}</h2>
         {entry.summary && <p className="max-w-full break-words text-muted">{entry.summary}</p>}

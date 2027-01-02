@@ -1,8 +1,8 @@
 /**
  * @file The list with the preview of the chosen entry beside it, on a wide screen. The preview is a
- * column like the panel beside a document: it reaches the edges of the page, stays in view while the
- * list scrolls, and has the width the reader gave that panel. On a narrower screen there is only the
- * list, whatever the address says.
+ * column like the panel beside a document: it is a card level with the top of the list, stays in view
+ * while the list scrolls, and has the width the reader gave that panel. On a narrower screen there is
+ * only the list, whatever the address says.
  */
 
 "use client";
@@ -86,22 +86,22 @@ const PreviewPane = ({
     aria-label="Preview"
     aria-busy={busy}
     data-preview
-    className="relative -my-8 hidden border-l border-line text-[13px]/5 xl:block"
+    className="relative hidden pl-px text-[13px]/5 xl:block"
   >
     <PanelSizer />
     <PanelHandle />
-    <div className="sticky top-14 [contain:inline-size]">
+    <div className="sticky top-16 overflow-hidden rounded-2xl border border-line bg-card shadow-card [contain:inline-size]">
       <button
         type="button"
         aria-label="Close the preview"
         title="Close the preview"
         onClick={onClose}
-        className="absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-lg bg-surface text-muted transition-colors hover:bg-raised hover:text-foreground"
+        className="absolute top-5 right-2.5 z-10 flex size-8 items-center justify-center rounded-full bg-surface text-muted transition-colors hover:bg-raised hover:text-foreground"
       >
         <Icon icon={X} />
       </button>
       {children ?? (
-        <div className="flex flex-col gap-4 px-6 py-7">
+        <div className="flex flex-col gap-4 px-5 py-5">
           <Skeleton className="h-5 w-3/5" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-4/5" />
@@ -142,7 +142,7 @@ export const PreviewArea = ({
       onKeyDown={onKeyDown}
       className={
         open
-          ? "xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-10"
+          ? "xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-5"
           : undefined
       }
     >
@@ -157,7 +157,7 @@ export const PreviewArea = ({
           {chosen === null ? null : (
             <div
               key={chosen}
-              className={`max-h-[calc(100vh-3.5rem)] overflow-y-auto overscroll-contain transition-opacity ${busy ? "opacity-50" : ""}`}
+              className={`max-h-[calc(100vh-4.5rem)] overflow-y-auto overscroll-contain transition-opacity ${busy ? "opacity-50" : ""}`}
             >
               {preview}
             </div>

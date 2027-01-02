@@ -131,8 +131,8 @@ export const EntryFilters = ({
           onChange={(event) => apply({ [name]: event.currentTarget.value })}
           className={
             chosen[name] === ""
-              ? "text-muted sm:max-w-52"
-              : "border-foreground/40 font-medium sm:max-w-52"
+              ? "rounded-full! text-muted sm:max-w-52"
+              : "rounded-full! border-foreground/40 font-medium sm:max-w-52"
           }
         >
           {options.map(([value, text]) => (
@@ -147,7 +147,7 @@ export const EntryFilters = ({
           prefetch={false}
           href={listHref({ status, sort })}
           scroll={false}
-          className="justify-self-start rounded-lg px-2 py-2 text-sm text-accent hover:underline sm:py-1.5"
+          className="justify-self-start rounded-full px-2 py-2 text-sm text-accent hover:underline sm:py-1.5"
         >
           Clear filters
           <PendingMark />

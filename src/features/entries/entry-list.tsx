@@ -38,10 +38,13 @@ const Group = ({
   filters: Filters;
   colourOf: (project: string) => string;
 }): ReactElement => (
-  <section aria-label={project ?? "Entries"}>
+  <section aria-label={project ?? "Entries"} className={`${CARD} p-2`}>
     {project !== null && (
-      <h2 className="flex items-center gap-2.5 border-b border-line bg-raised px-4 py-2 text-sm font-medium">
-        <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-sm ${colourOf(project)}`} />
+      <h2 className="flex items-center gap-2.5 px-3 py-2 text-sm font-semibold">
+        <span
+          aria-hidden="true"
+          className={`size-2.5 shrink-0 rounded-full ${colourOf(project)}`}
+        />
         <Link
           prefetch={false}
           href={listHref({ ...filters, project })}
@@ -52,7 +55,7 @@ const Group = ({
         <span className="font-normal text-muted tabular-nums">{entries.length}</span>
       </h2>
     )}
-    <ul className="flex flex-col divide-y divide-line">
+    <ul className="flex flex-col gap-0.5">
       {entries.map((entry) => (
         <EntryRow
           key={entry.path}
@@ -95,28 +98,29 @@ export const EntryList = ({
    */
   const colourOf = (project: string): string => projectColour(projects.indexOf(project));
   return (
-    <PreviewArea filters={filters} chosen={chosen} preview={preview}>
-      <div className="group/list @container flex min-w-0 flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
-          <PageHeader title="List">
-            <p role="status">
-              Showing {shown} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
-              {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
-            </p>
-          </PageHeader>
-          <PreviewSwitch />
-        </div>
+    <div className="group/list flex min-w-0 flex-col gap-4">
+      <div className="flex items-start justify-between gap-4">
+        <PageHeader title="List">
+          <p role="status">
+            Showing {shown} of {entries.length} {entries.length === 1 ? "entry" : "entries"}
+            {hidden > 0 && ` (${hidden} finished or retired hidden)`}.
+          </p>
+        </PageHeader>
+        <PreviewSwitch />
+      </div>
 
-        <div className="flex flex-col gap-3">
-          <StatusTabs tabs={tabs} />
-          <EntryFilters filters={filters} projects={projects} kinds={kinds} />
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <StatusTabs tabs={tabs} />
+        <EntryFilters filters={filters} projects={projects} kinds={kinds} />
+      </div>
 
-        <div className="transition-opacity group-has-[[aria-busy=true]]/list:opacity-50">
+      <PreviewArea filters={filters} chosen={chosen} preview={preview}>
+        {/* The preview is busy while another entry is on its way, which does not fade the list. */}
+        <div className="@container min-w-0 transition-opacity group-has-[[aria-busy=true]:not([data-preview])]/list:opacity-50">
           {groups.length === 0 ? (
             <p className={`${CARD} text-muted`}>Nothing matches these filters.</p>
           ) : (
-            <div className="flex flex-col divide-y divide-line overflow-hidden rounded-xl border border-line">
+            <div className="flex flex-col gap-3">
               {groups.map((group) => (
                 <Group
                   key={group.project ?? ""}
@@ -128,7 +132,7 @@ export const EntryList = ({
             </div>
           )}
         </div>
-      </div>
-    </PreviewArea>
+      </PreviewArea>
+    </div>
   );
 };
