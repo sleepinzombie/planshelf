@@ -9,7 +9,7 @@ import type { RepoContext } from "@/lib/markdown/context";
 import type { LogEntry } from "@/lib/markdown/log";
 
 import { BackToTop } from "./back-to-top";
-import { DocumentHeader } from "./document-header";
+import { DocumentHeader } from "@/components/document/document-header";
 import { DocumentTabs } from "./document-tabs";
 import { LogTimeline } from "./log-timeline";
 

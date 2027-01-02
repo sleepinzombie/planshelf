@@ -7,6 +7,7 @@
 import type { ReactElement, ReactNode } from "react";
 
 import { renderMarkdown } from "@/components/markdown/markdown";
+import { DocumentHeader } from "@/components/document/document-header";
 import { DocumentDetails } from "@/components/panel/document-details";
 import { LatestEntries } from "@/components/panel/latest-entries";
 import type { RepoContext } from "@/lib/markdown/context";
@@ -19,7 +20,6 @@ import { logHref } from "@/lib/navigation/hrefs";
 import { BackToTop } from "./back-to-top";
 import { LatestLog } from "./latest-log";
 import { DocumentDigest } from "./document-digest";
-import { DocumentHeader } from "./document-header";
 import { DocumentTabs } from "./document-tabs";
 import { ReferencedLinks } from "./referenced-links";
 import { SidePanel } from "./side-panel";
@@ -27,12 +27,19 @@ import { SummarisePanel } from "./summarise/summarise-panel";
 import { TableOfContents } from "./table-of-contents";
 
 /**
- * The page's two columns on a wide screen: the title over the text, and the panel beside both. The
- * panel reaches the edges of the page, so the space around the page is taken back on its side, and
- * the page is at least as tall as the window so the line beside a short document does not stop early.
+ * The page's two columns on a wide screen: the title across both, and under it the sheet with the text
+ * and the panel beside it. The page is at least as tall as the window so the line that resizes the
+ * panel does not stop early beside a short document.
  */
 const READER =
-  "flex flex-col gap-6 xl:-mr-10 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:gap-x-10";
+  "flex flex-col gap-6 xl:grid xl:min-h-[calc(100vh-8rem)] xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:gap-x-5";
+
+/**
+ * The solid surface the text is read on, so the colour behind the page never sits under it. Its padding
+ * and corners are the side panel's, so the first line of each is level.
+ */
+const SHEET =
+  "min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-card sm:px-6 xl:col-start-1 xl:row-start-2";
 
 /**
  * Renders a document.
@@ -97,9 +104,9 @@ export const DocumentView = ({
       />
       <BackToTop />
       <article className={READER}>
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6 xl:relative xl:z-20 xl:col-span-2 xl:col-start-1 xl:row-start-1">
           {banner}
-          <DocumentHeader title={title} entry={entry} beside />
+          <DocumentHeader title={title} entry={entry} />
         </div>
         <SidePanel>
           <DocumentDetails entry={entry} path={path} titles={titles} />
@@ -109,7 +116,7 @@ export const DocumentView = ({
           {log && <LatestEntries entries={log} count={1} href={logHref(path)} context={context} />}
           <SummarisePanel />
         </SidePanel>
-        <div className="min-w-0" data-document-body>
+        <div className={SHEET} data-document-body>
           {content}
         </div>
       </article>

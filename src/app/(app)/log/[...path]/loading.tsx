@@ -11,17 +11,13 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Reading the log...">
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-9 w-96 max-w-full" />
-      <Skeleton className="h-5 w-52" />
+    <div className="flex flex-col items-start gap-3">
+      <Skeleton className="h-7 w-52 rounded-full" />
+      <Skeleton className="h-11 w-96 max-w-full" />
     </div>
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-3">
       {[0, 1, 2, 3].map((entry) => (
-        <div key={entry} className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-2/3" />
-        </div>
+        <Skeleton key={entry} variant="card" className="h-24" />
       ))}
     </div>
   </SkeletonStatus>

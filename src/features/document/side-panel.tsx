@@ -17,7 +17,7 @@ import { PanelHandle } from "@/components/panel/panel-handle";
 import { PanelSizer } from "@/components/panel/panel-width";
 
 /**
- * Renders the frame, with a thin line between its parts.
+ * Renders the frame: one card, with a thin line between its parts.
  * @param props - The component's props.
  * @param props.children - The parts. One that renders nothing takes no space.
  * @returns The panel.
@@ -27,15 +27,16 @@ import { PanelSizer } from "@/components/panel/panel-width";
 export const SidePanel = ({ children }: { children: ReactNode }): ReactElement => (
   <aside
     aria-label="About this document"
-    className="border-line text-[13px]/5 xl:relative xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:-my-8 xl:border-l"
+    className="text-[13px]/5 xl:relative xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:-mt-8 xl:grid xl:grid-rows-subgrid xl:pl-px"
   >
+    {/* The column starts at the top of the page, so the line beside it needs no scrolling to be focused. */}
     <PanelSizer />
     <PanelHandle />
-    <details className="rounded-xl border border-line xl:sticky xl:top-14 xl:[contain:inline-size] xl:max-h-[calc(100vh-3.5rem)] xl:overflow-y-auto xl:rounded-none xl:border-0 xl:[&::details-content]:[content-visibility:visible]">
+    <details className="rounded-2xl border border-line bg-card shadow-card xl:sticky xl:top-16 xl:row-start-2 xl:max-h-[calc(100vh-4.5rem)] xl:self-start xl:overflow-y-auto xl:[contain:inline-size] xl:[&::details-content]:[content-visibility:visible]">
       <summary className="cursor-pointer px-4 py-3 text-sm font-medium xl:supports-[selector(::details-content)]:hidden">
         Details and contents
       </summary>
-      <div className="flex flex-col divide-y divide-line px-4 xl:px-6 xl:py-2 [&>*]:py-5">
+      <div className="flex flex-col divide-y divide-line px-4 xl:px-6 xl:py-1 [&>*]:py-5">
         {children}
       </div>
     </details>

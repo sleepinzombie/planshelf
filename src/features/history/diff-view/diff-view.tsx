@@ -6,9 +6,10 @@
 import Link from "next/link";
 import type { ReactElement } from "react";
 
+import type { Entry } from "@/lib/catalog/entries";
 import type { HistoryCommit } from "@/lib/github/reader/types";
 import { historyHref } from "@/lib/navigation/hrefs";
-import { PageHeader } from "@/components/ui/page-header";
+import { DocumentHeader } from "@/components/document/document-header";
 
 import type { DiffRow } from "@/lib/diff/diff";
 import { DiffTable } from "@/components/diff/diff-table";
@@ -22,6 +23,7 @@ export type { DiffLayout } from "@/components/diff/diff-styles";
  * Renders the comparison.
  * @param props - The component's props.
  * @param props.title - What to call the file.
+ * @param props.entry - The file's entry, for the header. Null or missing for the README.
  * @param props.path - The file's path from the repository root.
  * @param props.from - The older commit.
  * @param props.to - The newer commit.
@@ -35,6 +37,7 @@ export type { DiffLayout } from "@/components/diff/diff-styles";
  */
 export const DiffView = ({
   title,
+  entry = null,
   path,
   from,
   to,
@@ -44,6 +47,7 @@ export const DiffView = ({
   layout = "unified",
 }: {
   title: string;
+  entry?: Entry | null;
   path: string;
   from: HistoryCommit;
   to: HistoryCommit;
@@ -52,17 +56,16 @@ export const DiffView = ({
   removed: number;
   layout?: DiffLayout;
 }): ReactElement => (
-  <div className="flex flex-col gap-6">
-    <PageHeader title="Compare versions">
+  <div className="flex flex-col gap-4">
+    <DocumentHeader title={title} entry={entry}>
       <Link
         prefetch={false}
         href={historyHref(path)}
-        className="font-medium text-accent hover:underline"
+        className="font-mono text-xs break-all text-muted hover:text-foreground hover:underline"
       >
-        {title}
+        {path}
       </Link>
-      <span className="mt-0.5 block text-xs break-all">{path}</span>
-    </PageHeader>
+    </DocumentHeader>
 
     <div className="grid gap-4 sm:grid-cols-2">
       <Side label="From" path={path} commit={from} />

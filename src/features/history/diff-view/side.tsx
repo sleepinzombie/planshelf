@@ -28,7 +28,7 @@ export const Side = ({
   path: string;
   commit: HistoryCommit;
 }): ReactElement => (
-  <div className="flex flex-col gap-0.5 rounded-xl border border-line bg-surface p-3 text-sm">
+  <div className="flex flex-col gap-0.5 rounded-2xl border border-line bg-card px-5 py-3.5 text-sm shadow-card">
     <span className="text-xs font-medium tracking-wider text-muted uppercase">{label}</span>
     <Link
       prefetch={false}

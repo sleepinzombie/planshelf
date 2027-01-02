@@ -33,14 +33,14 @@ export const LayoutSwitch = ({
   to: HistoryCommit;
   layout: DiffLayout;
 }): ReactElement => (
-  <nav aria-label="Layout" className="flex rounded-lg border border-line bg-surface p-0.5 text-sm">
+  <nav aria-label="Layout" className="flex rounded-full border border-line bg-card p-1 text-sm">
     {(["unified", "split"] as const).map((choice) => (
       <Link
         key={choice}
         prefetch={false}
         href={`${compareHref(path, from.sha, to.sha)}&layout=${choice}`}
         aria-current={choice === layout ? "true" : undefined}
-        className="rounded-md px-3 py-1.5 text-muted capitalize transition-colors hover:text-foreground aria-[current=true]:bg-accent-soft aria-[current=true]:font-medium aria-[current=true]:text-accent sm:py-1"
+        className="rounded-full px-3.5 py-1.5 text-muted capitalize transition-colors not-aria-[current=true]:hover:text-foreground aria-[current=true]:bg-foreground aria-[current=true]:font-medium aria-[current=true]:text-surface sm:py-1"
       >
         {choice}
       </Link>

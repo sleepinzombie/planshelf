@@ -11,8 +11,9 @@ import { Skeleton, SkeletonStatus } from "@/components/ui/skeleton";
  */
 const Loading = () => (
   <SkeletonStatus label="Finding what changed...">
-    <div className="flex flex-col gap-3">
-      <Skeleton className="h-9 w-72 max-w-full" />
+    <div className="flex flex-col items-start gap-3">
+      <Skeleton className="h-7 w-52 rounded-full" />
+      <Skeleton className="h-11 w-96 max-w-full" />
       <Skeleton className="h-4 w-72 max-w-full" />
     </div>
     <Skeleton variant="card" className="h-20" />

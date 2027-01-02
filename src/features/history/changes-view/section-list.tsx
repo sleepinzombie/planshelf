@@ -61,7 +61,10 @@ const Section = ({
   path: string;
   open: boolean;
 }): ReactElement => (
-  <details open={open} className="rounded-xl border border-line bg-surface">
+  <details
+    open={open}
+    className="overflow-hidden rounded-2xl border border-line bg-card shadow-card"
+  >
     <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
       <span className="flex min-w-0 items-center gap-2">
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs">

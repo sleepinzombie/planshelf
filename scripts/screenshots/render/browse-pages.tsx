@@ -1,10 +1,10 @@
 /**
  * @file The pages that are about the whole repository for the README's screenshots: the dashboard, the
- * list, the history of a file and the comparison of two of its versions, the settings, the changelog
- * the open account menu, the page for an unknown address and the public home page.
+ * list, the settings, the changelog, the open account menu, the page for an unknown address and the
+ * public home page, with the pages about a file's history from `history-pages.tsx`.
  */
 
-import { createElement, Fragment, type ReactElement } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import NotFound from "@/app/(plain)/not-found";
@@ -13,41 +13,18 @@ import { ChangelogView } from "@/features/changelog/changelog-view";
 import { appVersion, loadChangelog } from "@/lib/changelog/load";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { EntryList } from "@/features/entries/entry-list";
-import { DocumentTabs, type DocumentPage } from "@/features/document/document-tabs";
 import { parseFilters } from "@/features/entries/filters";
 import { EntryPreview } from "@/features/entries/preview/entry-preview";
-import { DiffView } from "@/features/history/diff-view/diff-view";
-import { HistoryList } from "@/features/history/history-list";
 import { NO_REPO } from "@/lib/markdown/context";
 import { RefreshControl } from "@/components/shell/refresh-control";
 import { SettingsView } from "@/features/settings/settings-view";
 
 import { activity } from "../fixtures/dashboard";
 import { DOCUMENT, loggedDocumentText } from "../fixtures/documents";
-import { commits, diffRows } from "../fixtures/history";
 import { catalog, entries, titles } from "../fixtures/repository";
 import { framed } from "./frame";
+import { historyPages } from "./history-pages";
 import { ShareCard } from "./share-card";
-
-/**
- * Puts the sample document's tabs above one of its pages, as the app's page does.
- * @param page - The page's content.
- * @param current - The tab the page is, if it is one.
- * @returns The tabs and the page.
- */
-const tabbed = (page: ReactElement, current?: DocumentPage): ReactElement =>
-  createElement(
-    Fragment,
-    null,
-    createElement(DocumentTabs, {
-      path: DOCUMENT,
-      githubUrl: "https://github.com/example/plans/blob/main/example.md",
-      current,
-      log: true,
-      editable: true,
-    }),
-    page,
-  );
 
 /**
  * Makes the list, with the preview of an entry beside it and without.
@@ -100,34 +77,8 @@ export const browsePages = (): Record<string, string> => ({
   ),
   // The picture for shared links. The committed copy is `src/features/site/share.png`.
   "home-share": renderToStaticMarkup(createElement(ShareCard)),
-  compare: framed(
-    tabbed(
-      createElement(DiffView, {
-        title: "Retry policy for webhooks",
-        path: DOCUMENT,
-        from: commits[2]!,
-        to: commits[0]!,
-        rows: diffRows,
-        added: 4,
-        removed: 2,
-        layout: "split",
-      }),
-    ),
-    { path: `/compare/${DOCUMENT}` },
-  ),
   ...listPages(),
-  history: framed(
-    tabbed(
-      createElement(HistoryList, {
-        title: "Retry policy for webhooks",
-        path: DOCUMENT,
-        commits,
-        currentHref: `/view/${DOCUMENT}`,
-      }),
-      "history",
-    ),
-    { path: `/history/${DOCUMENT}` },
-  ),
+  ...historyPages(),
   settings: framed(
     createElement(SettingsView, {
       theme: undefined,
