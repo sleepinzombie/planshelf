@@ -4,7 +4,8 @@
  */
 
 /** The title of a page. */
-export const PAGE_TITLE = "text-3xl font-semibold tracking-[-0.035em] text-balance";
+export const PAGE_TITLE =
+  "text-3xl leading-[1.12] font-semibold tracking-[-0.04em] text-pretty sm:text-[2.75rem]";
 
 /** The heading of a part of a page. */
 export const SECTION_TITLE = "text-sm font-semibold";
